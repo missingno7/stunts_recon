@@ -1,0 +1,1422 @@
+{
+  "schema": "stunts-native-reuse-inventory-v1",
+  "evidence_class": "VERIFIED_SOURCE",
+  "sources": [
+    "layout/manifest.json",
+    "evidence/functions.json",
+    "layout/names-registry.json",
+    "docs/porting/asm-migration.json",
+    "tools/porting/port-layer.json",
+    "docs/porting/platform-boundary.json",
+    "tools/porting/port_layer_coverage.py",
+    "tools/porting/semantic_audit.py",
+    "docs/porting/runtime-measurements.md"
+  ],
+  "coverage_limit": "Execution counts are scoped joins to selected tests. Static, lexical and name-based links are candidates. Unexercised routes require separate reachability evidence.",
+  "dependency_limit": "C calls are lexical direct-call candidates. Globals intersect semantic-audit declarations and may be shadowed. Historical callers retain evidence/functions.json confidence. Indirect calls and ASM register/memory effects need dedicated review.",
+  "subsystems": [
+    {
+      "id": "asm-crt-and-nops",
+      "evidence_class": "INFERRED",
+      "classification": "UNKNOWN",
+      "purpose": "Inventory pinned CRT members, no-ops and entries of uncertain native reachability.",
+      "state_ownership": "CRT/legacy callers may own handles, memory, signals or observable errors.",
+      "assumptions": "A mixed inventory category cannot certify dead code.",
+      "destination": "Native CRT, legacy evidence, or explicit retained compatibility contract.",
+      "required_transformations": "Resolve reachable native/guest callers, including indirect callbacks, before choosing whether to discard each routine.",
+      "risks": "No call in the current lexical graph can still mean an indirect call or an omitted path.",
+      "safe_removal": "Require symbol-level reachability and caller behavior evidence before deletion.",
+      "justification": "The ASM migration inventory combines historical CRT, dead and no-op entries in one category.",
+      "source_locations": [
+        "_flsbuf.c",
+        "_getbuf.c",
+        "_sftbuf.c",
+        "abort.asm",
+        "abs.c",
+        "amalloc.asm",
+        "chkstk.asm",
+        "chksum.asm",
+        "crt0fp.asm",
+        "dos\\brkctl.asm",
+        "dos\\crt0.asm",
+        "dos\\crt0dat.asm",
+        "dos\\crt0msg.asm",
+        "dos\\dosret.asm",
+        "dos\\int86.asm",
+        "dos\\lseek.asm",
+        "dos\\nmsghdr.asm",
+        "dos\\raise.asm",
+        "dos\\signal.asm",
+        "dos\\stdalloc.asm",
+        "dos\\stdargv.asm",
+        "dos\\stdenvp.asm",
+        "fflush.c",
+        "flushall.c",
+        "isatty.asm",
+        "itoa.asm",
+        "nmalloc.asm",
+        "oldnorm.asm",
+        "oldshift.asm",
+        "output.c",
+        "printf.c",
+        "rand.c",
+        "sprintf.c",
+        "stackava.asm",
+        "strcat.asm",
+        "strcmp.asm",
+        "strcpy.asm",
+        "stricmp.asm",
+        "strlen.asm",
+        "strrchr.asm",
+        "ultoa.asm",
+        "write.asm",
+        "xtoa.asm"
+      ],
+      "routine_rows": {
+        "pinned_runtime": 82
+      },
+      "historical_identity_anchors": [
+        {
+          "name": "getbuf",
+          "load_offset": 119742
+        },
+        {
+          "name": "abort",
+          "load_offset": 123846
+        }
+      ],
+      "dependency_candidates": [],
+      "global_touch_candidates": [],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 1,
+          "never_executed": 81
+        },
+        "semantic_audit_row_counts": {
+          "differential-oracle (finite-service-cases)": 1
+        },
+        "semantic_contract_test_candidates": [
+          "tests/test_sdl3_static_candidates.py::test_int86_call_inventory_covers_every_retained_source_call",
+          "tests/test_sdl3_static_candidates.py::test_int86_returns_original_ax_and_register_buffer_including_alias"
+        ],
+        "runtime_measurements": null
+      }
+    },
+    {
+      "id": "asm-legacy-renderer",
+      "evidence_class": "INFERRED",
+      "classification": "REFERENCE_ONLY",
+      "purpose": "Preserve the indexed raster and presentation reference.",
+      "state_ownership": "Legacy software backend owns buffers, clip/window state and palette.",
+      "assumptions": "Use faithful mode for original-grid comparisons.",
+      "destination": "Faithful oracle and reference raster backend.",
+      "required_transformations": "Extract visible compositing behavior; let the GPU own independent buffers and formats.",
+      "risks": "A current C replacement may only cover observed raster cases.",
+      "safe_removal": "Retire production raster bridges once an independent faithful oracle and visual regression coverage exist.",
+      "justification": "The ASM migration inventory marks this group LEGACY_SOFTWARE_RENDERER.",
+      "source_locations": [
+        "lib/copyblit.ASM",
+        "lib/fontmat.ASM",
+        "lib/gfxres.ASM",
+        "lib/linerend.ASM",
+        "lib/maskblit.ASM",
+        "lib/mathres.ASM",
+        "lib/patlines.ASM",
+        "lib/scalblit.ASM",
+        "lib/shp2ops.ASM",
+        "lib/shpcopy.ASM",
+        "lib/sprrects.ASM",
+        "lib/sprvideo.ASM",
+        "lib/vecspr.ASM",
+        "lib/whlrast.ASM"
+      ],
+      "routine_rows": {
+        "asm": 23
+      },
+      "historical_identity_anchors": [
+        {
+          "name": "textnpixels",
+          "load_offset": 141362
+        },
+        {
+          "name": "preRender_patterned",
+          "load_offset": 141446
+        }
+      ],
+      "dependency_candidates": [],
+      "global_touch_candidates": [],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 19,
+          "never_executed": 4
+        },
+        "semantic_audit_row_counts": {
+          "differential-oracle": 5,
+          "unverified/high-risk": 18
+        },
+        "semantic_contract_test_candidates": [
+          "tests/test_sdl3_font_oracle.py::test_both_render_entries_match_locked_frames_for_original_font_records",
+          "tests/test_sdl3_font_oracle.py::test_setup_measurement_and_proportional_header_outputs_match",
+          "tests/test_sdl3_font_oracle.py::test_short_and_space_overwrites_ignore_stale_text_tail",
+          "tests/test_sdl3_polygon_raster.py::test_polygon_edge_cases_match_locked_raster_callbacks",
+          "tests/test_sdl3_sprite_boolean_semantics.py::test_all_entries_match_locked_machine_on_random_clips_and_word_boundaries"
+        ],
+        "runtime_measurements": null
+      }
+    },
+    {
+      "id": "asm-platform",
+      "evidence_class": "INFERRED",
+      "classification": "REPLACE",
+      "purpose": "Adapt filesystem, memory, input, graphics hardware and interrupt services.",
+      "state_ownership": "Native platform owns OS/device handles; simulation owns observable guest state.",
+      "assumptions": "Mixed ASM modules also contain algorithms and game-visible contracts.",
+      "destination": "Native services with scoped original-behavior adapters.",
+      "required_transformations": "Replace device access and segmented addressing after extracting widths, error semantics and order.",
+      "risks": "The source category can include higher-level routines whose algorithms still matter.",
+      "safe_removal": "Remove bridges per service after retained callers and startup/shutdown/error scenarios pass.",
+      "justification": "The ASM migration inventory marks this group PLATFORM.",
+      "source_locations": [
+        "game/rpmrand.ASM",
+        "lib/bmpmask.ASM",
+        "lib/copyblit.ASM",
+        "lib/fileio.ASM",
+        "lib/filewrit.ASM",
+        "lib/fontdraw.ASM",
+        "lib/fontmat.ASM",
+        "lib/gfxres.ASM",
+        "lib/iconmask.ASM",
+        "lib/kbcalls.ASM",
+        "lib/kbint.ASM",
+        "lib/kbjoy.ASM",
+        "lib/kbshift1.ASM",
+        "lib/kbshift2.ASM",
+        "lib/linedisp.ASM",
+        "lib/linerend.ASM",
+        "lib/maskblit.ASM",
+        "lib/mathres.ASM",
+        "lib/memmgr.ASM",
+        "lib/mode13h.ASM",
+        "lib/patlines.ASM",
+        "lib/pixline.ASM",
+        "lib/project.ASM",
+        "lib/putpixel.ASM",
+        "lib/scalblit.ASM",
+        "lib/shp2ops.ASM",
+        "lib/shpcopy.ASM",
+        "lib/shpexpnd.ASM",
+        "lib/shppal.ASM",
+        "lib/shpthunk.ASM",
+        "lib/sprclear.ASM",
+        "lib/sprrects.ASM",
+        "lib/sprvideo.ASM",
+        "lib/textcon.ASM",
+        "lib/timerhlp.ASM",
+        "lib/timerint.ASM",
+        "lib/unflip.ASM",
+        "lib/vecspr.ASM",
+        "lib/vidmode.ASM",
+        "lib/whlrast.ASM"
+      ],
+      "routine_rows": {
+        "asm": 185
+      },
+      "historical_identity_anchors": [
+        {
+          "name": "timer_setup_interrupt",
+          "load_offset": 131488
+        }
+      ],
+      "dependency_candidates": [],
+      "global_touch_candidates": [],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 79,
+          "never_executed": 106
+        },
+        "semantic_audit_row_counts": {
+          "differential-oracle": 9,
+          "differential-oracle (composite-path-only)": 6,
+          "differential-oracle (finite-service-cases)": 4,
+          "differential-oracle (work-count-only)": 1,
+          "original-scenario-cases (finite-service-cases)": 1,
+          "static/layout": 10,
+          "unverified/high-risk": 78
+        },
+        "semantic_contract_test_candidates": [
+          "tests/test_sdl3_dashboard_assets.py::test_frozen_mode3_dashboard_loader_and_mainclip_match_locked_dos",
+          "tests/test_sdl3_font_oracle.py::test_both_render_entries_match_locked_frames_for_original_font_records",
+          "tests/test_sdl3_font_oracle.py::test_setup_measurement_and_proportional_header_outputs_match",
+          "tests/test_sdl3_font_oracle.py::test_short_and_space_overwrites_ignore_stale_text_tail",
+          "tests/test_sdl3_line_input_oracle.py::test_cursor_font_switching_and_helper2_match_full_locked_state",
+          "tests/test_sdl3_line_input_oracle.py::test_initial_font_alias_and_dialog_color_match_locked_data",
+          "tests/test_sdl3_polygon_raster.py::test_polygon_edge_cases_match_locked_raster_callbacks",
+          "tests/test_sdl3_resource.py::test_blitters_spans_and_allocation_lifetimes",
+          "tests/test_sdl3_resource.py::test_bundled_pvs_and_pes_transforms_match_reference",
+          "tests/test_sdl3_scenarios.py::test_file_error_ad15",
+          "tests/test_sdl3_scenarios.py::test_file_error_pc15",
+          "tests/test_sdl3_sprite_boolean_semantics.py::test_all_entries_match_locked_machine_on_random_clips_and_word_boundaries",
+          "tests/test_sdl3_static_candidates.py::test_absent_joystick_calibration_reset_and_saved_axis_match_original",
+          "tests/test_sdl3_static_candidates.py::test_no_device_dosbox_calibration_matches_native",
+          "tests/test_sdl3_static_candidates.py::test_replay_playback_prefix_does_not_sample_live_joystick",
+          "tests/test_sdl3_static_candidates.py::test_save_create_cleanup_matches_real_dosbox_filesystem_effects",
+          "tests/test_sdl3_timer.py::test_irq_dispatch_and_deadlines",
+          "tests/test_sdl3_transition_work.py::test_production_header_work_matches_frozen_oracle_across_dimensions_and_phases"
+        ],
+        "runtime_measurements": null
+      }
+    },
+    {
+      "id": "asm-portable-algorithms",
+      "evidence_class": "INFERRED",
+      "classification": "REUSE_WITH_EXPLICIT_ARITHMETIC",
+      "purpose": "Recover numeric, state and format semantics from ASM algorithms.",
+      "state_ownership": "Use contracts per routine, including alias and working-buffer ownership.",
+      "assumptions": "Accepted MASM and independently captured operands define the domain.",
+      "destination": "Subsystem algorithms with fixed-width helpers.",
+      "required_transformations": "Use native replacements as candidates; carry flag, overflow, wrap and alias behavior forward.",
+      "risks": "Some entries lack a mapped provider or comparative operand coverage.",
+      "safe_removal": "Retire individual bridges after the accepted routine and native implementation agree in its supported domain.",
+      "justification": "The ASM migration inventory marks this group PORTABLE_ALGORITHM.",
+      "source_locations": [
+        "aldiv.asm",
+        "almul.asm",
+        "alshr.asm",
+        "auldiv.asm",
+        "game/rpmrand.ASM",
+        "ldiv.asm",
+        "lib/fileio.ASM",
+        "lib/fontmat.ASM",
+        "lib/gfxres.ASM",
+        "lib/mathres.ASM",
+        "lib/project.ASM",
+        "lib/scalblit.ASM",
+        "lib/shpthunk.ASM",
+        "lib/timerint.ASM",
+        "lib/vecspr.ASM",
+        "lib/whlrast.ASM",
+        "lmul.asm",
+        "lshr.asm",
+        "uldiv.asm"
+      ],
+      "routine_rows": {
+        "asm": 33,
+        "pinned_runtime": 10
+      },
+      "historical_identity_anchors": [
+        {
+          "name": "transmult",
+          "load_offset": 141810
+        }
+      ],
+      "dependency_candidates": [],
+      "global_touch_candidates": [],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 15,
+          "never_executed": 28
+        },
+        "semantic_audit_row_counts": {
+          "differential-oracle": 3,
+          "differential-oracle (composite-path-only)": 1,
+          "indirect-invariant": 2,
+          "unverified/high-risk": 12
+        },
+        "semantic_contract_test_candidates": [
+          "tests/test_matrix_machine_semantics.py::test_vector_and_matrix_memory_effects_match_locked_machine",
+          "tests/test_sdl3_projection_math.py::test_port_math_matches_locked_machine_word_vectors",
+          "tests/test_sdl3_shape_pipeline.py::test_all_stock_models_match_frozen_transforms_queues_and_full_frames",
+          "tests/test_sdl3_static_audit.py::test_matrix_transpose_preserves_original_partial_overlap_order"
+        ],
+        "runtime_measurements": null
+      }
+    },
+    {
+      "id": "faithful-raster",
+      "evidence_class": "INFERRED",
+      "classification": "REFERENCE_ONLY",
+      "purpose": "Draw and publish the legacy indexed screen, glyphs, sprites, spans and clip windows.",
+      "state_ownership": "Faithful backend owns the indexed buffers, palette, display pages and clipping/raster state.",
+      "assumptions": "Treat byte-exact raster behavior as the visual oracle for the original profile.",
+      "destination": "Reference renderer and regression fixture pipeline.",
+      "required_transformations": "Carry text/sprite/layout semantics into native presentation while retaining faithful captures for comparison.",
+      "risks": "Removing palette, clip or dirty regions early loses a visual oracle and can erase cursor/frame semantics.",
+      "safe_removal": "Retire any production software backend only after replacement semantics are exercised and the independent reference path remains available.",
+      "justification": "Faithful providers contain target-bounded coverage plus VGA/display assumptions that a GPU renderer need not inherit.",
+      "source_locations": [
+        "lib/mcgawnd.c",
+        "lib/rectout.c",
+        "lib/sphhelp.c",
+        "lib/sphhelp2.c",
+        "lib/sprrect.c",
+        "port/font.c",
+        "port/sprite.c",
+        "port/sprite_aux.c",
+        "port/video.c"
+      ],
+      "routine_rows": {
+        "accepted_c": 6,
+        "effective_c": 147
+      },
+      "historical_identity_anchors": [
+        {
+          "name": "setup_mcgawnd1",
+          "load_offset": 174424
+        },
+        {
+          "name": "setup_mcgawnd2",
+          "load_offset": 174496
+        }
+      ],
+      "dependency_candidates": [
+        "port_guest_unwind",
+        "sprite_pixels",
+        "port_boundary_begin",
+        "port_boundary_end",
+        "port_boundary_graphics_corner",
+        "port_boundary_graphics_enabled",
+        "port_boundary_graphics_row9",
+        "port_boundary_graphics_row9_size",
+        "port_video_publish",
+        "shape_pixels"
+      ],
+      "global_touch_candidates": [
+        "uint16_t",
+        "int16_t",
+        "PortShape2D",
+        "size_t",
+        "shape",
+        "color",
+        "height",
+        "width",
+        "uint64_t",
+        "pixels"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 120,
+          "never_executed": 37
+        },
+        "semantic_audit_row_counts": {
+          "differential-oracle": 14,
+          "differential-oracle (composite-path-only)": 5,
+          "differential-oracle (work-count-only)": 1,
+          "unverified/high-risk": 118
+        },
+        "semantic_contract_test_candidates": [
+          "tests/test_sdl3_dashboard_assets.py::test_frozen_mode3_dashboard_loader_and_mainclip_match_locked_dos",
+          "tests/test_sdl3_font_oracle.py::test_both_render_entries_match_locked_frames_for_original_font_records",
+          "tests/test_sdl3_font_oracle.py::test_setup_measurement_and_proportional_header_outputs_match",
+          "tests/test_sdl3_font_oracle.py::test_short_and_space_overwrites_ignore_stale_text_tail",
+          "tests/test_sdl3_line_input_oracle.py::test_cursor_font_switching_and_helper2_match_full_locked_state",
+          "tests/test_sdl3_line_input_oracle.py::test_initial_font_alias_and_dialog_color_match_locked_data",
+          "tests/test_sdl3_polygon_raster.py::test_polygon_edge_cases_match_locked_raster_callbacks",
+          "tests/test_sdl3_sprite_boolean_semantics.py::test_all_entries_match_locked_machine_on_random_clips_and_word_boundaries",
+          "tests/test_sdl3_transition_work.py::test_production_header_work_matches_frozen_oracle_across_dimensions_and_phases"
+        ],
+        "runtime_measurements": null
+      }
+    },
+    {
+      "id": "fixed-math-and-rng",
+      "evidence_class": "INFERRED",
+      "classification": "REUSE_WITH_EXPLICIT_ARITHMETIC",
+      "purpose": "Provide integer matrices, trig, vector rotation, projection and deterministic random state.",
+      "state_ownership": "Math owns constants; callers own mutable vectors/matrices; simulation owns RNG state.",
+      "assumptions": "Preserve signed word boundaries, aliasing and input/output extent contracts.",
+      "destination": "Fixed-point math and per-session deterministic PRNG.",
+      "required_transformations": "Retain exact table lookups and rounding; replace implementation-dependent shifts and casts with explicit operations.",
+      "risks": "Changes to zero/overflow cases, seed width, ordering and aliased writes alter later frames.",
+      "safe_removal": "Retire the old providers after locked-machine comparisons include edge operands, state sequences and aliases.",
+      "justification": "Original routine diff tests include fixed-width matrix memory effects and captured RNG spans.",
+      "source_locations": [
+        "lib/matrot.c",
+        "lib/polarrad.c",
+        "port/matrix.c",
+        "port/polang.c",
+        "port/projection.c",
+        "port/random.c",
+        "port/sincos.c"
+      ],
+      "routine_rows": {
+        "accepted_c": 4,
+        "effective_c": 45
+      },
+      "historical_identity_anchors": [
+        {
+          "name": "xformx",
+          "load_offset": 159530
+        },
+        {
+          "name": "xformy",
+          "load_offset": 159616
+        }
+      ],
+      "dependency_candidates": [
+        "port_boundary_begin",
+        "port_boundary_end",
+        "intsin",
+        "intcos",
+        "port_guest_unwind",
+        "inthypot",
+        "intatan",
+        "matrix_product_word",
+        "projection_add_center",
+        "angle_from_degrees_word"
+      ],
+      "global_touch_candidates": [
+        "int16_t",
+        "uint16_t",
+        "angle",
+        "randomseeds",
+        "output",
+        "projectiondata10",
+        "projectiondata5",
+        "projectiondata8",
+        "projectiondata9",
+        "s_sine_table"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 28,
+          "never_executed": 1
+        },
+        "semantic_audit_row_counts": {
+          "differential-oracle": 3,
+          "differential-oracle (composite-path-only)": 1,
+          "indirect-invariant": 2,
+          "unverified/high-risk": 28
+        },
+        "semantic_contract_test_candidates": [
+          "tests/test_matrix_machine_semantics.py::test_vector_and_matrix_memory_effects_match_locked_machine",
+          "tests/test_sdl3_projection_math.py::test_port_math_matches_locked_machine_word_vectors",
+          "tests/test_sdl3_shape_pipeline.py::test_all_stock_models_match_frozen_transforms_queues_and_full_frames",
+          "tests/test_sdl3_static_audit.py::test_matrix_transpose_preserves_original_partial_overlap_order"
+        ],
+        "runtime_measurements": null
+      }
+    },
+    {
+      "id": "frontend-editor",
+      "evidence_class": "INFERRED",
+      "classification": "EXTRACT_AND_RESTRUCTURE",
+      "purpose": "Run menus, editor, protection/settings dialogs, score flow and DOS-style text entry.",
+      "state_ownership": "Frontend mode owns modal selection, editor buffers, pending keys and resource handles.",
+      "assumptions": "Preserve file formats, mode transitions and input behavior where guest compatibility is required.",
+      "destination": "Native UI/editor and compatibility session state machines.",
+      "required_transformations": "Separate editing operations and persistence from widgets; model pause/repeat and native path spans explicitly.",
+      "risks": "Bypassing a dialog can change RNG consumption or the timing of held-key drains.",
+      "safe_removal": "Exercise editor load/edit/save, menu navigation and replay/results dialogs before dropping the legacy flow.",
+      "justification": "Frontend and uires rewrites show host entry/selection policy, cursor publishing, retry ABI, bounded file lists and poll handshakes.",
+      "source_locations": [
+        "game/frontend.c",
+        "game/trackedt.c",
+        "game/uires.c",
+        "lib/lineedit.c",
+        "lib/mouse.c",
+        "lib/mousehk.c"
+      ],
+      "routine_rows": {
+        "accepted_c": 98,
+        "effective_c": 119
+      },
+      "historical_identity_anchors": [
+        {
+          "name": "trackedit",
+          "load_offset": 107196
+        },
+        {
+          "name": "mykey",
+          "load_offset": 100292
+        }
+      ],
+      "dependency_candidates": [
+        "getresl",
+        "messagebox",
+        "mouseoff",
+        "mouseon",
+        "elticks",
+        "mykey",
+        "textcolor",
+        "strcpyfar",
+        "int86",
+        "sprite_blit_to_video"
+      ],
+      "global_touch_candidates": [
+        "dialog_frame_color",
+        "main_data_file_addr",
+        "resbuftext",
+        "dlg_colour",
+        "g_wndspr",
+        "globalgamesettings",
+        "width",
+        "input_pushed",
+        "kbormouse",
+        "height"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 29,
+          "never_executed": 14
+        },
+        "semantic_audit_row_counts": {
+          "differential-oracle (composite-path-only)": 2,
+          "differential-oracle (instruction-window-only)": 1,
+          "original-scenario-cases (composite-path-only)": 1,
+          "unverified/high-risk": 115
+        },
+        "semantic_contract_test_candidates": [
+          "tests/test_sdl3_line_input_oracle.py::test_cursor_font_switching_and_helper2_match_full_locked_state",
+          "tests/test_sdl3_line_input_oracle.py::test_initial_font_alias_and_dialog_color_match_locked_data",
+          "tests/test_sdl3_result_track_bytes.py::test_all_byte_pairs_match_original_cmp_and_adapter_changes_one_site",
+          "tests/test_sdl3_scenarios.py::test_highscore_ad15",
+          "tests/test_sdl3_scenarios.py::test_highscore_pc15"
+        ],
+        "runtime_measurements": "docs/porting/runtime-measurements.md | Capture scope"
+      }
+    },
+    {
+      "id": "game-audio-sequencer",
+      "evidence_class": "INFERRED",
+      "classification": "EXTRACT_AND_RESTRUCTURE",
+      "purpose": "Load sound resources and advance chunk, voice and engine events.",
+      "state_ownership": "Sequencer owns logical chunk, sample, and voice state plus guest-tick callback order.",
+      "assumptions": "Disk assets and live host function pointers need distinct representations.",
+      "destination": "Audio resource decoder and tick-driven logical sequencer.",
+      "required_transformations": "Translate inline x86 word math and far vectors into typed operations and preserve callback ordering.",
+      "risks": "An inactive driver path, missing PC-speaker sample or callback wrap can change sequencing.",
+      "safe_removal": "Retire the guest sequencer once logical events, callback order and AD15/PC15 driver traces agree for used assets and transitions.",
+      "justification": "PORT_BUILD routes audio vectors to typed native entries and preserves two recovered inline arithmetic operations in C.",
+      "source_locations": [
+        "game/audioeng.c",
+        "lib/audiochk.c",
+        "lib/audiofn.c",
+        "lib/audioply.c",
+        "lib/audiores.c"
+      ],
+      "routine_rows": {
+        "accepted_c": 85,
+        "effective_c": 86
+      },
+      "historical_identity_anchors": [
+        {
+          "name": "audio_init_engine",
+          "load_offset": 93244
+        },
+        {
+          "name": "audiodriver_timer",
+          "load_offset": 165436
+        }
+      ],
+      "dependency_candidates": [
+        "audio_check_flag",
+        "audio_set_chunk_volume",
+        "abortmessage",
+        "audio_init_chunk",
+        "audio_init_chunk2",
+        "audio_driver_func1E",
+        "audioresource_copy_4_bytes",
+        "audioresource_get_dword",
+        "load_sfx_ge",
+        "port_sound_record_enabled"
+      ],
+      "global_touch_candidates": [
+        "i",
+        "audiochunktable",
+        "audio_timer_table",
+        "snd_voices_tbl",
+        "audio_driver_mode",
+        "audiodriverbinary",
+        "audioflag6",
+        "audio_update_lock",
+        "g_audiodrvvoices_count",
+        "audioflag2"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 26,
+          "never_executed": 10
+        },
+        "semantic_audit_row_counts": {
+          "static/layout (boundary-invariant-only)": 1,
+          "unverified/high-risk": 85
+        },
+        "semantic_contract_test_candidates": [
+          "tests/test_sdl3_audio.py::test_missing_skid_over_instrument_is_rejected_without_voice_mutation"
+        ],
+        "runtime_measurements": "docs/porting/runtime-measurements.md | Keyboard and audio callbacks"
+      }
+    },
+    {
+      "id": "heap-sort",
+      "evidence_class": "INFERRED",
+      "classification": "REUSE_DIRECTLY",
+      "purpose": "Sort descending word keys and perform identical swaps in the paired data array.",
+      "state_ownership": "Caller owns both arrays and the signed word count.",
+      "assumptions": "Keep the original comparison/tie order where it affects visible behavior.",
+      "destination": "Utility algorithm in the compatibility layer.",
+      "required_transformations": "Retain ordering and test ties before replacing with a generic utility.",
+      "risks": "Equal elements can be rearranged by a different sort.",
+      "safe_removal": "Remove the retained routine after callers either prove order insensitivity or reproduce ties.",
+      "justification": "This is an isolated algorithm candidate; its recorded evidence determines admissible operand cases.",
+      "source_locations": [
+        "lib/heapsort.c"
+      ],
+      "routine_rows": {
+        "accepted_c": 1,
+        "effective_c": 1
+      },
+      "historical_identity_anchors": [
+        {
+          "name": "shellsort",
+          "load_offset": 158696
+        }
+      ],
+      "dependency_candidates": [],
+      "global_touch_candidates": [
+        "data",
+        "i"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {},
+        "semantic_audit_row_counts": {
+          "unverified/high-risk": 1
+        },
+        "semantic_contract_test_candidates": [],
+        "runtime_measurements": null
+      }
+    },
+    {
+      "id": "legacy-views",
+      "evidence_class": "INFERRED",
+      "classification": "DISCARD",
+      "purpose": "Bridge legacy stack words, character classification and call shapes into native C.",
+      "state_ownership": "Shared compatibility views can borrow guest buffers; caller owns those buffers.",
+      "assumptions": "Retained callers still depend on exact bounds, timeout word assembly and byte classification.",
+      "destination": "Native typed interfaces and explicit character policy.",
+      "required_transformations": "Keep caller behavior and replace compatibility spellings when state and signatures are independent.",
+      "risks": "Changing text control, character casing or timeout views can break dialogs and asset lookup.",
+      "safe_removal": "Remove only once every active caller uses explicit buffer/timeout contracts and text behavior is regression-tested.",
+      "justification": "These implementations primarily retain compatibility call or storage shapes.",
+      "source_locations": [
+        "lib/toupper.c",
+        "port/legacy_views.c"
+      ],
+      "routine_rows": {
+        "accepted_c": 1,
+        "effective_c": 4
+      },
+      "historical_identity_anchors": [
+        {
+          "name": "cap",
+          "load_offset": 159930
+        }
+      ],
+      "dependency_candidates": [
+        "instringz",
+        "port_boundary_begin",
+        "port_boundary_end",
+        "port_boundary_impl_port_call_read_line"
+      ],
+      "global_touch_candidates": [
+        "int16_t",
+        "uint16_t",
+        "line_input_font_header"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 3
+        },
+        "semantic_audit_row_counts": {
+          "unverified/high-risk": 3
+        },
+        "semantic_contract_test_candidates": [],
+        "runtime_measurements": null
+      }
+    },
+    {
+      "id": "modern-renderer",
+      "evidence_class": "INFERRED",
+      "classification": "REUSE_WITH_CLEANUP",
+      "purpose": "Assemble native world, camera, wheel, horizon and UI presentation from generated inputs.",
+      "state_ownership": "Presentation owns scene snapshots and render resources.",
+      "assumptions": "Modern renderer consumes the current bridge and must keep faithful mode available in this repository.",
+      "destination": "Native scene presentation and SDL_GPU renderer.",
+      "required_transformations": "Keep reusable scene/tessellation algorithms and replace bridge-only data plumbing with owned scene state.",
+      "risks": "The current bridge can have undocumented guest timing and viewport dependencies.",
+      "safe_removal": "Remove bridge code after native scene construction supplies equivalent inputs and projections.",
+      "justification": "The modern providers already separate camera, UI, sky, tile expansion and edge-chain tessellation.",
+      "source_locations": [
+        "port/render/edge_chain_tessellator.c",
+        "port/render/modern_wheel.c",
+        "port/render/renderer_camera.c",
+        "port/render/renderer_camera_scene.c",
+        "port/render/renderer_modern.c",
+        "port/render/renderer_scene.c",
+        "port/render/renderer_sky.c",
+        "port/render/renderer_ui.c",
+        "port/render/tile_expansion.c",
+        "port/render/triangulate2d.c"
+      ],
+      "routine_rows": {
+        "effective_c": 115
+      },
+      "historical_identity_anchors": [],
+      "dependency_candidates": [
+        "port_render_mode",
+        "s16",
+        "orient",
+        "edge_interval",
+        "near_intersection",
+        "port_camera_scene_reject",
+        "project_reference",
+        "rgb",
+        "add_center_reference",
+        "band_for_edge"
+      ],
+      "global_touch_candidates": [
+        "size_t",
+        "i",
+        "int16_t",
+        "p",
+        "uint16_t",
+        "PortModernBackend",
+        "color",
+        "height",
+        "width",
+        "PortRenderCommand"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 106,
+          "never_executed": 9
+        },
+        "semantic_audit_row_counts": {},
+        "semantic_contract_test_candidates": [],
+        "runtime_measurements": null
+      }
+    },
+    {
+      "id": "native-host-services",
+      "evidence_class": "INFERRED",
+      "classification": "REUSE_WITH_CLEANUP",
+      "purpose": "Provide host file, memory, input, window, teardown and scheduled callback services.",
+      "state_ownership": "Platform owns services and handles; session owns admitted inputs and tick state.",
+      "assumptions": "DOS-compatible paths, error codes, callback order and observable key edges require scoped adapters.",
+      "destination": "SDL3 platform, file services and clock/input boundary.",
+      "required_transformations": "Keep host-facing providers where useful; remove Win32/guest pointer assumptions and model error contracts explicitly.",
+      "risks": "Changing tick grants or callback re-entry can change a deterministic replay or audio events.",
+      "safe_removal": "Remove compatibility service wrappers only once retained callers consume native interfaces with verified boundary behavior.",
+      "justification": "Production uses these C services in place of DOS BIOS, interrupts and VGA/PIT-facing calls.",
+      "source_locations": [
+        "port/cleanup.c",
+        "port/file.c",
+        "port/input.c",
+        "port/memory.c",
+        "port/platform.c",
+        "port/sdl_host.c",
+        "port/tick_clock.c",
+        "port/timer.c"
+      ],
+      "routine_rows": {
+        "effective_c": 187
+      },
+      "historical_identity_anchors": [],
+      "dependency_candidates": [
+        "input_lock",
+        "input_unlock",
+        "port_guest_check_stop",
+        "port_timer_pump",
+        "port_guest_yield",
+        "port_boundary_begin",
+        "port_boundary_end",
+        "append_path",
+        "input_time_ns",
+        "port_guest_notify_activity"
+      ],
+      "global_touch_candidates": [
+        "size_t",
+        "uint16_t",
+        "int16_t",
+        "i",
+        "uint64_t",
+        "PortTickClock",
+        "FILE",
+        "path",
+        "s_allocations",
+        "s_key_down"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 163,
+          "never_executed": 36
+        },
+        "semantic_audit_row_counts": {
+          "differential-oracle (finite-service-cases)": 5,
+          "original-scenario-cases (finite-service-cases)": 1,
+          "static/layout": 7,
+          "unverified/high-risk": 171
+        },
+        "semantic_contract_test_candidates": [
+          "tests/test_sdl3_scenarios.py::test_file_error_ad15",
+          "tests/test_sdl3_scenarios.py::test_file_error_pc15",
+          "tests/test_sdl3_static_candidates.py::test_absent_joystick_calibration_reset_and_saved_axis_match_original",
+          "tests/test_sdl3_static_candidates.py::test_int86_call_inventory_covers_every_retained_source_call",
+          "tests/test_sdl3_static_candidates.py::test_int86_returns_original_ax_and_register_buffer_including_alias",
+          "tests/test_sdl3_static_candidates.py::test_no_device_dosbox_calibration_matches_native",
+          "tests/test_sdl3_static_candidates.py::test_replay_playback_prefix_does_not_sample_live_joystick",
+          "tests/test_sdl3_static_candidates.py::test_save_create_cleanup_matches_real_dosbox_filesystem_effects",
+          "tests/test_sdl3_timer.py::test_irq_dispatch_and_deadlines"
+        ],
+        "runtime_measurements": "docs/porting/runtime-measurements.md | PIT and INT 8"
+      }
+    },
+    {
+      "id": "observation-and-fixtures",
+      "evidence_class": "INFERRED",
+      "classification": "REFERENCE_ONLY",
+      "purpose": "Collect diagnostics and bounded captures and inject scripted test inputs or seed state.",
+      "state_ownership": "Observer and test harness own trace/fixture state; production state stays under its normal subsystem.",
+      "assumptions": "Instrumentation must leave default game semantics and wrapped call ordering intact.",
+      "destination": "Independent test harness and optional native diagnostics.",
+      "required_transformations": "Retain observable contracts, decouple fixture transport and isolate intentional state injection.",
+      "risks": "Dropping capture points prematurely destroys comparisons or hides test-only behavior differences.",
+      "safe_removal": "Remove guest hooks only when equivalent native observation and controlled fixture injection are available.",
+      "justification": "Scenario/sound wrappers are generated into actual compiler inputs and can be found through the materializer manifest.",
+      "source_locations": [
+        "port/boundary_record.c",
+        "port/diagnostics.c",
+        "port/input_script.c",
+        "port/sound_record.c",
+        "port/test_seed.c",
+        "port/trace.c",
+        "port/trace_hooks.c"
+      ],
+      "routine_rows": {
+        "effective_c": 115
+      },
+      "historical_identity_anchors": [],
+      "dependency_candidates": [
+        "trace_lock",
+        "trace_unlock",
+        "port_game_frame_snapshot",
+        "game_ns",
+        "port_guest_unwind",
+        "json_key_value",
+        "json_string",
+        "port_game_inputmode_snapshot",
+        "relative_ns",
+        "semantic_deliver"
+      ],
+      "global_touch_candidates": [
+        "uint64_t",
+        "size_t",
+        "i",
+        "uint16_t",
+        "path",
+        "s_phase",
+        "p",
+        "s_scoped",
+        "FILE",
+        "s_mode"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 78,
+          "never_executed": 15
+        },
+        "semantic_audit_row_counts": {
+          "unverified/high-risk": 110
+        },
+        "semantic_contract_test_candidates": [],
+        "runtime_measurements": null
+      }
+    },
+    {
+      "id": "race-and-replay",
+      "evidence_class": "INFERRED",
+      "classification": "EXTRACT_AND_RESTRUCTURE",
+      "purpose": "Manage race, game-time callbacks, replay controls, replay I/O and dashboard coordination.",
+      "state_ownership": "Race session owns input timeline, replay cursors, modes, frame counters and scoring state.",
+      "assumptions": "Original pause, catch-up, seek and replay rate ordering is observable separately from rendering.",
+      "destination": "Race session and replay codec/controller.",
+      "required_transformations": "Extract tick ingress, deterministic command consumption, state transitions and persistence; expose presentation snapshots.",
+      "risks": "Duplicate render publications and paused clocks may obscure a missing or duplicated simulation step.",
+      "safe_removal": "Retire guest loop after native-independent replay/clock traces agree through pause, resume, seek, catch-up and end-of-race.",
+      "justification": "run_game/gameint/moveeverything interleave time, inputs and rendering; adapt_host_idle_waits and adapt_boundary_phases alter this integration.",
+      "source_locations": [
+        "game/race.c"
+      ],
+      "routine_rows": {
+        "accepted_c": 16,
+        "effective_c": 21
+      },
+      "historical_identity_anchors": [
+        {
+          "name": "run_game",
+          "load_offset": 72570
+        },
+        {
+          "name": "gameint",
+          "load_offset": 75158
+        },
+        {
+          "name": "doreplay",
+          "load_offset": 80716
+        }
+      ],
+      "dependency_candidates": [
+        "finishgame",
+        "myupdatesfx",
+        "dodash",
+        "initmousedrive",
+        "initsim",
+        "mouseoff",
+        "mouseon",
+        "doreplay",
+        "fixedmult",
+        "intcos"
+      ],
+      "global_touch_candidates": [
+        "globalgamesettings",
+        "core",
+        "sigframe",
+        "g_videoflg5",
+        "game_frame",
+        "gm_playmode",
+        "rate_frame",
+        "g_rpl_init",
+        "gamerptrs",
+        "inrepflg"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 7
+        },
+        "semantic_audit_row_counts": {
+          "unverified/high-risk": 21
+        },
+        "semantic_contract_test_candidates": [],
+        "runtime_measurements": "docs/porting/runtime-measurements.md | Simulation clock, replay, and rendering"
+      }
+    },
+    {
+      "id": "resource-and-format-code",
+      "evidence_class": "INFERRED",
+      "classification": "REUSE_WITH_CLEANUP",
+      "purpose": "Find, decode or repack game archives, resource entries and sprite payloads.",
+      "state_ownership": "Resource store owns validated asset byte spans and decoded records.",
+      "assumptions": "Disk fields keep original byte order and offsets; host input lengths must be explicit.",
+      "destination": "Bounded native archive and resource parsers.",
+      "required_transformations": "Split on-disk layouts from decoded objects, remove unbounded walking and keep exact palette/pixel interpretation.",
+      "risks": "Historical allocators or scanner wrap can hide unchecked spans and zero-length edges.",
+      "safe_removal": "Retire the old decoders only after supported asset corpus and malformed-input cases exercise the replacement.",
+      "justification": "shp2res run-scanner adaptation supplies page_remaining - literal_cnt rather than DOS offset wrap.",
+      "source_locations": [
+        "lib/expandsz.c",
+        "lib/reslook.c",
+        "lib/shp2file.c",
+        "lib/shp2res.c",
+        "lib/unflipsz.c",
+        "port/resource.c"
+      ],
+      "routine_rows": {
+        "accepted_c": 15,
+        "effective_c": 59
+      },
+      "historical_identity_anchors": [
+        {
+          "name": null,
+          "load_offset": 176426
+        },
+        {
+          "name": "locateshapes",
+          "load_offset": 157618
+        }
+      ],
+      "dependency_candidates": [
+        "port_guest_unwind",
+        "read_u16",
+        "archive_view",
+        "locateshapez",
+        "file_get_res_shape_count",
+        "file_load_shape2d",
+        "shapepointer",
+        "port_memory_extent",
+        "checkmodule",
+        "loadandshapepacka"
+      ],
+      "global_touch_candidates": [
+        "size_t",
+        "uint16_t",
+        "i",
+        "data",
+        "height",
+        "shape",
+        "width",
+        "pixels",
+        "PortSprite",
+        "int16_t"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 40,
+          "never_executed": 10
+        },
+        "semantic_audit_row_counts": {
+          "differential-oracle (composite-path-only)": 2,
+          "static/layout": 6,
+          "unverified/high-risk": 51
+        },
+        "semantic_contract_test_candidates": [
+          "tests/test_sdl3_dashboard_assets.py::test_frozen_mode3_dashboard_loader_and_mainclip_match_locked_dos",
+          "tests/test_sdl3_resource.py::test_blitters_spans_and_allocation_lifetimes",
+          "tests/test_sdl3_resource.py::test_bundled_pvs_and_pes_transforms_match_reference"
+        ],
+        "runtime_measurements": "docs/porting/runtime-measurements.md | Capture scope"
+      }
+    },
+    {
+      "id": "scene-and-camera",
+      "evidence_class": "INFERRED",
+      "classification": "EXTRACT_AND_RESTRUCTURE",
+      "purpose": "Construct and project frames, select cameras, and sort/clip original polygon submissions.",
+      "state_ownership": "Camera and scene own pose and transforms; the faithful backend owns the polygon pool and dirty regions.",
+      "assumptions": "Projection comparisons use signed word semantics and explicit capacity/head aliasing.",
+      "destination": "Scene extraction and capture contracts, camera system and faithful reference backend.",
+      "required_transformations": "Split scene and camera calculation from submission, retain discrete camera transitions and fixed-point projection evidence.",
+      "risks": "Raw render tables, clearance/cockpit composition and offscreen behavior can differ under widescreen.",
+      "safe_removal": "Retire the production bridge after independent scene parity covers clipping, transitions, materials and both view configurations.",
+      "justification": "adapt_polygon_storage, adapt_render_stream and the render adapters mark real layout and observation boundaries.",
+      "source_locations": [
+        "game/polygon.c",
+        "game/render.c"
+      ],
+      "routine_rows": {
+        "accepted_c": 38,
+        "effective_c": 45
+      },
+      "historical_identity_anchors": [
+        {
+          "name": "drawblimpworld",
+          "load_offset": 52188
+        }
+      ],
+      "dependency_candidates": [
+        "clippix",
+        "mat_vec",
+        "intatan",
+        "inthypot",
+        "clearwindow",
+        "clipzone",
+        "mergezones",
+        "makematrix",
+        "projectp",
+        "ADD_OBJECT_TO_BUFFER"
+      ],
+      "global_touch_candidates": [
+        "statemgmtcpy",
+        "empty_rectangle",
+        "wkmatx",
+        "i",
+        "core",
+        "g_skybox_sky_clr",
+        "ground_skybox",
+        "renderlevel",
+        "dlg_colour",
+        "height"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 10,
+          "never_executed": 1
+        },
+        "semantic_audit_row_counts": {
+          "differential-oracle (composite-path-only)": 5,
+          "differential-oracle (expression-window-only)": 2,
+          "static/layout (expression-window-only)": 1,
+          "unverified/high-risk": 38
+        },
+        "semantic_contract_test_candidates": [
+          "tests/test_sdl3_preview_arithmetic.py::test_generated_helper_matches_locked_sub_ax_sar_ax",
+          "tests/test_sdl3_renderer_arithmetic.py::test_generated_helper_and_signed_compare_match_locked_shl_cmp",
+          "tests/test_sdl3_shape_pipeline.py::test_all_stock_models_match_frozen_transforms_queues_and_full_frames",
+          "tests/test_sdl3_word_sentinels.py::test_compiled_adapted_expressions_follow_dos_word_equality",
+          "tests/test_sdl3_word_sentinels.py::test_frozen_comparisons_match_three_verified_cmp_and_branch_anchors"
+        ],
+        "runtime_measurements": "docs/porting/runtime-measurements.md | Simulation clock, replay, and rendering"
+      }
+    },
+    {
+      "id": "sound-output-and-driver",
+      "evidence_class": "INFERRED",
+      "classification": "REUSE_WITH_CLEANUP",
+      "purpose": "Implement native driver state, chip/speaker synthesis and SDL output.",
+      "state_ownership": "Audio subsystem owns driver state and PCM queue; device consumes queued PCM.",
+      "assumptions": "The game clock advances driver state; muting output must preserve the logical schedule.",
+      "destination": "Native audio mixer, original sound compatibility backend and pinned third-party chip library.",
+      "required_transformations": "Remove retained guest ABI types at the sequencer boundary and keep PCM/device policy separate.",
+      "risks": "Treat other driver families and timing outside observed traces as open.",
+      "safe_removal": "Remove existing driver bridges after supported register/callback/PCM behavior remains covered.",
+      "justification": "Production compiles native AD15 and PC speaker providers plus hash-pinned upstream OPL3.",
+      "source_locations": [
+        "dependencies/nuked-opl3/opl3.c",
+        "port/ad15_driver.c",
+        "port/audio.c",
+        "port/audio_sdl.c",
+        "port/pc_speaker.c",
+        "port/port_opl3.c"
+      ],
+      "routine_rows": {
+        "effective_c": 160
+      },
+      "historical_identity_anchors": [],
+      "dependency_candidates": [
+        "write_register",
+        "OPL3_EnvelopeCalcExp",
+        "read_u16",
+        "port_pc_speaker_write",
+        "operator_offset",
+        "write_u16",
+        "ad15_driver_stop_unknown",
+        "pc15_sample_restore_timer",
+        "OPL3_ChannelRestoreFrequency",
+        "OPL3_ChannelSetupAlg"
+      ],
+      "global_touch_candidates": [
+        "uint16_t",
+        "int16_t",
+        "s_backend",
+        "Ad15Driver",
+        "s_pc15",
+        "size_t",
+        "data",
+        "PortPcSpeaker",
+        "speaker",
+        "opl3_chip"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 82,
+          "executed_in_original_scenarios_with_known_differences": 7,
+          "never_executed": 27
+        },
+        "semantic_audit_row_counts": {
+          "indirect-invariant (dependency-consistency-only)": 3,
+          "indirect-invariant (fixed-driver-trace-only)": 6,
+          "unverified/high-risk": 106
+        },
+        "semantic_contract_test_candidates": [
+          "tests/test_sdl3_audio.py::test_ad15_driver_matches_locked_machine_register_traces",
+          "tests/test_sdl3_audio.py::test_nuked_opl3_wrapper_matches_reference_pcm"
+        ],
+        "runtime_measurements": "docs/porting/runtime-measurements.md | Keyboard and audio callbacks"
+      }
+    },
+    {
+      "id": "startup-policy",
+      "evidence_class": "INFERRED",
+      "classification": "REPLACE",
+      "purpose": "Start the native process and set initial guest mode, RNG and resource state.",
+      "state_ownership": "Application owns configuration and host entropy; simulation owns its seeded state after initialization.",
+      "assumptions": "Expose explicit reproducible seeding while retaining required guest initialization and RNG ordering.",
+      "destination": "Native application bootstrap and deterministic simulation initialization.",
+      "required_transformations": "Replace calibration and VGA-based entropy with explicit settings and a seed interface; extract required initialization.",
+      "risks": "Startup fixture and manual-word settings may shift the original random stream.",
+      "safe_removal": "Delete the guest startup glue after startup state and seed progression checks agree under the selected compatibility profile.",
+      "justification": "Production uses config in place of historical calibration and OS entropy/test seams in place of retrace waits.",
+      "source_locations": [
+        "lib/startup.c",
+        "port/config.c",
+        "port/main.c",
+        "port/startup.c"
+      ],
+      "routine_rows": {
+        "accepted_c": 12,
+        "effective_c": 40
+      },
+      "historical_identity_anchors": [
+        {
+          "name": "seedrandom",
+          "load_offset": 172636
+        }
+      ],
+      "dependency_candidates": [
+        "port_trace_host_stop",
+        "whitespace",
+        "INIT_PALETTE",
+        "audio_load_driver",
+        "audio_toggle_flag2",
+        "audio_toggle_flag6",
+        "clearwindow",
+        "clippix",
+        "criterr",
+        "displaywindow"
+      ],
+      "global_touch_candidates": [
+        "i",
+        "path",
+        "g_vid_flg2_set",
+        "s_guest_stop_reason",
+        "uint64_t",
+        "audiodriverstring",
+        "height",
+        "int16_t",
+        "s_detail_level",
+        "s_dirty_rects"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 24,
+          "executed_only_in_other_tests": 2,
+          "never_executed": 5
+        },
+        "semantic_audit_row_counts": {
+          "unverified/high-risk": 40
+        },
+        "semantic_contract_test_candidates": [],
+        "runtime_measurements": "docs/porting/runtime-measurements.md | Retrace polling"
+      }
+    },
+    {
+      "id": "track-scene-and-geometry",
+      "evidence_class": "INFERRED",
+      "classification": "EXTRACT_AND_RESTRUCTURE",
+      "purpose": "Construct course geometry and camera lookups, find surfaces and build wheel geometry.",
+      "state_ownership": "Track data owns immutable element descriptors; simulation owns queries and contact results; presentation owns wheel geometry.",
+      "assumptions": "Historical offset aliases and element-dependent camera overrides require explicit validation.",
+      "destination": "Track model, collision surface queries and scene asset builder.",
+      "required_transformations": "Decode aliases into indices/ranges, isolate collision math from the render builder, and verify quantization, winding and the ellipse word intermediates.",
+      "risks": "A lookup can be valid in DGROUP with no corresponding host pointer.",
+      "safe_removal": "Remove the guest builders once fixtures compare element/orientation cases, collision queries and camera overrides.",
+      "justification": "The executable substitutes cameraDataOffset + seven VECTORs for the DOS near-offset field.",
+      "source_locations": [
+        "game/trkscene.c",
+        "lib/wheel.c",
+        "lib/whlhelp.c",
+        "lib/whlhelp2.c",
+        "lib/whlhelp3.c"
+      ],
+      "routine_rows": {
+        "accepted_c": 14,
+        "effective_c": 15
+      },
+      "historical_identity_anchors": [
+        {
+          "name": "getpinfo",
+          "load_offset": 57760
+        },
+        {
+          "name": "getwpinfo",
+          "load_offset": 64228
+        }
+      ],
+      "dependency_candidates": [
+        "fixedmult",
+        "fluffyload",
+        "freememory",
+        "intcos",
+        "intsin",
+        "locate_shape_fatal",
+        "makeobjdef",
+        "purgememory",
+        "resmem",
+        "roadupcheck"
+      ],
+      "global_touch_candidates": [
+        "i",
+        "g_shapes3d",
+        "gterrtrk",
+        "lnoffsets",
+        "td14tb",
+        "td15p_9",
+        "trackctrpos2",
+        "trklst",
+        "xcols",
+        "ctrmesh"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 2
+        },
+        "semantic_audit_row_counts": {
+          "differential-oracle": 1,
+          "static/layout (expression-window-only)": 1,
+          "unverified/high-risk": 13
+        },
+        "semantic_contract_test_candidates": [
+          "tests/test_sdl3_wheel_update.py::test_split_globals_and_packed_inputs_match_frozen_wheels",
+          "tests/test_sdl3_word_sentinels.py::test_compiled_adapted_expressions_follow_dos_word_equality",
+          "tests/test_sdl3_word_sentinels.py::test_frozen_comparisons_match_three_verified_cmp_and_branch_anchors"
+        ],
+        "runtime_measurements": null
+      }
+    },
+    {
+      "id": "vehicle-simulation",
+      "evidence_class": "INFERRED",
+      "classification": "REUSE_WITH_EXPLICIT_ARITHMETIC",
+      "purpose": "Integrate player and opponent cars, collisions, wheel and engine responses.",
+      "state_ownership": "Sim owns GAMESTATE, CARSTATE, opponent scratch and replay-relevant mutations.",
+      "assumptions": "Keep original 20 Hz behavior and treat 10 Hz as a separate proven domain. Preserve tick update order.",
+      "destination": "Deterministic vehicle simulation and collision modules.",
+      "required_transformations": "Use fixed-width operations for carries, wraps, narrowing, signed comparisons and conversions; make per-car state explicit.",
+      "risks": "C integer promotion, near adjacency and tick ordering can cause delayed replay drift.",
+      "safe_removal": "Retire the guest implementation after step and state comparisons cover initialization, ordinary driving, crashes, airborne states and both rate contracts.",
+      "justification": "Locked carsim expressions require word products and unsigned speed comparisons, as implemented by adapt_gameplay_word_arithmetic.",
+      "source_locations": [
+        "game/carsim.c",
+        "port/vehicle.c"
+      ],
+      "routine_rows": {
+        "accepted_c": 28,
+        "effective_c": 41
+      },
+      "historical_identity_anchors": [
+        {
+          "name": "movesim",
+          "load_offset": 28680
+        }
+      ],
+      "dependency_candidates": [
+        "fixedmult",
+        "intcos",
+        "mat_vec",
+        "intsin",
+        "makematrix",
+        "gettlistpoint",
+        "intatan",
+        "finishgame",
+        "int3dhypot",
+        "doengine"
+      ],
+      "global_touch_candidates": [
+        "core",
+        "rate_frame",
+        "i",
+        "idxtrk",
+        "row_ctr_zs",
+        "tagtrk",
+        "trackctrpos2",
+        "globalgamesettings",
+        "ophys_7",
+        "st_hdg"
+      ],
+      "validation_coverage": {
+        "port_layer_row_counts": {
+          "executed_in_agreeing_original_scenarios": 6,
+          "never_executed": 1
+        },
+        "semantic_audit_row_counts": {
+          "differential-oracle (expression-window-only)": 2,
+          "unverified/high-risk": 39
+        },
+        "semantic_contract_test_candidates": [
+          "tests/test_sdl3_word_arithmetic.py::test_overlay_reproduces_locked_threshold_and_collision_windows"
+        ],
+        "runtime_measurements": "docs/porting/runtime-measurements.md | Simulation clock, replay, and rendering"
+      }
+    }
+  ],
+  "machine_entries_without_accepted_identity": 5
+}
