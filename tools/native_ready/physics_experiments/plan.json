@@ -1,0 +1,1010 @@
+{
+  "step_hz": [
+    10,
+    20
+  ],
+  "transmissions": [
+    "automatic",
+    "manual"
+  ],
+  "ramp_rows": [
+    17,
+    9,
+    6
+  ],
+  "loop_rows": [
+    25,
+    23,
+    18,
+    8
+  ],
+  "default_shifts_ms": [
+    4000,
+    7400,
+    11600,
+    15100
+  ],
+  "manual_shifts_ms": {
+    "P962": [
+      4500,
+      6400,
+      10700,
+      14800
+    ],
+    "PMIN": [
+      4400,
+      6200,
+      9600,
+      17400
+    ],
+    "LM02": [
+      4800,
+      9300,
+      17000
+    ],
+    "PC04": [
+      5200,
+      10200,
+      17000
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "longitudinal",
+      "tracks": [
+        "pavement"
+      ],
+      "phases": [
+        [
+          "accelerate",
+          18000,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "coast",
+          2000,
+          []
+        ],
+        [
+          "brake",
+          6000,
+          [
+            "brake"
+          ]
+        ]
+      ],
+      "measures": [
+        "straight"
+      ]
+    },
+    {
+      "name": "surface",
+      "tracks": [
+        "dirt",
+        "ice"
+      ],
+      "phases": [
+        [
+          "accelerate",
+          5500,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "coast",
+          1000,
+          []
+        ],
+        [
+          "brake",
+          4200,
+          [
+            "brake"
+          ]
+        ]
+      ],
+      "measures": [
+        "straight"
+      ]
+    },
+    {
+      "name": "steer",
+      "tracks": [
+        "pavement"
+      ],
+      "phases": [
+        [
+          "accelerate",
+          3500,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "turn",
+          2500,
+          [
+            "throttle",
+            "steer_left"
+          ]
+        ],
+        [
+          "return",
+          2500,
+          [
+            "throttle"
+          ]
+        ]
+      ],
+      "measures": [
+        "steering"
+      ]
+    },
+    {
+      "name": "steer_surface",
+      "tracks": [
+        "dirt",
+        "ice"
+      ],
+      "phases": [
+        [
+          "accelerate",
+          7000,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "turn",
+          1500,
+          [
+            "steer_left"
+          ]
+        ],
+        [
+          "return",
+          2000,
+          [
+            "throttle"
+          ]
+        ]
+      ],
+      "measures": [
+        "steering"
+      ]
+    },
+    {
+      "name": "jump",
+      "tracks": [
+        "ramp-17"
+      ],
+      "phases": [
+        [
+          "accelerate",
+          22000,
+          [
+            "throttle"
+          ]
+        ]
+      ],
+      "measures": [
+        "jump"
+      ]
+    },
+    {
+      "name": "powergear",
+      "tracks": [
+        "ramp-6",
+        "ramp-9"
+      ],
+      "phases": [
+        [
+          "accelerate",
+          25000,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "coast",
+          2200,
+          []
+        ]
+      ],
+      "measures": [
+        "jump",
+        "powergear"
+      ],
+      "parameters": {
+        "power_speed_mph": 240
+      }
+    },
+    {
+      "name": "loop",
+      "tracks": [
+        "loop-25",
+        "loop-23",
+        "loop-18",
+        "loop-8"
+      ],
+      "phases": [
+        [
+          "accelerate",
+          28000,
+          [
+            "throttle"
+          ]
+        ]
+      ],
+      "measures": [
+        "loop"
+      ]
+    },
+    {
+      "name": "impact",
+      "tracks": [
+        "wall"
+      ],
+      "phases": [
+        [
+          "accelerate",
+          17000,
+          [
+            "throttle"
+          ]
+        ]
+      ],
+      "measures": [
+        "wall"
+      ]
+    },
+    {
+      "name": "opponent",
+      "tracks": [
+        "pavement"
+      ],
+      "phases": [
+        [
+          "turn",
+          1800,
+          [
+            "throttle",
+            "steer_left"
+          ]
+        ],
+        [
+          "return",
+          3200,
+          [
+            "throttle"
+          ]
+        ]
+      ],
+      "measures": [
+        "opponent"
+      ],
+      "opponent": {
+        "car": "LM02",
+        "personality": 1,
+        "transmission": "automatic"
+      }
+    },
+    {
+      "name": "vmax",
+      "tracks": [
+        "pavement"
+      ],
+      "phases": [
+        [
+          "accelerate",
+          34000,
+          [
+            "throttle"
+          ]
+        ]
+      ],
+      "measures": [
+        "straight",
+        "powergear"
+      ],
+      "parameters": {
+        "power_speed_mph": 240
+      }
+    },
+    {
+      "name": "radius",
+      "tracks": [
+        "pavement"
+      ],
+      "phases": [
+        [
+          "accelerate",
+          3500,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "turn",
+          12500,
+          [
+            "throttle",
+            "steer_left"
+          ]
+        ],
+        [
+          "return",
+          2200,
+          []
+        ]
+      ],
+      "measures": [
+        "steering"
+      ]
+    },
+    {
+      "name": "pipe_impact",
+      "tracks": [
+        "pipe"
+      ],
+      "phases": [
+        [
+          "accelerate",
+          4800,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "impact",
+          2200,
+          [
+            "throttle",
+            "steer_left"
+          ]
+        ],
+        [
+          "return",
+          1000,
+          []
+        ]
+      ],
+      "measures": [
+        "wall"
+      ]
+    },
+    {
+      "name": "default",
+      "tracks": [
+        "original_default"
+      ],
+      "transmissions": [
+        "automatic"
+      ],
+      "cars": [
+        "COUN"
+      ],
+      "phases": [
+        [
+          "accelerate",
+          6500,
+          [
+            "throttle"
+          ]
+        ]
+      ],
+      "measures": [
+        "straight",
+        "wall"
+      ]
+    }
+  ],
+  "recorded_loop": {
+    "id": "recorded-loop-hell5-pmin-manual-20",
+    "car": "PMIN",
+    "track": "original_replay_hell5",
+    "start": "starting_grid",
+    "transmission": "manual",
+    "step_hz": 20,
+    "steps": 8350,
+    "measures": [
+      "loop"
+    ],
+    "parameters": {
+      "loop_primary_cell_file": [
+        15,
+        25
+      ],
+      "measurement_from_step": 8200
+    },
+    "timeline_source": {
+      "kind": "stunts_1_1_digital_replay",
+      "first_input_step": 0,
+      "sha256": "e138069077c013c15ada29cdfd5ec7eec454bddf0129294246b5f510d8dc72cb"
+    }
+  },
+  "targeted_cases": [
+    {
+      "id": "loop-guided-p962-8350-250-450-20",
+      "car": "P962",
+      "track": "loop-23",
+      "step_hz": 20,
+      "phases": [
+        [
+          "accelerate",
+          5900,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "initial_turn",
+          250,
+          [
+            "throttle",
+            "steer_left"
+          ]
+        ],
+        [
+          "approach",
+          2200,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "ascending_correction",
+          450,
+          [
+            "throttle",
+            "steer_right"
+          ]
+        ],
+        [
+          "exit",
+          7500,
+          [
+            "throttle"
+          ]
+        ]
+      ],
+      "transmission": "automatic",
+      "measures": [
+        "loop"
+      ]
+    },
+    {
+      "id": "loop-guided-p962-8350-250-300-20",
+      "car": "P962",
+      "track": "loop-23",
+      "step_hz": 20,
+      "phases": [
+        [
+          "accelerate",
+          5900,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "initial_turn",
+          250,
+          [
+            "throttle",
+            "steer_left"
+          ]
+        ],
+        [
+          "approach",
+          2200,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "ascending_correction",
+          300,
+          [
+            "throttle",
+            "steer_right"
+          ]
+        ],
+        [
+          "exit",
+          7500,
+          [
+            "throttle"
+          ]
+        ]
+      ],
+      "transmission": "automatic",
+      "measures": [
+        "loop"
+      ]
+    },
+    {
+      "id": "loop-guided-p962-8100-200-400-10",
+      "car": "P962",
+      "track": "loop-23",
+      "step_hz": 10,
+      "phases": [
+        [
+          "accelerate",
+          5900,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "initial_turn",
+          200,
+          [
+            "throttle",
+            "steer_left"
+          ]
+        ],
+        [
+          "approach",
+          2000,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "ascending_correction",
+          400,
+          [
+            "throttle",
+            "steer_right"
+          ]
+        ],
+        [
+          "exit",
+          7500,
+          [
+            "throttle"
+          ]
+        ]
+      ],
+      "transmission": "automatic",
+      "measures": [
+        "loop"
+      ]
+    },
+    {
+      "id": "loop-guided-p962-8300-200-500-10",
+      "car": "P962",
+      "track": "loop-23",
+      "step_hz": 10,
+      "phases": [
+        [
+          "accelerate",
+          5900,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "initial_turn",
+          200,
+          [
+            "throttle",
+            "steer_left"
+          ]
+        ],
+        [
+          "approach",
+          2200,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "ascending_correction",
+          500,
+          [
+            "throttle",
+            "steer_right"
+          ]
+        ],
+        [
+          "exit",
+          7500,
+          [
+            "throttle"
+          ]
+        ]
+      ],
+      "transmission": "automatic",
+      "measures": [
+        "loop"
+      ]
+    },
+    {
+      "id": "loop-guided-p962-8500-300-500-10",
+      "car": "P962",
+      "track": "loop-23",
+      "step_hz": 10,
+      "phases": [
+        [
+          "accelerate",
+          5900,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "initial_turn",
+          300,
+          [
+            "throttle",
+            "steer_left"
+          ]
+        ],
+        [
+          "approach",
+          2300,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "ascending_correction",
+          500,
+          [
+            "throttle",
+            "steer_right"
+          ]
+        ],
+        [
+          "exit",
+          7500,
+          [
+            "throttle"
+          ]
+        ]
+      ],
+      "transmission": "automatic",
+      "measures": [
+        "loop"
+      ]
+    },
+    {
+      "id": "loop-guided-p962-8300-300-500-10",
+      "car": "P962",
+      "track": "loop-23",
+      "step_hz": 10,
+      "phases": [
+        [
+          "accelerate",
+          5900,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "initial_turn",
+          300,
+          [
+            "throttle",
+            "steer_left"
+          ]
+        ],
+        [
+          "approach",
+          2100,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "ascending_correction",
+          500,
+          [
+            "throttle",
+            "steer_right"
+          ]
+        ],
+        [
+          "exit",
+          7500,
+          [
+            "throttle"
+          ]
+        ]
+      ],
+      "transmission": "automatic",
+      "measures": [
+        "loop"
+      ]
+    },
+    {
+      "id": "long_brake-pavement-fgto-automatic-10",
+      "car": "FGTO",
+      "track": "pavement",
+      "transmission": "automatic",
+      "step_hz": 10,
+      "measures": [
+        "straight"
+      ],
+      "phases": [
+        [
+          "accelerate",
+          18000,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "coast",
+          2000,
+          []
+        ],
+        [
+          "brake",
+          8500,
+          [
+            "brake"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "long_brake-pavement-fgto-automatic-20",
+      "car": "FGTO",
+      "track": "pavement",
+      "transmission": "automatic",
+      "step_hz": 20,
+      "measures": [
+        "straight"
+      ],
+      "phases": [
+        [
+          "accelerate",
+          18000,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "coast",
+          2000,
+          []
+        ],
+        [
+          "brake",
+          8500,
+          [
+            "brake"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "power_lift-ramp-9-pmin-automatic-10",
+      "car": "PMIN",
+      "track": "ramp-9",
+      "transmission": "automatic",
+      "step_hz": 10,
+      "measures": [
+        "jump",
+        "powergear"
+      ],
+      "phases": [
+        [
+          "accelerate",
+          22800,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "coast",
+          3500,
+          []
+        ]
+      ]
+    },
+    {
+      "id": "loop_threshold-p962-3100-4400-11950-550-20",
+      "car": "P962",
+      "track": "loop-23",
+      "transmission": "automatic",
+      "step_hz": 20,
+      "phases": [
+        [
+          "approach",
+          3100,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "approach",
+          1300,
+          []
+        ],
+        [
+          "approach",
+          250,
+          [
+            "steer_left"
+          ]
+        ],
+        [
+          "approach",
+          7300,
+          []
+        ],
+        [
+          "approach",
+          550,
+          [
+            "steer_right"
+          ]
+        ],
+        [
+          "approach",
+          8500,
+          []
+        ]
+      ],
+      "measures": [
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_threshold-p962-3400-4400-11100-600-20",
+      "car": "P962",
+      "track": "loop-23",
+      "transmission": "automatic",
+      "step_hz": 20,
+      "phases": [
+        [
+          "approach",
+          3400,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "approach",
+          1000,
+          []
+        ],
+        [
+          "approach",
+          250,
+          [
+            "steer_left"
+          ]
+        ],
+        [
+          "approach",
+          6450,
+          []
+        ],
+        [
+          "approach",
+          600,
+          [
+            "steer_right"
+          ]
+        ],
+        [
+          "approach",
+          9300,
+          []
+        ]
+      ],
+      "measures": [
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_threshold-p962-3700-2050-10600-550-20",
+      "car": "P962",
+      "track": "loop-23",
+      "transmission": "automatic",
+      "step_hz": 20,
+      "phases": [
+        [
+          "approach",
+          2050,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "approach",
+          250,
+          [
+            "throttle",
+            "steer_left"
+          ]
+        ],
+        [
+          "approach",
+          1400,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "approach",
+          6900,
+          []
+        ],
+        [
+          "approach",
+          550,
+          [
+            "steer_right"
+          ]
+        ],
+        [
+          "approach",
+          9850,
+          []
+        ]
+      ],
+      "measures": [
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_threshold-p962-4000-2050-10150-450-20",
+      "car": "P962",
+      "track": "loop-23",
+      "transmission": "automatic",
+      "step_hz": 20,
+      "phases": [
+        [
+          "approach",
+          2050,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "approach",
+          250,
+          [
+            "throttle",
+            "steer_left"
+          ]
+        ],
+        [
+          "approach",
+          1700,
+          [
+            "throttle"
+          ]
+        ],
+        [
+          "approach",
+          6150,
+          []
+        ],
+        [
+          "approach",
+          450,
+          [
+            "steer_right"
+          ]
+        ],
+        [
+          "approach",
+          10400,
+          []
+        ]
+      ],
+      "measures": [
+        "loop"
+      ]
+    }
+  ]
+}
