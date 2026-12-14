@@ -1,0 +1,230 @@
+{
+  "format": "stunts-native-interpolation-v1",
+  "evidence": "HYPOTHESIS",
+  "snapshot_contract": "render-snapshot-contract.json",
+  "time": {
+    "default_hz": 20,
+    "default_interval_ms": 50,
+    "legacy_alternate_hz": 10,
+    "legacy_alternate_interval_ms": 100,
+    "sample": "Bracket presentation target time using monotonically assigned tick timestamps within one timeline epoch.",
+    "paused": "Hold the selected simulation values. Permit same-tick camera and UI revisions.",
+    "playback": "Scale sampling time with replay transport, keeping original simulation rate and tick granularity.",
+    "low_latency": "Use the latest confirmed tick for immediate visual response, or limit prediction to coherent pose/camera groups and suppress it at uncertain contacts and cuts."
+  },
+  "rules": [
+    {
+      "channel": "vehicle_translation",
+      "applies_to": [
+        "player",
+        "opponent"
+      ],
+      "fields": [
+        "vehicles.position_q6"
+      ],
+      "domain": "linear in world units after Q6 conversion",
+      "requires": [
+        "same entity generation",
+        "same continuity_epoch"
+      ]
+    },
+    {
+      "channel": "vehicle_orientation",
+      "applies_to": [
+        "player",
+        "opponent"
+      ],
+      "fields": [
+        "vehicles.orientation"
+      ],
+      "domain": "orthonormalized original local-to-world basis to unit quaternion, then hemisphere-aligned slerp",
+      "exception": "Use intermediate samples or known unwrapped rotation for intervals of at least half a turn. Cut when ambiguous."
+    },
+    {
+      "channel": "front_steering",
+      "fields": [
+        "vehicles.steering"
+      ],
+      "domain": "signed bounded linear scalar, then half original angle for visual wheel geometry"
+    },
+    {
+      "channel": "wheel_suspension",
+      "fields": [
+        "vehicles.wheel_suspension_q6",
+        "vehicles.wheel_surface"
+      ],
+      "domain": "linear signed Q6 suspension; contact and surfaces step independently"
+    },
+    {
+      "channel": "wheel_spin",
+      "fields": [
+        "vehicles.wheel_spin_turns"
+      ],
+      "domain": "optional unwrapped turns or integration of signed motion; wrapped 0x400 phase uses signed unwrap only with a bounded delta",
+      "exception": "Absent in stock rendering. Reinitialize on identity changes; contact transitions require an explicit cosmetic policy."
+    },
+    {
+      "channel": "dashboard_analogue",
+      "fields": [
+        "vehicles.speed_q8",
+        "vehicles.engine_rpm"
+      ],
+      "domain": "linear gauge input before calibrated path lookup; unwrap physical needle angles within travel limits"
+    },
+    {
+      "channel": "dashboard_discrete",
+      "fields": [
+        "vehicles.speed_q8",
+        "vehicles.gear",
+        "vehicles.braking"
+      ],
+      "domain": "digital output, gear and indicator states step after selection or conversion"
+    },
+    {
+      "channel": "dashboard_shifter_and_wheel",
+      "fields": [
+        "vehicles.gear_knob_reference_xy",
+        "vehicles.steering",
+        "vehicles.shifting"
+      ],
+      "domain": "optional gear-path position interpolation; steering linear for animated wheel; stock wheel sprite and shift events step"
+    },
+    {
+      "channel": "cockpit_camera",
+      "fields": [
+        "camera.eye_height",
+        "camera.target",
+        "vehicles.position_q6",
+        "vehicles.orientation"
+      ],
+      "domain": "compose eye from interpolated followed body and fixed local offset; normalized view orientation"
+    },
+    {
+      "channel": "orbit_camera",
+      "fields": [
+        "camera.orbit",
+        "vehicles.orientation",
+        "vehicles.position_q6"
+      ],
+      "domain": "interpolate radius and signed pitch, unwrap bounded orbit heading in 0x400 units, recompute aim and clearance",
+      "exception": "Handle heading singularities by an explicit bearing policy or cut."
+    },
+    {
+      "channel": "chase_camera",
+      "fields": [
+        "camera.chase_pose_by_target",
+        "vehicles.position_q6"
+      ],
+      "domain": "linear interpolation of sampled chase eye and target, then aim and query terrain clearance"
+    },
+    {
+      "channel": "trackside_camera",
+      "fields": [
+        "camera.selected_track_sample_by_target",
+        "camera.trackside_height_offset",
+        "vehicles.position_q6"
+      ],
+      "domain": "fixed sample eye with continuous aim; sample ID changes cut, manual height uses source steps or explicit native smoothing"
+    },
+    {
+      "channel": "moving_scenery",
+      "fields": [
+        "scenery.start_gate",
+        "scenery.dynamic_objects"
+      ],
+      "domain": "gate phase linear within active interval; linear position and quaternion slerp for continuous attached scenery"
+    },
+    {
+      "channel": "debris",
+      "fields": [
+        "debris.position_q6",
+        "debris.orientation"
+      ],
+      "domain": "linear world position and quaternion slerp inside one slot generation and attachment"
+    },
+    {
+      "channel": "effect_and_paint",
+      "fields": [
+        "scenery.paint_cycle_slot",
+        "scenery.broken_checkpoint_ids",
+        "vehicles.crash_phase",
+        "ui.cockpit_effect_phase",
+        "ui.message_state"
+      ],
+      "domain": "discrete effects step on event/tick, authored sprites select frame from effect start time"
+    }
+  ],
+  "cuts": [
+    {
+      "events": [
+        "restart",
+        "race_load",
+        "replay_load",
+        "replay_seek"
+      ],
+      "reset": [
+        "all"
+      ],
+      "note": "Increment timeline epoch and seed both endpoints from the new presentation state."
+    },
+    {
+      "events": [
+        "respawn",
+        "teleport",
+        "model_change",
+        "spawn",
+        "despawn"
+      ],
+      "reset": [
+        "affected instance",
+        "attachments",
+        "camera if it follows the affected entity"
+      ]
+    },
+    {
+      "events": [
+        "crash",
+        "sink",
+        "sign_break"
+      ],
+      "reset": [
+        "effect history",
+        "discrete visibility and material state",
+        "entity transforms when discontinuous",
+        "dependent camera when the entity pose cuts"
+      ]
+    },
+    {
+      "events": [
+        "camera_mode",
+        "camera_target",
+        "camera_sample"
+      ],
+      "reset": [
+        "camera history",
+        "view-dependent UI transition state"
+      ],
+      "note": "Keep continuous world entity history."
+    },
+    {
+      "events": [
+        "projection_change"
+      ],
+      "reset": [
+        "projection and composition state"
+      ],
+      "note": "Keep world-space endpoints and apply the new projection as a discrete view revision."
+    },
+    {
+      "events": [
+        "pause",
+        "resume"
+      ],
+      "reset": [
+        "interpolation clock"
+      ],
+      "note": "Hold or reseed the presentation bracket. A seek or jump is its own timeline discontinuity."
+    }
+  ],
+  "reference": "../cameras-and-interpolation.md"
+}

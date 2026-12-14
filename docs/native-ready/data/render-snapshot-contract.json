@@ -1,0 +1,185 @@
+{
+  "format": "stunts-native-render-snapshot-contract-v1",
+  "evidence": "HYPOTHESIS",
+  "scope": "Immutable semantic snapshot for race presentation. A schema proposal, independent of the DOS binary and of the transport encoding.",
+  "conventions": {
+    "world": "X east, Y up, Z north/forward. One world unit is one short VECTOR unit.",
+    "position_q6": "Signed integer in 1/64 world units. Preserve the fraction before native interpolation.",
+    "orientation": "Unit quaternion [x,y,z,w] in the original axes, rotating local to world. Convert original Q14 matrices after orthonormalization.",
+    "angles": "0x400 turn units per revolution. Use explicit signed bounded controls or wrapped phases as specified.",
+    "identities": "Stable entity keys within session and track generation. Every reused slot has a new generation. Track references include track generation.",
+    "timestamps": "Integer nanoseconds in an epoch-local simulation clock, recorded independently of presentation time."
+  },
+  "types": {
+    "EntityId": "{slot:u32,generation:u32}",
+    "TrackObjectId": "{track_generation:u32,id:u32}",
+    "AssetId": "{archive:ascii,resource:ascii4}",
+    "Vec3Q6": "i32[3] in 1/64 world units",
+    "Vec3": "f64[3] world units",
+    "UnitQuat": "f64[4] in [x,y,z,w] order",
+    "ClipRect": "u16[4] in reference pixels [left,right,top,bottom], trailing boundaries exclusive for raster scissor"
+  },
+  "fields": {
+    "session_id": {
+      "type": "u64",
+      "meaning": "Changes on a new race/replay resource session."
+    },
+    "timeline_epoch": {
+      "type": "u32",
+      "meaning": "Increases on non-sequential timeline discontinuities."
+    },
+    "tick": {
+      "type": "u64",
+      "meaning": "Logical simulation tick within an epoch. Independently assigned and never rebased with DOS replay storage."
+    },
+    "simulation_time_ns": {
+      "type": "u64",
+      "meaning": "Tick timestamp within an epoch."
+    },
+    "rate_hz": {
+      "type": "u16",
+      "meaning": "20 for default gameplay and 10 for 10 Hz original recordings."
+    },
+    "source_frame": {
+      "type": "u16?",
+      "meaning": "Diagnostic local historical counter, which can rebase during a long race."
+    },
+    "track": {
+      "type": "TrackRef",
+      "meaning": "Identifies immutable meshes, static instances, collision query, sample points and scenery resources."
+    },
+    "transport": {
+      "type": "Transport",
+      "meaning": "Display transport and time control."
+    },
+    "vehicles": {
+      "type": "Vehicle[]",
+      "meaning": "Player and optional opponent. Endpoints are sampled at the indicated tick."
+    },
+    "scenery": {
+      "type": "Scenery",
+      "meaning": "Track animation, sky state and discrete changes to the immutable scene."
+    },
+    "debris": {
+      "type": "Debris[]",
+      "meaning": "Live effects with resolved world translation and stable attachment identity."
+    },
+    "camera": {
+      "type": "Camera",
+      "meaning": "View controls and optional resolved compatibility endpoint."
+    },
+    "ui": {
+      "type": "UI",
+      "meaning": "HUD and cockpit inputs from the selected tick or same-tick updated view."
+    },
+    "events": {
+      "type": "Event[]",
+      "meaning": "Authoritative presentation events. Event ID is unique within the timeline epoch."
+    }
+  },
+  "records": {
+    "TrackRef": {
+      "asset": "AssetId or track content identity",
+      "generation": "u32",
+      "palette": "AssetId or palette generation reference",
+      "sample_positions": "immutable track resource with IDs and Vec3 values",
+      "static_objects": "immutable track resource with TrackObjectId, world transforms, mesh variants and semantic layer relations"
+    },
+    "Transport": {
+      "mode": "enum(intro, live, replay_play, replay_paused, replay_seek, loading)",
+      "playback_rate": "rational positive playback multiplier or zero while paused",
+      "view_revision": "u32; updates can publish a replacement pose or control during a held simulation tick"
+    },
+    "Vehicle": {
+      "id": "EntityId",
+      "role": "enum(player, opponent)",
+      "continuity_epoch": "u32",
+      "shape_high": "AssetId",
+      "shape_low": "AssetId",
+      "position_q6": "Vec3Q6",
+      "orientation": "UnitQuat",
+      "paint_slot": "u8",
+      "braking": "bool",
+      "crash_phase": "enum(normal, impact, submerged_or_hidden)",
+      "crash_start_tick": "u64?",
+      "source_crash_frame": "u16? diagnostic for original elapsed-frame views",
+      "wheel_surface": "u8[4] legacy contact/sort values",
+      "steering": "i16 signed original steering scalar, before division by 2 for model angle",
+      "wheel_suspension_q6": "i16[4], down offset from original local wheel height",
+      "wheel_spin_turns": "f64[4]? optional unwrapped cosmetic spin, absent for stock",
+      "speed_q8": "u16",
+      "engine_rpm": "u16",
+      "gear": "u8",
+      "shifting": "bool",
+      "gear_knob_reference_xy": "i16[2]?",
+      "dashboard_asset": "AssetId?"
+    },
+    "Scenery": {
+      "sky_asset": "AssetId",
+      "cloud_azimuth_seed": "u16 in turn units",
+      "paint_cycle_slot": "u8",
+      "start_gate": "{object_id:TrackObjectId,visible:bool,phase:u16,paint_slot:u8}?",
+      "broken_checkpoint_ids": "TrackObjectId[]",
+      "dynamic_objects": "{id:TrackObjectId,continuity_epoch:u32,position:Vec3,orientation:UnitQuat,paint_slot:u8}[]"
+    },
+    "Debris": {
+      "id": "EntityId",
+      "owner": "EntityId or TrackObjectId",
+      "mesh": "AssetId",
+      "position_q6": "Vec3Q6 resolved world position from the source attachment and offsets",
+      "orientation": "UnitQuat",
+      "paint_slot": "u8",
+      "spawn_tick": "u64"
+    },
+    "Camera": {
+      "mode": "enum(cockpit, chase, orbit, trackside)",
+      "target": "EntityId",
+      "camera_epoch": "u32",
+      "eye_height": "f64 world units",
+      "chase_pose_by_target": "{target:EntityId,current:Vec3,previous:Vec3}[]",
+      "selected_track_sample_by_target": "{target:EntityId,sample_id:u32}[]",
+      "orbit": "{radius:f64,heading_turn:u16,pitch_turn:i16}",
+      "trackside_height_offset": "f64 world units",
+      "compatibility_endpoint": "{eye:Vec3,orientation:UnitQuat,heading_octant:u8}?",
+      "projection": "{center_xy:f64[2],focal_xy:f64[2],near_z:f64,reference_extent:u16[2],reference_scissor:ClipRect}",
+      "detail_level": "u8"
+    },
+    "UI": {
+      "dashboard_enabled": "bool",
+      "replay_bar_visible": "bool",
+      "roof_y": "u16 reference pixels",
+      "dashboard_y": "u16 reference pixels",
+      "replay_viewport_bottom": "u16 reference pixels",
+      "elapsed_centiseconds": "u32",
+      "penalty_centiseconds": "u32",
+      "driver_guidance": "u8",
+      "opponent_marker": "u8",
+      "message_state": "semantic message ID or dedicated typed fields",
+      "cockpit_effect_phase": "enum(none, crack, sink)",
+      "cockpit_effect_start_tick": "u64?"
+    },
+    "Event": {
+      "event_id": "u64",
+      "tick": "u64",
+      "kind": "enum(restart, race_load, replay_load, replay_seek, respawn, teleport, model_change, crash, sink, despawn, spawn, sign_break, camera_mode, camera_target, camera_sample, projection_change, pause, resume)",
+      "entity": "EntityId or TrackObjectId or null"
+    }
+  },
+  "publication": [
+    "Publish immutable values after each completed simulation step.",
+    "Publish same-tick camera/UI revisions with the same tick and an updated view_revision.",
+    "Use timeline_epoch, continuity_epoch and camera_epoch to guard interpolation across cuts.",
+    "Reset/reseed snapshots only on authoritative events or an explicit continuity failure.",
+    "Store mesh assets and track data by reference. Never expose mutable track/resource arenas, addresses, renderer staging records or GAMESTATE byte ranges."
+  ],
+  "compatibility_notes": [
+    "Keep the original pose constructor and clip behavior available in the faithful renderer.",
+    "Publish optional exact endpoint and semantic event inputs when reference comparison needs original word rounding.",
+    "The audio listener uses its own original camera-dependent policy. It must not be inferred from the interpolated visual eye."
+  ],
+  "references": [
+    "../scene-construction.md",
+    "../rendering-semantics.md",
+    "../cameras-and-interpolation.md"
+  ]
+}
