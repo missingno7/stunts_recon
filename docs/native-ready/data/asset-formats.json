@@ -1,0 +1,534 @@
+{
+  "schema": 1,
+  "byte_order": "little",
+  "offset_basis": "record start unless noted",
+  "conventions": {
+    "size": "Bytes or a size expression. Alignment statements describe observed assets unless source requires it.",
+    "names": "FourCC and text fields remain raw bytes.",
+    "extent": "Preserve all opaque bytes, gaps, and suffixes when editing."
+  },
+  "formats": {
+    "archive": {
+      "evidence": [
+        "VERIFIED_SOURCE",
+        "VERIFIED_FORMAT",
+        "VERIFIED_MACHINE"
+      ],
+      "source": [
+        "lib/fontmat.ASM:file_get_shape2d@0x2265B",
+        "lib/audiochk.c:audioresource_find@0x29BDC"
+      ],
+      "fields": [
+        { "name": "declared_size", "offset": 0, "size": 4, "type": "u32", "meaning": "total archive bytes for common archives; advisory for VCE" },
+        { "name": "count", "offset": 4, "size": 2, "type": "u16", "meaning": "number of directory slots" },
+        { "name": "names", "offset": 6, "size": "4*count", "type": "bytes[]", "meaning": "consecutive raw FourCCs" },
+        { "name": "offsets", "offset": "6+4*count", "size": "4*count", "type": "u32[]", "meaning": "offsets relative to data base" },
+        { "name": "data", "offset": "6+8*count", "size": "physical_end-(6+8*count)", "type": "bytes", "meaning": "payload; next distinct offset bounds a chunk" }
+      ],
+      "families": [
+        "RES",
+        "PRE",
+        "P3S",
+        "3SH",
+        "PVS",
+        "XVS",
+        "VSH",
+        "PES",
+        "ESH",
+        "VCE",
+        "KMS",
+        "SFX"
+      ],
+      "lookup": "Shape FourCC matching is exact. Audio folds case and stops successfully at an early NUL.",
+      "bounds": "Allow shared offsets and final zero-length extents; validate directory and offsets against the containing extent."
+    },
+    "pass_wrapper": {
+      "evidence": [
+        "VERIFIED_SOURCE",
+        "VERIFIED_MACHINE"
+      ],
+      "source": [
+        "lib/fileio.ASM:file_decomp"
+      ],
+      "fields": [
+        { "name": "pass_count", "offset": 0, "size": 1, "type": "u8", "meaning": "high bit marks wrapper; low seven are pass count" },
+        { "name": "final_output_length", "offset": 1, "size": 3, "type": "u24", "meaning": "declared final uncompressed length" },
+        { "name": "first_pass", "offset": 4, "size": "remaining", "type": "bytes", "meaning": "later passes begin at start of previous output" }
+      ]
+    },
+    "rle": {
+      "evidence": [
+        "VERIFIED_SOURCE",
+        "VERIFIED_MACHINE"
+      ],
+      "source": [
+        "lib/fileio.ASM:file_decomp_rle@0x20B62",
+        "lib/fileio.ASM:file_decomp_rle_seq",
+        "lib/fileio.ASM:file_decomp_rle_single"
+      ],
+      "fields": [
+        { "name": "type", "offset": 0, "size": 1, "type": "u8", "meaning": "1" },
+        { "name": "output_length", "offset": 1, "size": 3, "type": "u24", "meaning": "declared decoded bytes" },
+        { "name": "encoded_length", "offset": 4, "size": 4, "type": "u32", "meaning": "bytes counted by first applicable stage" },
+        { "name": "flags_and_count", "offset": 8, "size": 1, "type": "u8", "meaning": "high bit skips sequence stage; low seven count escapes" },
+        { "name": "escapes", "offset": 9, "size": "count", "type": "u8[]", "meaning": "one-based ordinal, second byte is sequence delimiter" },
+        { "name": "encoded_stream", "offset": "9+count", "size": "encoded_length", "type": "bytes", "meaning": "sequence and byte-run data" }
+      ],
+      "sequence": "marker + literal sequence + marker + count. Counts 0 and 1 expand to 256 and 257 copies under original byte-loop arithmetic. Counts 2 through 255 expand to count copies.",
+      "run_operands": {
+        "1": [
+          "u8 count",
+          "u8 value"
+        ],
+        "3": [
+          "u16 count",
+          "u8 value"
+        ],
+        "other": [
+          "u8 value, repeated ordinal minus one"
+        ]
+      },
+      "decoder_bounds": "Nonzero input and output lengths, 1..11 escapes, at least two escapes for sequence mode; compare actual output length."
+    },
+    "vle": {
+      "evidence": [
+        "VERIFIED_SOURCE",
+        "VERIFIED_MACHINE",
+        "VERIFIED_FORMAT"
+      ],
+      "source": [
+        "lib/fontmat.ASM:file_decomp_vle@0x22D7C"
+      ],
+      "fields": [
+        { "name": "type", "offset": 0, "size": 1, "type": "u8", "meaning": "2" },
+        { "name": "output_length", "offset": 1, "size": 3, "type": "u24", "meaning": "number of output symbols" },
+        { "name": "width_count_and_flags", "offset": 4, "size": 1, "type": "u8", "meaning": "high bit additive; low seven width count" },
+        { "name": "counts", "offset": 5, "size": "width_count", "type": "u8[]", "meaning": "symbol counts for widths 1 through width_count" },
+        { "name": "alphabet", "offset": "5+width_count", "size": "sum(counts)", "type": "u8[]", "meaning": "symbols in code order" },
+        { "name": "stream", "offset": "5+width_count+sum(counts)", "size": "remaining", "type": "bits", "meaning": "most-significant bit first" }
+      ],
+      "code_assignment": "At width w assign consecutive codes from start. Start at zero, then start=(start+count)*2 for next width.",
+      "additive": "Accumulator initially zero, symbols added modulo 256. Synthetic cases match, historical additive safety is input dependent.",
+      "observed_unused_bits": "1..8 zero bits in 70 passes; 772 bits in SDTITL.PVS, including nonzero bits."
+    },
+    "shape2d": {
+      "evidence": [
+        "VERIFIED_SOURCE",
+        "VERIFIED_FORMAT",
+        "VERIFIED_MACHINE"
+      ],
+      "source": [
+        "lib/shp2res.c:SHAPE2D",
+        "lib/fontmat.ASM:file_unflip_shape2d@0x22AE2",
+        "lib/unflip.ASM:file_unflip_shape2d_pes@0x260F6",
+        "lib/shpexpnd.ASM:file_load_shape2d_expand@0x25FA2"
+      ],
+      "fields": [
+        { "name": "width", "offset": 0, "size": 2, "type": "u16", "meaning": "indexed pixels for VGA; packed bytes per row for EGA" },
+        { "name": "height", "offset": 2, "size": 2, "type": "u16", "meaning": "rows" },
+        { "name": "hotspot_x", "offset": 4, "size": 2, "type": "i16", "meaning": "draw hotspot x" },
+        { "name": "hotspot_y", "offset": 6, "size": 2, "type": "i16", "meaning": "draw hotspot y" },
+        { "name": "x", "offset": 8, "size": 2, "type": "i16", "meaning": "placement x" },
+        { "name": "y", "offset": 10, "size": 2, "type": "i16", "meaning": "placement y" },
+        { "name": "attributes", "offset": 12, "size": 4, "type": "u8[4]", "meaning": "low nibble is packed plane color; attr[1] high nibble is background" },
+        { "name": "pixels_or_planes", "offset": 16, "size": "width*height * planes", "type": "u8[]", "meaning": "VGA one indexed bitmap; EGA up to four contiguous bit planes" }
+      ],
+      "pvs_modes": {
+        "0": "no change",
+        "1": "column-major transpose",
+        "2": "even then odd rows per column",
+        "3": "separate column-major even and odd blocks",
+        "4..15": "stop dispatcher, leaving later entries untouched"
+      },
+      "pes_modes": "attr[2] high nibble is plane mask; attr[3] high nibble suppresses unflip for PVS/PES.",
+      "esh_expand": "Eight output pixels per stored byte MSB-first; background OR plane colors, stop at first zero color; output bytes 12..15 left untouched by original expansion."
+    },
+    "palette": {
+      "evidence": [
+        "VERIFIED_SOURCE",
+        "VERIFIED_FORMAT"
+      ],
+      "source": [
+        "lib/startup.c:startup palette load",
+        "port/video.c:dac6_to_u8"
+      ],
+      "fields": [
+        { "name": "shape_prefix", "offset": 0, "size": 16, "type": "bytes", "meaning": "preserve header" },
+        { "name": "rgb", "offset": 16, "size": 768, "type": "u8[256][3]", "meaning": "red, green, blue DAC triplets" }
+      ],
+      "name": "!pal",
+      "observed_component_range": [
+        0,
+        63
+      ]
+    },
+    "palette_map": {
+      "evidence": [
+        "VERIFIED_SOURCE"
+      ],
+      "source": [
+        "lib/shp2file.c:file_load_shape2d",
+        "lib/shppal.ASM:file_load_shape2d_palmap_apply@0x25F48"
+      ],
+      "fields": [
+        { "name": "shape_prefix", "offset": 0, "size": 16, "type": "bytes", "meaning": "preserve header" },
+        { "name": "lookup", "offset": 16, "size": 16, "type": "u8[16]", "meaning": "one destination index per expanded nibble" }
+      ],
+      "name": "!MGA",
+      "fallback": "Initialize identity once; a load lacking !MGA keeps previous map."
+    },
+    "shape3d": {
+      "evidence": [
+        "VERIFIED_SOURCE",
+        "VERIFIED_FORMAT",
+        "VERIFIED_MACHINE"
+      ],
+      "source": [
+        "game/uires.c:makeobjdef@0x1955A",
+        "game/polygon.c:NP/PT and primitive traversal"
+      ],
+      "fields": [
+        { "name": "vertex_count", "offset": 0, "size": 1, "type": "u8", "meaning": "number of vertices" },
+        { "name": "primitive_count", "offset": 1, "size": 1, "type": "u8", "meaning": "number of primitive records" },
+        { "name": "paint_count", "offset": 2, "size": 1, "type": "u8", "meaning": "material column count" },
+        { "name": "opaque", "offset": 3, "size": 1, "type": "u8", "meaning": "zero in all local meshes" },
+        { "name": "vertices", "offset": 4, "size": "6*vertex_count", "type": "i16[][3]", "meaning": "x,y,z" },
+        { "name": "cull1", "offset": "4+6*vertex_count", "size": "4*primitive_count", "type": "u32[]", "meaning": "view-zone eligibility" },
+        { "name": "cull2", "offset": "4+6*vertex_count+4*primitive_count", "size": "4*primitive_count", "type": "u32[]", "meaning": "polygon front-face bypass mask" },
+        { "name": "primitives", "offset": "4+6*vertex_count+8*primitive_count", "size": "variable", "type": "record[]", "meaning": "serialized primitive order" }
+      ],
+      "primitive": {
+        "fields": [
+          { "name": "type", "offset": 0, "size": 1, "type": "u8", "meaning": "primitive type index" },
+          { "name": "flags", "offset": 1, "size": 1, "type": "u8", "meaning": "bit 0 double-sided, bit 1 continuation" },
+          { "name": "materials", "offset": 2, "size": "paint_count", "type": "u8[]", "meaning": "material indices" },
+          { "name": "indices", "offset": "2+paint_count", "size": "NP[type]", "type": "u8[]", "meaning": "vertex references" }
+        ],
+        "index_counts": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          2,
+          6,
+          3,
+          0,
+          0
+        ],
+        "dispatch": [
+          0,
+          5,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          3,
+          4,
+          0,
+          0
+        ]
+      },
+      "observed_suffix": "Two zero terminator bytes and a preserved extra byte when needed for even alignment."
+    },
+    "simd": {
+      "evidence": [
+        "VERIFIED_SOURCE",
+        "VERIFIED_FORMAT"
+      ],
+      "source": [
+        "include/carstate.h:SIMD",
+        "game/carsim.c:getsimdata",
+        "game/race.c:dodash"
+      ],
+      "fields": [
+        { "name": "num_gears", "offset": 0, "size": 1, "type": "u8", "meaning": "gear count" },
+        { "name": "opaque_01", "offset": 1, "size": 1, "type": "u8", "meaning": "unknown" },
+        { "name": "car_mass", "offset": 2, "size": 2, "type": "u16", "meaning": "operational mass" },
+        { "name": "braking_eff", "offset": 4, "size": 2, "type": "i16", "meaning": "braking effort" },
+        { "name": "idle_rpm", "offset": 6, "size": 2, "type": "i16", "meaning": "idle RPM" },
+        { "name": "downshift_rpm", "offset": 8, "size": 2, "type": "u16", "meaning": "automatic downshift RPM" },
+        { "name": "upshift_rpm", "offset": 10, "size": 2, "type": "u16", "meaning": "automatic upshift RPM" },
+        { "name": "max_rpm", "offset": 12, "size": 2, "type": "u16", "meaning": "maximum RPM" },
+        { "name": "gear_ratios", "offset": 14, "size": 14, "type": "u16[7]", "meaning": "gear ratio table" },
+        { "name": "knob_points", "offset": 28, "size": 28, "type": "i16[7][2]", "meaning": "knob x,y" },
+        { "name": "aero_resistance", "offset": 56, "size": 2, "type": "i16", "meaning": "aero resistance parameter" },
+        { "name": "idle_torque", "offset": 58, "size": 1, "type": "u8", "meaning": "idle torque" },
+        { "name": "torque_curve", "offset": 59, "size": 104, "type": "u8[104]", "meaning": "effort indexed by engine path" },
+        { "name": "opaque_a3", "offset": 163, "size": 1, "type": "u8", "meaning": "unknown" },
+        { "name": "grip", "offset": 164, "size": 2, "type": "i16", "meaning": "grip parameter" },
+        { "name": "opaque_a6", "offset": 166, "size": 14, "type": "i16[7]", "meaning": "unknown" },
+        { "name": "surface_factors", "offset": 180, "size": 10, "type": "i16[5]", "meaning": "surface-indexed sliding/grip factors" },
+        { "name": "opaque_be", "offset": 190, "size": 10, "type": "bytes", "meaning": "unknown" },
+        { "name": "collision_points", "offset": 200, "size": 8, "type": "i16[2][2]", "meaning": "collision points" },
+        { "name": "car_height", "offset": 208, "size": 2, "type": "i16", "meaning": "car height" },
+        { "name": "wheel_coords", "offset": 210, "size": 24, "type": "i16[4][3]", "meaning": "four wheel x,y,z coordinates" },
+        { "name": "steering_dots", "offset": 234, "size": 62, "type": "bytes", "meaning": "31 steering x,y pairs" },
+        { "name": "speed_center", "offset": 296, "size": 4, "type": "i16[2]", "meaning": "x,y; y=0 selects digital, y=-1 suppresses speed display" },
+        { "name": "speed_count", "offset": 300, "size": 2, "type": "i16", "meaning": "active analog points" },
+        { "name": "speed_points", "offset": 302, "size": 208, "type": "bytes", "meaning": "104 point pairs, or digital position pairs" },
+        { "name": "tach_center", "offset": 510, "size": 4, "type": "i16[2]", "meaning": "tachometer x,y" },
+        { "name": "tach_count", "offset": 514, "size": 2, "type": "i16", "meaning": "active tachometer points" },
+        { "name": "tach_points", "offset": 516, "size": 256, "type": "bytes", "meaning": "128 point pairs" },
+        { "name": "pointer_slot", "offset": 772, "size": 4, "type": "bytes", "meaning": "legacy aero-table slot overwritten at runtime" }
+      ],
+      "size": 776
+    },
+    "opponent": {
+      "evidence": [
+        "VERIFIED_SOURCE",
+        "VERIFIED_FORMAT"
+      ],
+      "source": [
+        "game/trkscene.c:opponentcompile",
+        "game/frontend.c:opponent menus"
+      ],
+      "fields": [
+        { "name": "sped", "offset": 0, "size": 16, "type": "u8[16]", "meaning": "speed table copied at runtime; route cost consumes unsigned entries" },
+        { "name": "path", "offset": 0, "size": 186, "type": "bytes", "meaning": "observed extent of unused data in the audited routing function" }
+      ],
+      "offset_basis": "Each field begins its named PRE entry.",
+      "references": [
+        "localized enam / edes and dialogue FourCCs",
+        "winn",
+        "lose"
+      ]
+    },
+    "fnt": {
+      "evidence": [
+        "VERIFIED_SOURCE",
+        "VERIFIED_FORMAT"
+      ],
+      "source": [
+        "lib/fontdraw.ASM:font_draw_text@0x23742"
+      ],
+      "fields": [
+        { "name": "foreground", "offset": 0, "size": 2, "type": "u16", "meaning": "low byte paints set bits" },
+        { "name": "background", "offset": 2, "size": 2, "type": "u16", "meaning": "read low byte" },
+        { "name": "line_left", "offset": 4, "size": 2, "type": "u16", "meaning": "x after line break" },
+        { "name": "opaque_06", "offset": 6, "size": 2, "type": "bytes", "meaning": "preserve" },
+        { "name": "cursor_x", "offset": 8, "size": 2, "type": "u16", "meaning": "runtime cursor" },
+        { "name": "cursor_y", "offset": 10, "size": 2, "type": "u16", "meaning": "runtime cursor" },
+        { "name": "row_stride", "offset": 12, "size": 1, "type": "u8", "meaning": "bytes per fixed glyph row" },
+        { "name": "opaque_0d", "offset": 13, "size": 1, "type": "u8", "meaning": "preserve" },
+        { "name": "height", "offset": 14, "size": 2, "type": "u16", "meaning": "glyph rows" },
+        { "name": "advance", "offset": 16, "size": 2, "type": "u16", "meaning": "fixed x advance" },
+        { "name": "line_height", "offset": 18, "size": 2, "type": "u16", "meaning": "y advance per line" },
+        { "name": "variable", "offset": 20, "size": 1, "type": "u8", "meaning": "nonzero enables variable widths" },
+        { "name": "opaque_15", "offset": 21, "size": 1, "type": "u8", "meaning": "preserve" },
+        { "name": "indices", "offset": 22, "size": 512, "type": "u16[256]", "meaning": "offset relative to font base, zero missing" },
+        { "name": "glyph_area", "offset": 534, "size": "remaining", "type": "bytes", "meaning": "optional width prefix then MSB-first bitmap row bytes" }
+      ]
+    },
+    "trk": {
+      "evidence": [
+        "VERIFIED_SOURCE",
+        "VERIFIED_FORMAT"
+      ],
+      "source": [
+        "game/trkscene.c:compiletrack",
+        "game/trackedt.c:trackoverlapcheck"
+      ],
+      "fields": [
+        { "name": "elements", "offset": 0, "size": 900, "type": "u8[30][30]", "meaning": "x-fast; game row typically 29-y" },
+        { "name": "scenery", "offset": 900, "size": 1, "type": "u8", "meaning": "scenery selector" },
+        { "name": "terrain", "offset": 901, "size": 900, "type": "u8[30][30]", "meaning": "x-fast; game row typically y" },
+        { "name": "terrain_trailer", "offset": 1801, "size": 1, "type": "u8", "meaning": "opaque" }
+      ],
+      "size": 1802,
+      "terrain_editor_code_range": [
+        0,
+        18
+      ]
+    },
+    "rpl": {
+      "evidence": [
+        "VERIFIED_SOURCE",
+        "VERIFIED_FORMAT"
+      ],
+      "source": [
+        "game/race.c:loadreplay/savereplay",
+        "game/carsim.c:player_op/doengine"
+      ],
+      "fields": [
+        { "name": "player_car", "offset": 0, "size": 4, "type": "bytes", "meaning": "player identifier" },
+        { "name": "player_material", "offset": 4, "size": 1, "type": "u8", "meaning": "player paint" },
+        { "name": "player_transmission", "offset": 5, "size": 1, "type": "u8", "meaning": "player transmission" },
+        { "name": "opponent_type", "offset": 6, "size": 1, "type": "u8", "meaning": "opponent selector" },
+        { "name": "opponent_car", "offset": 7, "size": 4, "type": "bytes", "meaning": "opponent identifier" },
+        { "name": "opponent_material", "offset": 11, "size": 1, "type": "u8", "meaning": "opponent paint" },
+        { "name": "opponent_transmission", "offset": 12, "size": 1, "type": "u8", "meaning": "opponent transmission" },
+        { "name": "track_name", "offset": 13, "size": 9, "type": "bytes", "meaning": "legacy name slot" },
+        { "name": "fps", "offset": 22, "size": 2, "type": "u16", "meaning": "recording rate" },
+        { "name": "frame_count", "offset": 24, "size": 2, "type": "u16", "meaning": "number of input bytes" },
+        { "name": "track", "offset": 26, "size": 1802, "type": "TRK", "meaning": "embedded map" },
+        { "name": "input", "offset": 1828, "size": "frame_count", "type": "u8[]", "meaning": "one control bitfield per frame" }
+      ],
+      "input_bits": [
+        "accelerate",
+        "brake",
+        "steer right",
+        "steer left",
+        "shift up",
+        "shift down",
+        "opaque",
+        "opaque"
+      ]
+    },
+    "hig": {
+      "evidence": [
+        "VERIFIED_SOURCE",
+        "VERIFIED_FORMAT"
+      ],
+      "source": [
+        "include/resource.h:HIG_RECORD_OFFSET_*",
+        "game/frontend.c:score records"
+      ],
+      "fields": [
+        { "name": "player", "offset": 0, "size": 16, "type": "bytes", "meaning": "player display slot" },
+        { "name": "opaque_10", "offset": 16, "size": 1, "type": "u8", "meaning": "preserve" },
+        { "name": "vehicle", "offset": 17, "size": 24, "type": "bytes", "meaning": "car display slot" },
+        { "name": "style", "offset": 41, "size": 1, "type": "u8", "meaning": "1 parenthesizes opponent" },
+        { "name": "opponent", "offset": 42, "size": 8, "type": "bytes", "meaning": "opponent display slot" },
+        { "name": "marker", "offset": 50, "size": 2, "type": "u16", "meaning": "20 Hz score count or 65535 empty" }
+      ],
+      "record_size": 52,
+      "record_count": 7
+    },
+    "vce": {
+      "evidence": [
+        "VERIFIED_FORMAT",
+        "VERIFIED_SOURCE",
+        "VERIFIED_MACHINE"
+      ],
+      "source": [
+        "lib/audiochk.c:audioresource_find@0x29BDC",
+        "lib/audioply.c:voice state",
+        "tools/porting/audio_bank.py:parse_vce"
+      ],
+      "fields": [
+        { "name": "record_size", "offset": 0, "size": 2, "type": "u16", "meaning": "observed voice body length" },
+        { "name": "word_02", "offset": 2, "size": 2, "type": "u16", "meaning": "opaque voice word" },
+        { "name": "sample_selector", "offset": 5, "size": 1, "type": "u8", "meaning": "driver-specific" },
+        { "name": "voice_mask", "offset": 12, "size": 2, "type": "u16", "meaning": "voice mask" },
+        { "name": "envelope", "offset": 30, "size": 12, "type": "bytes", "meaning": "levels and loop bytes; preserve driver distinctions" },
+        { "name": "pulse_count", "offset": 58, "size": 1, "type": "u8", "meaning": "pulse count" },
+        { "name": "pulse_table", "offset": 59, "size": 8, "type": "bytes", "meaning": "pulse data" },
+        { "name": "driver_tail", "offset": 67, "size": "record_size-67", "type": "bytes", "meaning": "partially mapped driver state" },
+        { "name": "extent_suffix", "offset": "record_size", "size": "directory_extent-record_size", "type": "bytes", "meaning": "opaque bytes beyond own record-size word" }
+      ],
+      "observed_record_sizes": [
+        93,
+        100
+      ]
+    },
+    "song_hdr1": {
+      "evidence": [
+        "VERIFIED_SOURCE",
+        "VERIFIED_FORMAT"
+      ],
+      "source": [
+        "lib/audiores.c:audio_map_song_tracks/audio_map_song_instruments"
+      ],
+      "fields": [
+        { "name": "span", "offset": 0, "size": 4, "type": "u32", "meaning": "header chunk length including span" },
+        { "name": "format_and_ready", "offset": 4, "size": 2, "type": "u8[2]", "meaning": "format type and runtime readiness field" },
+        { "name": "instrument_count", "offset": 6, "size": 1, "type": "u8", "meaning": "count of instrument names" },
+        { "name": "instruments", "offset": 7, "size": "4*instrument_count", "type": "bytes[][4]", "meaning": "references into voice bank" },
+        { "name": "track_count", "offset": "7+4*instrument_count", "size": 1, "type": "u8", "meaning": "count of track entries" },
+        { "name": "tracks", "offset": "8+4*instrument_count", "size": "5*track_count", "type": "record[]", "meaning": "four-byte name plus flag" }
+      ],
+      "container_families": [
+        "KMS",
+        "SFX"
+      ]
+    },
+    "song_events": {
+      "evidence": [
+        "VERIFIED_SOURCE",
+        "VERIFIED_FORMAT"
+      ],
+      "source": [
+        "lib/audioply.c:read_audio_event"
+      ],
+      "fields": [
+        { "name": "span", "offset": 0, "size": 4, "type": "u32", "meaning": "total event chunk length including span" },
+        { "name": "delta", "offset": "event+0", "size": "variable", "type": "base128", "meaning": "time delta, most-significant group first" },
+        { "name": "command", "offset": "after delta", "size": 1, "type": "u8", "meaning": "channel or special command" },
+        { "name": "parameters", "offset": "after command", "size": "variable", "type": "bytes", "meaning": "command-dependent operands" }
+      ],
+      "parameters": {
+        "00..80": [
+          "base128 value"
+        ],
+        "81..D8": [
+          "u8 parameter",
+          "base128 value"
+        ],
+        "D9,DA,DB,E3": [],
+        "DC,DD,DE,E0,E1,E2,E4,E9,EA": [
+          "u8 parameter"
+        ],
+        "DF": [
+          "u8 parameter",
+          "u8 value"
+        ],
+        "E5": [
+          "u16 value"
+        ],
+        "E6": [
+          "u8 parameter",
+          "FourCC target"
+        ],
+        "E7,E8": [
+          "u8 span",
+          "span payload bytes"
+        ]
+      },
+      "unknown_commands": "The playback reader leaves EB..FF payload-free; relocation has a separate default path."
+    },
+    "drv": {
+      "evidence": [
+        "VERIFIED_FORMAT",
+        "VERIFIED_SOURCE"
+      ],
+      "source": [
+        "lib/audiores.c:audio_load_driver",
+        "bundled DRV entry bytes"
+      ],
+      "fields": [
+        { "name": "common_entries", "offset": 0, "size": 63, "type": "jmp[21]", "meaning": "each ABI entry is three bytes" },
+        { "name": "channel_entries", "offset": 63, "size": 6, "type": "jmp[2]", "meaning": "MT15 only, additional entries at 0x3F and 0x42" },
+        { "name": "driver_code_and_data", "offset": "family-dependent", "size": "remaining", "type": "bytes", "meaning": "preserve complete raw binary" }
+      ]
+    },
+    "plb": {
+      "evidence": [
+        "VERIFIED_FORMAT",
+        "VERIFIED_MACHINE"
+      ],
+      "source": [
+        "MT15.DRV:0x032F patch entry, send helper 0x02B2"
+      ],
+      "fields": [
+        { "name": "count", "offset": 0, "size": 1, "type": "u8", "meaning": "number of variable-length patch records" },
+        { "name": "definition", "offset": "record+0", "size": 8, "type": "bytes", "meaning": "first byte determines timbre presence" },
+        { "name": "timbre", "offset": "record+8", "size": 246, "type": "bytes", "meaning": "present only when definition[0] equals 2" }
+      ],
+      "observed_records": 5,
+      "observed_timbres": 5
+    }
+  }
+}
