@@ -28,11 +28,12 @@ def race_script(path):
 
 def run_port(folder,script,audio,frames,timeout=120,*,capture_frames=False,graphics=False):
     folder=folder.resolve();folder.mkdir(parents=True,exist_ok=False)
-    shutil.copytree(ROOT/'build/sdl3/runtime/assets',folder/'assets',ignore=shutil.ignore_patterns('diagnostics'))
+    executable=Path(os.environ.get('STUNTS_TEST_EXECUTABLE',ROOT/'build/sdl3/stunts.exe')).resolve()
+    shutil.copytree(executable.parent/'runtime/assets',folder/'assets',ignore=shutil.ignore_patterns('diagnostics'))
     (folder/'config.json').write_text(json.dumps(dict(manual_word_check=True,renderer='faithful',frame_rate=20,detail_level=0,drawing_path='dirty_rects')))
     env=os.environ.copy();env.update(SDL_VIDEODRIVER='dummy',SDL_AUDIODRIVER='dummy')
     env['PATH']=os.pathsep.join(['C:/msys64/mingw32/bin','C:/tools/sdl3-3.4.16-i686/bin',env.get('PATH','')])
-    command=[str(ROOT/'build/sdl3/stunts.exe'),f'--assets={folder/"assets"}',f'--config={folder/"config.json"}',
+    command=[str(executable),f'--assets={folder/"assets"}',f'--config={folder/"config.json"}',
         f'--diagnostics-dir={folder/"diagnostics"}',f'--trace={folder/"trace.jsonl"}',
         f'--boundary-trace={folder/"boundaries.jsonl"}',f'--sound-requests={folder/"sound.jsonl"}',
         f'--input-script={script.resolve()}',f'--test-startup-seed={ROOT/"tests/fixtures/sdl3/startup-seed.json"}',

@@ -31,7 +31,7 @@ def metadata(path):
     if not 1 <= frames <= 12000 or len(raw) != 1828 + frames:
         raise ValueError('invalid replay input extent')
     return dict(name=Path(path).name, sha256=hashlib.sha256(raw).hexdigest(),
-                bytes=len(raw), frames=frames, rate=raw[22],
+                bytes=len(raw), frames=frames, rate=struct.unpack_from('<H', raw, 22)[0],
                 player_car=raw[:4].decode('ascii', errors='replace'),
                 opponent=raw[6], opponent_car=raw[7:11].decode('ascii',errors='replace'),
                 track_sha256=hashlib.sha256(raw[26:1828]).hexdigest())
@@ -54,11 +54,15 @@ def replay_script(path):
     s.write(path)
 
 
-def rows(path):
+def rows(path, *, allow_torn_tail=False):
     opener = gzip.open if str(path).endswith('.gz') else open
     with opener(path, 'rt', encoding='utf-8') as stream:
         for line in stream:
-            if line.strip(): yield json.loads(line)
+            if not line.strip():continue
+            try:
+                yield json.loads(line)
+            except json.JSONDecodeError:
+                if not allow_torn_tail or line.endswith('\n'):raise
 
 
 def stream_path(folder,name):
@@ -102,6 +106,13 @@ def sha(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
+def full_replay_order(states, frames):
+    return frames > 0 and len(states) == 2 * frames and all(
+        (epoch, frame) == (index // frames + 1, index % frames + 1)
+        for index, (epoch, frame, _) in enumerate(states)
+    )
+
+
 def pack(capture, info, *, keep_raw=False):
     """Seal before packing. Partial timeouts remain explicitly incomplete evidence."""
     if (capture/'reference.json.gz').exists():raise ValueError('refusing to overwrite an expectation')
@@ -117,16 +128,12 @@ def pack(capture, info, *, keep_raw=False):
         if sha(capture/name) != receipt[key]: raise ValueError('unsealed capture: '+name)
     if sha(capture/'assets/CORPUS.RPL') != info['sha256']:
         raise ValueError('captured replay differs')
-    start = time.perf_counter(); states=[]; epoch=0; previous=None; last=None
+    start = time.perf_counter(); states=[]; epoch=0; previous=None; last={}
     first_us=None; epoch_us=[]
     # A killed observer can leave one final partial JSON line. Preserve it in
     # the raw archive and reject it for complete captures; never fabricate data.
-    with (capture/'original.jsonl').open() as stream, gzip.open(capture/'states.bin.gz','wb') as payload:
-        for line in stream:
-            try: row=json.loads(line)
-            except json.JSONDecodeError:
-                if receipt['returncode']==0:raise
-                continue
+    with gzip.open(capture/'states.bin.gz','wb') as payload:
+        for row in rows(capture/'original.jsonl', allow_torn_tail=receipt['returncode']!=0):
             last=row
             if row['kind']!='state':continue
             raw=bytes.fromhex(row['bytes_hex'])
@@ -142,7 +149,7 @@ def pack(capture, info, *, keep_raw=False):
         with (capture/name).open('rb') as source, gzip.open(capture/(name+'.gz'),'wb',compresslevel=6) as target:
             shutil.copyfileobj(source,target)
     complete = (receipt['returncode']==0 and last.get('kind')=='end' and
-                last.get('terminal')=='frame-limit' and len(states)==info['frames']*2)
+                last.get('terminal')=='frame-limit' and full_replay_order(states, info['frames']))
     index=dict(schema='stunts-original-replay-v1',replay=info,provenance=receipt,
                complete=complete,terminal=last.get('terminal','host-timeout'),states=states,
                timing=dict(process_seconds=receipt['seconds'],first_state_seconds=(first_us or 0)/1e6,
@@ -190,15 +197,17 @@ def snapshots(path):
     epoch=0;previous=None
     for row in rows(path):
         if row.get('event_type')!='state_snapshot':continue
-        raw=bytes.fromhex(row['bytes_hex']);frame=struct.unpack_from('<H',raw,320)[0]
+        raw=bytes.fromhex(row['bytes_hex'])
+        if len(raw)!=1120:raise ValueError('bad native state span')
+        frame=struct.unpack_from('<H',raw,320)[0]
         if previous is None or frame<=previous:epoch+=1
         previous=frame
         yield (epoch,frame,raw)
 
 
-def boundary_at(path,epoch,frame):
+def boundary_at(path,epoch,frame,*,allow_torn_tail=False):
     current=1;previous=0;result=[]
-    for row in rows(path):
+    for row in rows(path,allow_torn_tail=allow_torn_tail):
         if row.get('kind')!='boundary' or row.get('scope')!=1:continue
         n=row['frame']
         if n<previous:current+=1
@@ -208,12 +217,12 @@ def boundary_at(path,epoch,frame):
     return result
 
 
-def sound_summary(path,original,pitch_entries=None):
+def sound_summary(path,original,pitch_entries=None,*,allow_torn_tail=False):
     from tools.porting.compare_sound_events import compact_sound
     # Raw requests remain in the sealed archive. The established contract
     # compares targets and ordered resource/voice/entry streams, not PIT epochs.
     sound=[];started=False;continuous=set()
-    for r in rows(path):
+    for r in rows(path,allow_torn_tail=allow_torn_tail):
         if r.get('kind')=='engine_start':started=True
         if r.get('kind')=='driver' and r.get('entry')==9:
             from tools.porting.compare_tick_streams import SCALARS
@@ -236,6 +245,14 @@ def compare_reference(capture,port):
         else json.loads((port/'inputs.json').read_text())['replay_sha256'])
     if actual_replay!=reference['replay']['sha256']:
         raise ValueError('port replay differs from original input')
+    script=port/'input-script.json'
+    if script.exists():
+        script_hash=sha(script)
+    else:
+        script_hash=json.loads((port/'inputs.json').read_text()).get('script_sha256')
+    if script_hash!=reference['provenance']['script_sha256']:
+        raise ValueError('port script differs from original input')
+    allow_torn_tail=reference['provenance']['returncode']!=0
     first=None;count=0;actual_count=0
     with gzip.open(capture/'states.bin.gz','rb') as payload:
         for ordinal,pair in enumerate(zip_longest(reference['states'],snapshots(stream_path(port,'trace.jsonl'))),1):
@@ -255,7 +272,8 @@ def compare_reference(capture,port):
                             first['fields'].append(dict(field=name,offset=at,
                                 original=raw[at:at+size].hex(),port=actual[2][at:at+size].hex()))
                     first['fields']=first['fields'][:12]
-                    a=boundary_at(capture/'boundaries.jsonl.gz',expected[0],expected[1]-1)
+                    a=boundary_at(capture/'boundaries.jsonl.gz',expected[0],expected[1]-1,
+                                  allow_torn_tail=allow_torn_tail)
                     b=boundary_at(stream_path(port,'boundaries.jsonl'),actual[0],actual[1]-1)
                     a=[boundary(r) for r in a];b=[boundary(r) for r in b]
                     known={digest(input_identity(r)):r for r in a}
@@ -263,29 +281,32 @@ def compare_reference(capture,port):
                         differing_outputs=[dict(original=known[digest(input_identity(r))],port=r)
                             for r in b if digest(input_identity(r)) in known and known[digest(input_identity(r))]!=r][:3],
                         first_ordered_difference=next((dict(original=x,port=y) for x,y in zip_longest(a,b) if x!=y),None))
-    a=sound_summary(capture/'original.jsonl.gz',True)
+        if payload.read(1):raise ValueError('unindexed original state payload')
+    a=sound_summary(capture/'original.jsonl.gz',True,allow_torn_tail=allow_torn_tail)
     b=sound_summary(stream_path(port,'sound.jsonl'),False,a['engine_pitch_entries'])
     from tools.porting.compare_tick_streams import first_difference
-    report=dict(schema='stunts-replay-comparison-v1',complete=reference['complete'],
-        state_agrees=reference['complete'] and first is None,
+    complete=reference['complete'] and full_replay_order(reference['states'], reference['replay']['frames'])
+    report=dict(schema='stunts-replay-comparison-v1',complete=complete,
+        state_agrees=complete and first is None,
         original_steps=len(reference['states']),port_steps=actual_count,agreeing_steps=count,
         first_difference=first,sound_agrees=a==b,original_sound=a,port_sound=b,
         first_sound_target_difference=first_difference(a['engine_targets'],b['engine_targets']),
         seconds=time.perf_counter()-start)
-    report['raw_step_sound']=compare_sound_steps(capture/'original.jsonl.gz',stream_path(port,'sound.jsonl'))
+    report['raw_step_sound']=compare_sound_steps(capture/'original.jsonl.gz',stream_path(port,'sound.jsonl'),
+                                               allow_torn_original_tail=allow_torn_tail)
     report['sound_projection_agrees']=report['sound_agrees']
     report['sound_agrees']=report['sound_projection_agrees'] and report['raw_step_sound']['agrees']
     report['seconds']=time.perf_counter()-start
     return report
 
 
-def compare_sound_steps(original_path,port_path):
+def compare_sound_steps(original_path,port_path,*,allow_torn_original_tail=False):
     """Raw typed requests by playback simulation frame/scope/source, no IRQ alignment."""
     from tools.porting.compare_tick_streams import SCALARS, first_difference
     from tools.porting.compare_step_streams import digest
     def collect(path,original):
         groups={};started=False
-        for r in rows(path):
+        for r in rows(path,allow_torn_tail=original and allow_torn_original_tail):
             if r.get('kind')=='engine_start':started=True
             if not started or r.get('kind')!='driver':continue
             key=f'{r["game_frame"]}:{r["scope"]}:{r["source"]}'
@@ -308,9 +329,10 @@ def compare_sound_steps(original_path,port_path):
         port={k:dict(count=len(v),sha256=digest(v)) for k,v in b.items()})
 
 
-def run_port(out, script, replay, frames, ticks, timeout=900):
+def run_port(out, script, replay, frames, ticks, timeout=900, *, executable=None):
+    executable = (executable or ROOT/'build/sdl3/stunts.exe').resolve()
     out.mkdir(parents=True, exist_ok=False)
-    shutil.copytree(ROOT/'build/sdl3/runtime/assets', out/'assets',
+    shutil.copytree(executable.parent/'runtime/assets', out/'assets',
                     ignore=shutil.ignore_patterns('diagnostics'))
     shutil.copyfile(replay, out/'assets/CORPUS.RPL')
     shutil.copyfile(script,out/'input-script.json')
@@ -320,14 +342,14 @@ def run_port(out, script, replay, frames, ticks, timeout=900):
     env.update(SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
     env['PATH'] = os.pathsep.join(['C:/msys64/mingw32/bin',
         'C:/tools/sdl3-3.4.16-i686/bin', env.get('PATH', '')])
-    command = [str(ROOT/'build/sdl3/stunts.exe'), f'--assets={out/"assets"}',
+    command = [str(executable), f'--assets={out/"assets"}',
         f'--config={out/"config.json"}', f'--diagnostics-dir={out/"diagnostics"}',
         f'--trace={out/"trace.jsonl"}', f'--boundary-trace={out/"boundaries.jsonl"}',
         f'--sound-requests={out/"sound.jsonl"}', f'--input-script={out/"input-script.json"}',
         f'--test-startup-seed={ROOT/"tests/fixtures/sdl3/startup-seed.json"}',
         '--seed=1', '--clock=manual', f'--run-ticks={ticks}',
         f'--stop-after-sim-steps={frames}', '--simulation-boundaries', '--audio=ad15', '--audio-output=none']
-    identities=dict(executable_sha256=sha(ROOT/'build/sdl3/stunts.exe'),
+    identities=dict(executable_sha256=sha(executable),
                     replay_sha256=sha(replay),script_sha256=sha(script))
     start = time.perf_counter()
     with (out/'run.log').open('w') as log:
@@ -356,6 +378,7 @@ def main():
     p.add_argument('--keep-raw', action='store_true')
     p.add_argument('--finish-capture', action='store_true', help='pack/compare an existing single capture; never recapture')
     p.add_argument('--port-output',type=Path,help='native run directory (default: OUT/port)')
+    p.add_argument('--port-exe', type=Path, help='native executable from an isolated build')
     a = p.parse_args()
     if a.inventory:
         paths=[ROOT/'assets/DEFAULT.RPL']
@@ -392,7 +415,7 @@ def main():
         pack(out/'original',info,keep_raw=a.keep_raw)
     port=(a.port_output or out/'port').resolve()
     if not port.exists():
-        print(json.dumps(run_port(port, script, a.replay.resolve(), frames, ticks)), flush=True)
+        print(json.dumps(run_port(port, script, a.replay.resolve(), frames, ticks, executable=a.port_exe)), flush=True)
     if not a.port_only:
         report=compare_reference(out/'original',port)
         (out/'comparison.json').write_text(json.dumps(report,indent=2)+'\n')
