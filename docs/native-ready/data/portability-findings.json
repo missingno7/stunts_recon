@@ -1,0 +1,1333 @@
+{
+  "schema": "stunts-native-ready-portability-v1",
+  "purpose": "Portability and undefined-behavior inventory of effective SDL3 C sources; portable arithmetic is supplied without port changes.",
+  "evidence_path_base": "build/workers/nr-portability (unless a repository source/test/tool path)",
+  "source_snapshot": {
+    "path": "build/workers/nr-portability/source",
+    "files": 223,
+    "receipt_sha256": "b8cc2830dee2002b170e7811faaece7baab7410f1a8badfdb643c100599a202a",
+    "current_changed_paths": [
+      "game/audioeng.c",
+      "game/carsim.c",
+      "game/frontend.c",
+      "game/render.c",
+      "game/trkscene.c",
+      "game/uires.c",
+      "lib/heapsort.c",
+      "port/audio.c",
+      "port/build.py",
+      "port/main.c",
+      "port/polang.c",
+      "port/port_runtime.h",
+      "port/resource.c",
+      "port/sdl_host.c",
+      "port/sound_adapter.py",
+      "port/trace_hooks.c",
+      "tools/porting/replay_corpus.py",
+      "tools/porting/step_oracle.py"
+    ]
+  },
+  "claim_limits": [
+    "Compiler/replay experiments use the preserved source snapshot; current semantic audit and focused tests use the shared current checkout.",
+    "Compiler warnings and advisory semantic risks are not unique confirmed bugs.",
+    "Native-to-native storage perturbation is not original-versus-native differential evidence.",
+    "Modulo is derived from verified quotient semantics and an independent arithmetic identity; no separate MSC remainder helper is claimed.",
+    "No whole-image gate, source promotion, port modification, commit or push was performed by this worker.",
+    "Original accepted C, matching ASM, pinned runtime and raw ownership are unchanged; no raw bytes were introduced."
+  ],
+  "measurements": {
+    "compiler": {
+      "baseline": {
+        "objects": 84,
+        "successful_objects": 84,
+        "links": 1,
+        "successful_links": 1,
+        "warning_count": 2849,
+        "warning_categories": {
+          "-Wstrict-prototypes": 834,
+          "-Wconversion": 649,
+          "-Wpedantic": 3,
+          "-Wunused-parameter": 4,
+          "-Wpointer-sign": 53,
+          "-Wunknown-pragmas": 2,
+          "-Wunused-variable": 15,
+          "-Wsign-conversion": 545,
+          "-Wreturn-type": 3,
+          "uncategorized": 1,
+          "-Wincompatible-pointer-types": 255,
+          "-Wchar-subscripts": 321,
+          "-Wunused-but-set-variable=": 10,
+          "-Wmissing-prototypes": 34,
+          "-Wimplicit-fallthrough=": 14,
+          "-Wparentheses": 17,
+          "-Woverflow": 54,
+          "-Wunused-label": 12,
+          "-Wmisleading-indentation": 3,
+          "-Wdiscarded-qualifiers": 10,
+          "-Wunused-value": 1,
+          "-Wunused-function": 4,
+          "-Waddress": 1,
+          "-Wmissing-braces": 3,
+          "-Wmissing-field-initializers": 1
+        },
+        "failed_sources": 0
+      },
+      "warnings": {
+        "objects": 84,
+        "successful_objects": 84,
+        "links": 1,
+        "successful_links": 1,
+        "warning_count": 3209,
+        "warning_categories": {
+          "-Wstrict-prototypes": 834,
+          "-Wcast-align": 44,
+          "-Wconversion": 689,
+          "-Wpedantic": 3,
+          "-Wunused-parameter": 4,
+          "-Wpointer-sign": 53,
+          "-Wunknown-pragmas": 2,
+          "-Wshadow": 53,
+          "-Wunused-variable": 15,
+          "-Wsign-conversion": 594,
+          "-Wreturn-type": 3,
+          "uncategorized": 1,
+          "-Wincompatible-pointer-types": 255,
+          "-Wchar-subscripts": 321,
+          "-Wunused-but-set-variable=": 10,
+          "-Wmissing-prototypes": 133,
+          "-Wimplicit-fallthrough=": 14,
+          "-Wmaybe-uninitialized": 68,
+          "-Wparentheses": 17,
+          "-Woverflow": 54,
+          "-Wunused-label": 12,
+          "-Wmisleading-indentation": 3,
+          "-Wdiscarded-qualifiers": 10,
+          "-Wunused-value": 1,
+          "-Wunused-function": 4,
+          "-Waddress": 1,
+          "-Wmissing-braces": 3,
+          "-Wmissing-field-initializers": 1,
+          "-Wcast-qual": 7
+        },
+        "failed_sources": 0
+      },
+      "x64": {
+        "objects": 84,
+        "successful_objects": 46,
+        "links": 0,
+        "successful_links": 0,
+        "warning_count": 3142,
+        "warning_categories": {
+          "-Wstrict-prototypes": 834,
+          "-Wcast-align": 44,
+          "-Wconversion": 686,
+          "-Wpedantic": 3,
+          "-Wunused-parameter": 4,
+          "-Wpointer-sign": 53,
+          "-Wunknown-pragmas": 2,
+          "-Wshadow": 53,
+          "-Wunused-variable": 15,
+          "-Wsign-conversion": 591,
+          "-Wreturn-type": 3,
+          "uncategorized": 1,
+          "-Wincompatible-pointer-types": 255,
+          "-Wchar-subscripts": 321,
+          "-Wmissing-prototypes": 133,
+          "-Wunused-but-set-variable": 9,
+          "-Wimplicit-fallthrough=": 14,
+          "-Wparentheses": 17,
+          "-Woverflow": 54,
+          "-Wunused-label": 12,
+          "-Wmisleading-indentation": 3,
+          "-Wdiscarded-qualifiers": 10,
+          "-Wunused-value": 1,
+          "-Wint-to-pointer-cast": 3,
+          "-Wunused-function": 4,
+          "-Waddress": 1,
+          "-Wmissing-braces": 3,
+          "-Wmissing-field-initializers": 1,
+          "-Wcast-qual": 7,
+          "-Wfloat-conversion": 5
+        },
+        "failed_sources": 38
+      },
+      "perturbed": {
+        "objects": 84,
+        "successful_objects": 84,
+        "links": 1,
+        "successful_links": 1,
+        "warning_count": 2849,
+        "warning_categories": {
+          "-Wstrict-prototypes": 834,
+          "-Wconversion": 649,
+          "-Wpedantic": 3,
+          "-Wunused-parameter": 4,
+          "-Wpointer-sign": 53,
+          "-Wunknown-pragmas": 2,
+          "-Wunused-variable": 15,
+          "-Wsign-conversion": 545,
+          "-Wreturn-type": 3,
+          "uncategorized": 1,
+          "-Wincompatible-pointer-types": 255,
+          "-Wchar-subscripts": 321,
+          "-Wunused-but-set-variable=": 10,
+          "-Wmissing-prototypes": 34,
+          "-Wimplicit-fallthrough=": 14,
+          "-Wparentheses": 17,
+          "-Woverflow": 54,
+          "-Wunused-label": 12,
+          "-Wmisleading-indentation": 3,
+          "-Wdiscarded-qualifiers": 10,
+          "-Wunused-value": 1,
+          "-Wunused-function": 4,
+          "-Waddress": 1,
+          "-Wmissing-braces": 3,
+          "-Wmissing-field-initializers": 1
+        },
+        "failed_sources": 0
+      },
+      "undefined-trap": {
+        "objects": 84,
+        "successful_objects": 84,
+        "links": 1,
+        "successful_links": 1,
+        "warning_count": 2954,
+        "warning_categories": {
+          "-Wstrict-prototypes": 834,
+          "-Wconversion": 695,
+          "-Wpedantic": 3,
+          "-Wunused-parameter": 4,
+          "-Wpointer-sign": 53,
+          "-Wunknown-pragmas": 2,
+          "-Wunused-variable": 15,
+          "-Wsign-conversion": 545,
+          "-Wreturn-type": 3,
+          "uncategorized": 1,
+          "-Wincompatible-pointer-types": 255,
+          "-Wchar-subscripts": 321,
+          "-Wunused-but-set-variable=": 10,
+          "-Wmissing-prototypes": 34,
+          "-Wimplicit-fallthrough=": 14,
+          "-Wmaybe-uninitialized": 59,
+          "-Wparentheses": 17,
+          "-Woverflow": 54,
+          "-Wunused-label": 12,
+          "-Wmisleading-indentation": 3,
+          "-Wdiscarded-qualifiers": 10,
+          "-Wunused-value": 1,
+          "-Wunused-function": 4,
+          "-Waddress": 1,
+          "-Wmissing-braces": 3,
+          "-Wmissing-field-initializers": 1
+        },
+        "failed_sources": 0
+      }
+    },
+    "host_probes": {
+      "compat": {
+        "compiler": "C:\\msys64\\mingw64\\bin\\gcc.exe",
+        "source_count": 38,
+        "mode_detail": "compatibility views and source-specific adapters over the central target header",
+        "syntax_failures": 0,
+        "object_failures": 0
+      },
+      "strict-central": {
+        "compiler": "C:\\msys64\\mingw64\\bin\\gcc.exe",
+        "source_count": 38,
+        "mode_detail": "central-only target declarations; TU-local externs/prototypes omitted",
+        "syntax_failures": 0,
+        "object_failures": 0
+      }
+    },
+    "semantic_current": {
+      "status": "PASS",
+      "summary": {
+        "historical_c_sources": 38,
+        "portable_c_sources": 73,
+        "portable_headers": 12,
+        "function_rows": 1013,
+        "risk_occurrences": 2855,
+        "historical_functions": 622,
+        "historical_mapping": {
+          "address_alias_unique": 348,
+          "name_only_unique": 103,
+          "unmapped": 165,
+          "ambiguous": 4,
+          "unresolved_address": 2
+        },
+        "risk_classes": {
+          "signed_shift_or_word_shift": 622,
+          "offset_or_overlay_alias": 271,
+          "scalar_narrowing_cast": 995,
+          "fractional_carry_translation": 151,
+          "target_width_type_spelling": 550,
+          "compiler_declaration_warning": 1,
+          "compiler_pointer_abi_warning": 265
+        },
+        "coverage": {
+          "compile-only": 300,
+          "unverified/high-risk": 736,
+          "differential-oracle (expression-window-only)": 4,
+          "original-scenario-cases (composite-path-only)": 1,
+          "differential-oracle (composite-path-only)": 15,
+          "static/layout (expression-window-only)": 2,
+          "differential-oracle": 18,
+          "static/layout (boundary-invariant-only)": 1,
+          "differential-oracle (instruction-window-only)": 1,
+          "indirect-invariant (fixed-driver-trace-only)": 6,
+          "differential-oracle (finite-service-cases)": 5,
+          "original-scenario-cases (finite-service-cases)": 1,
+          "indirect-invariant": 2,
+          "indirect-invariant (dependency-consistency-only)": 3,
+          "static/layout": 13,
+          "differential-oracle (work-count-only)": 2,
+          "static/layout (host-model-invariant-only)": 1
+        },
+        "compiler_assertions": 675
+      }
+    },
+    "msvc_asan": {
+      "compiler": {
+        "objects": 84,
+        "successful_objects": 81,
+        "failed_sources": [
+          "timer.c",
+          "tick_clock.c",
+          "audio_sdl.c"
+        ]
+      },
+      "compiler-atomics": {
+        "objects": 84,
+        "successful_objects": 84,
+        "failed_sources": []
+      },
+      "link": {
+        "returncode": 0
+      },
+      "replay": {
+        "returncode": 1,
+        "detector": "global-buffer-overflow",
+        "site": [
+          "audio_map_song_tracks",
+          "D:\\Prog\\stunts_recon\\build\\workers\\nr-portability\\experiments\\baseline\\host-build\\overlay\\lib\\audiores.c:7831"
+        ],
+        "storage": "s_dos_memory"
+      },
+      "arithmetic-result": {
+        "build_exit": 0,
+        "run_exit": 0
+      }
+    },
+    "clip_controls": {
+      "clip-baseline-observed": {
+        "writes_at_or_above_15": 0,
+        "maximum_index": null
+      },
+      "clip-perturbed-observed": {
+        "writes_at_or_above_15": 0,
+        "maximum_index": null
+      }
+    },
+    "replays": {
+      "dirty_rects": {
+        "common_data_symbols": 1009,
+        "moved_data_symbols": 1007,
+        "pair_distances": {
+          "baseline": {
+            "_pts_set to _secondveccar": 64,
+            "_pos_pt to _ancv2": 8
+          },
+          "baseline-repeat": {
+            "_pts_set to _secondveccar": 64,
+            "_pos_pt to _ancv2": 8
+          },
+          "perturbed": {
+            "_pts_set to _secondveccar": 124275360,
+            "_pos_pt to _ancv2": -88444
+          }
+        },
+        "observations": {
+          "baseline": {
+            "simulation_step": 362,
+            "state_snapshot": 362,
+            "frame_complete": 681,
+            "video_publication": 3697,
+            "host_stop": 1
+          },
+          "baseline-repeat": {
+            "simulation_step": 362,
+            "state_snapshot": 362,
+            "frame_complete": 681,
+            "video_publication": 3697,
+            "host_stop": 1
+          },
+          "perturbed": {
+            "simulation_step": 362,
+            "state_snapshot": 362,
+            "frame_complete": 681,
+            "video_publication": 3396,
+            "host_stop": 1
+          }
+        },
+        "difference": {
+          "baseline-repeat": {},
+          "perturbed": {
+            "frame_complete": {
+              "lengths": [
+                681,
+                681
+              ],
+              "unequal_aligned_rows": 139,
+              "first_aligned_difference": [
+                252,
+                [
+                  "indices_fnv1a64"
+                ]
+              ],
+              "first_step": 115,
+              "first_game_frame": 80,
+              "first_tick": 996
+            },
+            "video_publication": {
+              "lengths": [
+                3697,
+                3396
+              ],
+              "unequal_aligned_rows": 3110,
+              "first_aligned_difference": [
+                285,
+                [
+                  "indices_fnv1a64"
+                ]
+              ],
+              "baseline_reasons": {
+                "palette": 1,
+                "sprite_1_unk3_progress": 8,
+                "sprite_1_unk3": 8,
+                "draw_filled_rect": 22,
+                "sprite_blit_to_video": 1965,
+                "shape2d_op_unk3": 2,
+                "shape2d_op_unk": 34,
+                "sprite_1_unk": 334,
+                "doshowmouse": 662,
+                "dohidemouse": 661
+              },
+              "candidate_reasons": {
+                "palette": 1,
+                "sprite_1_unk3_progress": 8,
+                "sprite_1_unk3": 8,
+                "draw_filled_rect": 22,
+                "sprite_blit_to_video": 1664,
+                "shape2d_op_unk3": 2,
+                "shape2d_op_unk": 34,
+                "sprite_1_unk": 334,
+                "doshowmouse": 662,
+                "dohidemouse": 661
+              }
+            }
+          }
+        }
+      },
+      "full": {
+        "common_data_symbols": 1009,
+        "moved_data_symbols": 1007,
+        "pair_distances": {
+          "baseline": {
+            "_pts_set to _secondveccar": 64,
+            "_pos_pt to _ancv2": 8
+          },
+          "baseline-repeat": {
+            "_pts_set to _secondveccar": 64,
+            "_pos_pt to _ancv2": 8
+          },
+          "perturbed": {
+            "_pts_set to _secondveccar": 124275360,
+            "_pos_pt to _ancv2": -88444
+          }
+        },
+        "observations": {
+          "baseline": {
+            "simulation_step": 362,
+            "state_snapshot": 362,
+            "frame_complete": 681,
+            "video_publication": 3074,
+            "host_stop": 1
+          },
+          "baseline-repeat": {
+            "simulation_step": 362,
+            "state_snapshot": 362,
+            "frame_complete": 681,
+            "video_publication": 3074,
+            "host_stop": 1
+          },
+          "perturbed": {
+            "simulation_step": 362,
+            "state_snapshot": 362,
+            "frame_complete": 681,
+            "video_publication": 3074,
+            "host_stop": 1
+          }
+        },
+        "difference": {
+          "baseline-repeat": {},
+          "perturbed": {}
+        }
+      }
+    },
+    "tests": {
+      "new_tests": 5,
+      "existing_focused_tests": 7,
+      "failures": 0,
+      "skips": 0,
+      "exhaustive_word_values": 65536,
+      "boundary_operands": 8,
+      "word_boundary_pairs": 524288,
+      "machine_arithmetic_rows": 1151,
+      "machine_audio_bound_rows": 18
+    }
+  },
+  "findings": [
+    {
+      "id": "P01",
+      "categories": [
+        "pointer_truncation",
+        "pointer_integer_conversion"
+      ],
+      "locations": [
+        "port/resource.c:segtoadr",
+        "port/resource.c:adrtoseg"
+      ],
+      "historical_intent": "Translate historical address representations across resource/memory services.",
+      "port_handling": {
+        "status": "unhandled_on_x64",
+        "mechanism": "The native implementation casts pointer -> uintptr_t -> int32_t and back through uint32_t. This round trip is only width-compatible with i686."
+      },
+      "risk_64bit_cpp": "High: truncates 64-bit addresses; signed int32_t is also the wrong semantic type for an address.",
+      "portable_formulation": "Separate full-width runtime pointers from uint32_t serialized tokens. Use an owned resource handle and size_t byte offset; use uintptr_t only at platform boundaries, never as a serialized pointer.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "port/resource.c:1347-1358",
+            "experiments/x64/compiler.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "categories": [
+        "pointer_integer_conversion",
+        "cross_object_access"
+      ],
+      "locations": [
+        "port/memory.c:port_far_from_host",
+        "port/memory.c:port_far_resolve",
+        "port/port_runtime.h:PortFarPtr"
+      ],
+      "historical_intent": "Keep real-mode segment:offset addressing and managed allocation references.",
+      "port_handling": {
+        "status": "handled_with_platform_assumptions",
+        "mechanism": "PortFarPtr is a tagged logical address; registry lookups check live extents. Host interval membership is tested using uintptr_t, not subtraction between unrelated pointers."
+      },
+      "risk_64bit_cpp": "Medium: preserve logical address provenance and reject invalid extents; integer address ordering is a supported-host policy, not fully abstract C++ pointer provenance.",
+      "portable_formulation": "Resource/allocation IDs, generation counters and offsets into a known span. Retain numeric DOS addresses only in compatibility code.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "port/memory.c:port_far_from_host",
+            "port/memory.c:port_far_resolve"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "categories": [
+        "sizeof_int",
+        "sizeof_long",
+        "sizeof_pointer",
+        "packing"
+      ],
+      "locations": [
+        "tools/porting/host_probe_modes.py:legacy_target_widths",
+        "port/build.py:build_game_objects",
+        "port/game_abi.py:host_view_contracts"
+      ],
+      "historical_intent": "MSC medium-model int is 16 bits, long is 32 bits; near/far pointers have different target representations.",
+      "port_handling": {
+        "status": "partial",
+        "mechanism": "Generated scalar spellings use int16_t/int32_t; native pointer-bearing aggregates have explicit i686 layout assertions. All 38 effective game units reject x64; separate diagnostic views compile."
+      },
+      "risk_64bit_cpp": "High: changing typedefs or removing pointer assertions does not convert an ABI. LP64 long also differs from Windows LLP64.",
+      "portable_formulation": "Use exact-width integers for classic arithmetic and wire fields, size_t for spans, and normal native pointers only in decoded runtime records.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "port/build.py:build_game_objects",
+            "port/game_abi.py:host_view_contracts",
+            "experiments/x64/compiler.json",
+            "host-compat/results.json",
+            "host-strict-central/results.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "categories": [
+        "sizeof_pointer",
+        "sizeof_aggregate",
+        "out_of_bounds_indexing"
+      ],
+      "locations": [
+        "game/render.c:update_frame",
+        "game/polygon.c:ADD_OBJECT_TO_BUFFER",
+        "port/build.py:build_game_objects"
+      ],
+      "historical_intent": "Resource/scene table indices and polygon byte offsets reflect fixed historical record strides.",
+      "port_handling": {
+        "status": "partial",
+        "mechanism": "SHAPE3D/TRACKOBJECT views and selected indexing sites are adapted; POINT2D remains a four-byte wire-like element. Source contains offsets divided by sizeof(struct SHAPE3D)."
+      },
+      "risk_64bit_cpp": "High: host pointer growth can change indices as well as record layout, even if a cast itself compiles.",
+      "portable_formulation": "Express logical table indices explicitly; decode byte offsets using the historical stride, then index a separately owned native table.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "game/render.c:update_frame",
+            "game/polygon.c:ADD_OBJECT_TO_BUFFER",
+            "port/build.py:build_game_objects"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "categories": [
+        "unaligned_access",
+        "endianness",
+        "strict_aliasing"
+      ],
+      "locations": [
+        "lib/audiores.c:audioresource_get_dword",
+        "lib/audiores.c:audioresource_get_word"
+      ],
+      "historical_intent": "Read little-endian resource words/dwords, including packed stream fields.",
+      "port_handling": {
+        "status": "unhandled",
+        "mechanism": "Effective native helpers retain value = *p through U16/U32 pointers. A prior UBSan-trap run stopped in get_dword; exact alignment/null predicate was not retained structurally."
+      },
+      "risk_64bit_cpp": "High: arbitrary byte streams need not satisfy alignment or effective type, and neither typed nor bytewise loads permit null/out-of-range input.",
+      "portable_formulation": "Validate resource lookup and remaining length before stunts_load_le16/32 on a live byte span. Treat the prior stop's exact predicate as UNKNOWN, not a confirmed null dereference.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "lib/audiores.c:785-786",
+            "experiments/undefined-trap/compiler.json",
+            "worker continuation observation; no further debugger session"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "categories": [
+        "strict_aliasing",
+        "lifetime",
+        "unaligned_access"
+      ],
+      "locations": [
+        "port/legacy_views.c:line_input_font_header",
+        "port/legacy_views.c:port_line_input_select_font",
+        "lib/lineedit.c:instringz"
+      ],
+      "historical_intent": "Line editor and text rendering observe the same live foreground/background/height bytes in the selected font header.",
+      "port_handling": {
+        "status": "partial",
+        "mechanism": "A PortLegacyScreenRect pointer tracks the selected font bytes, preserving the alias rather than making a stale copy; reads are still typed overlays on byte storage."
+      },
+      "risk_64bit_cpp": "High for direct C++ reuse: casts do not create an object or establish legal type aliases/alignment.",
+      "portable_formulation": "Use field readers/writers on the selected font byte span, or an owned decoded font whose shared fields are referenced explicitly. Preserve live alias behavior.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "port/legacy_views.c",
+            "docs/porting/static-audit.md:font alias finding"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "categories": [
+        "signed_overflow"
+      ],
+      "locations": [
+        "game/carsim.c:car movement and speed expressions",
+        "port/build.py:adapt_gameplay_word_arithmetic",
+        "port/matrix.c:matrix_product_word"
+      ],
+      "historical_intent": "Original integer instructions expose bounded word/dword register bits; mathematical overflow may be visible gameplay behavior.",
+      "port_handling": {
+        "status": "partial",
+        "mechanism": "Selected products, penalty updates and matrix results use explicit unsigned/wider intermediates. No global compiler option establishes wrapping for all retained signed operations."
+      },
+      "risk_64bit_cpp": "High: C/C++ signed overflow is undefined, and int16_t operands usually promote to 32-bit int before evaluation.",
+      "portable_formulation": "Use stunts_word_add/sub/mul at each original wrap point, uint32_t low bits for long arithmetic, and an explicitly wider product only where the machine computes it.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "port/build.py:adapt_gameplay_word_arithmetic",
+            "port/matrix.c:matrix_product_word",
+            "tools/native_ready/portability/include/word_arithmetic.h"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "categories": [
+        "invalid_shifts",
+        "signed_overflow"
+      ],
+      "locations": [
+        "game/race.c:run_game",
+        "game/render.c:drawhorizon",
+        "port/sprite.c:line arithmetic"
+      ],
+      "historical_intent": "Scale signed fixed-point staging offsets and advance raster fractional carries.",
+      "port_handling": {
+        "status": "partial",
+        "mechanism": "run_game retains signed fixedmult results shifted left by 6; potentially negative inputs are a language-UB risk. Render carry translations are separately reviewed/tested in bounded cases."
+      },
+      "risk_64bit_cpp": "High: left-shifting negative signed values or using an invalid count is not defined by the historical intent.",
+      "portable_formulation": "Convert register bits to unsigned before scaling, narrow at the original boundary, and validate effective shift count. Preserve explicit carries; do not replace all expressions with floating point.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "game/race.c:257-258",
+            "port/sprite.c",
+            "semantic-current/report.json:risks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "categories": [
+        "signed_right_shift"
+      ],
+      "locations": [
+        "port/game_abi.py:adapt_preview_word_arithmetic",
+        "port/build.py:adapt_gameplay_word_arithmetic",
+        "game/render.c:drawblimpworld"
+      ],
+      "historical_intent": "SAR rounds negative odd register values toward minus infinity after the appropriate word subtraction/product.",
+      "port_handling": {
+        "status": "partial",
+        "mechanism": "Nine preview deltas and selected gameplay paths explicitly reproduce SAR. Other retained shifts remain advisory risk sites."
+      },
+      "risk_64bit_cpp": "Medium/high: C historically leaves negative right shift implementation-defined; division by two truncates toward zero and can differ.",
+      "portable_formulation": "stunts_arithmetic_shift_right on bits, with explicit effective-distance policy. stunts_msc_long_shift_right narrows the helper count to CL; it is not every opcode's masking rule.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "tests/test_sdl3_preview_arithmetic.py",
+            "tests/test_native_ready_portability_arithmetic.py",
+            "semantic-current/report.json:risks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "categories": [
+        "narrowing",
+        "sign_extension",
+        "zero_extension"
+      ],
+      "locations": [
+        "port/build.py:port_game_s16_from_u16 generated helper",
+        "port/projection.c:projection_add_center",
+        "port/matrix.c:matrix_product_word"
+      ],
+      "historical_intent": "Interpret low-word bits as signed/unsigned and explicitly widen when MSC emits CWD or a zero high word.",
+      "port_handling": {
+        "status": "partial",
+        "mechanism": "Some adapters reconstruct a signed value before the cast; many native providers still cast high uint16_t values directly to int16_t."
+      },
+      "risk_64bit_cpp": "Medium: direct out-of-range unsigned-to-signed casts depend on language/compiler rules and obscure the intended narrowing point.",
+      "portable_formulation": "stunts_word followed by stunts_sign_extend_word or stunts_zero_extend_word. The sign-extended value is representable before any final int16_t conversion.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "port/build.py:adapt_gameplay_word_arithmetic",
+            "port/projection.c",
+            "tests/test_native_ready_portability_arithmetic.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "categories": [
+        "integer_promotions",
+        "signed_unsigned_comparison"
+      ],
+      "locations": [
+        "port/game_abi.py:adapt_word_sentinels",
+        "port/build.py:adapt_gameplay_word_arithmetic",
+        "game/carsim.c:wall and inter-car penalties"
+      ],
+      "historical_intent": "MSC compares unsigned word literals/speeds and wraps intermediate word products before comparing.",
+      "port_handling": {
+        "status": "partial",
+        "mechanism": "Sentinel 0xffff, wall threshold and inter-car speed penalty paths are explicitly adapted and independently tested. A final short assignment alone would miss intermediate promotion differences."
+      },
+      "risk_64bit_cpp": "High: a uint16_t promotes to signed int on ordinary 32-bit-int hosts; DOS mixed signed/unsigned word operations can differ.",
+      "portable_formulation": "stunts_word_compare_signed/unsigned after the exact wrap operation. Make literal domain and comparison signedness explicit at each expression.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "tests/test_sdl3_word_arithmetic.py",
+            "tests/test_sdl3_renderer_arithmetic.py",
+            "port/game_abi.py:adapt_word_sentinels"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P12",
+      "categories": [
+        "negative_division",
+        "modulo",
+        "integer_promotions"
+      ],
+      "locations": [
+        "port/build.py:port_game_engine_delta generated helper",
+        "port/game_abi.py:port_wheel_height_div64 generated helper",
+        "tools/native_ready/portability/include/word_arithmetic.h:division helpers"
+      ],
+      "historical_intent": "MSC long division truncates toward zero for signed operands, while engine delta deliberately calls the unsigned helper on a negative product's bits.",
+      "port_handling": {
+        "status": "handled_for_named_paths",
+        "mechanism": "Engine delta retains d912f8c unsigned conversion; (-1, mass 15) yields word result 2183. Wheel min-word absolute/divide path has its own +512 anomaly and is not ordinary signed divide."
+      },
+      "risk_64bit_cpp": "High: signed/unsigned helper choice changes gameplay. INT32_MIN/-1 is UB in host signed division although MSC long helper returns bit pattern 0x80000000.",
+      "portable_formulation": "Use explicit signed/unsigned division APIs with zero status. Preserve long-helper overflow bits and word-IDIV overflow status. Remainder follows n-q*d, with dividend sign and no host-overflow intermediate.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_MACHINE",
+          "references": [
+            "tests/test_sdl3_engine_arithmetic.py",
+            "tests/test_native_ready_portability_arithmetic.py",
+            "port/game_abi.py:adapt_wheel_update_inputs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P13",
+      "categories": [
+        "fixed_point",
+        "rounding",
+        "narrowing"
+      ],
+      "locations": [
+        "lib/gfxres.ASM:_fixedmult",
+        "port/sincos.c:fixedmult",
+        "port/matrix.c:matrix_product_word"
+      ],
+      "historical_intent": "fixedmult extracts product bits 14..29, then adds bit 13; matrix products truncate, and word IMUL/SAR wraps before shifting.",
+      "port_handling": {
+        "status": "handled_with_distinct_primitives",
+        "mechanism": "The native fixedmult translates SHL/RCL/ADC. New stunts_fixed_mul_round14 matches original multiply_and_scale at load 0x20044 in 233 pairs."
+      },
+      "risk_64bit_cpp": "High if conflated: rounded Q14, unrounded full-product shift and wrapped-word shift produce different answers, especially negative ties.",
+      "portable_formulation": "Keep stunts_fixed_mul_round14, stunts_fixed_mul and stunts_fixed_mul_wrapped separate. Q14 round rule is floor((product+8192)/16384), narrowed to a word.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_MACHINE",
+          "references": [
+            "lib/gfxres.ASM:2902-2920",
+            "tests/test_native_ready_portability_arithmetic.py",
+            "tools/context.py multiply_and_scale --asm:load131140..131166"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P14",
+      "categories": [
+        "out_of_bounds_indexing"
+      ],
+      "locations": [
+        "game/trkscene.c:trackoverlapcheck",
+        "game/polygon.c:addzone",
+        "game/render.c:rectclip"
+      ],
+      "historical_intent": "Traverse track parent tiles and collect/split dirty rectangles in bounded historical workspaces.",
+      "port_handling": {
+        "status": "unresolved_candidates",
+        "mechanism": "Existing source/corpus evidence limits normal track row/column boundary cases. Follow-up append instrumentation finds zero rectclip indices >=15 in both layout replay variants; this does not prove general bounds."
+      },
+      "risk_64bit_cpp": "High on malformed maps/uncovered scenes: valid assets and a short replay do not establish all indices or recursion growth.",
+      "portable_formulation": "Validate map coordinates and workspace capacities explicitly, preserve known semantic sentinels, and compare successful original inputs before choosing an overflow policy.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "docs/porting/semantic-audit.md:trackoverlapcheck",
+            "game/polygon.c:addzone",
+            "experiments/clip-baseline-observed/result.json",
+            "experiments/clip-perturbed-observed/result.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P15",
+      "categories": [
+        "cross_object_access",
+        "storage_adjacency"
+      ],
+      "locations": [
+        "game/trkscene.c:settires",
+        "port/game_abi.py:adapt_wheel_update_inputs",
+        "port/game_abi.py:adapt_polygon_storage"
+      ],
+      "historical_intent": "Wheel inputs span four adjacent six-vector groups and two vector origins; polygon list head occupies the word after 400 links.",
+      "port_handling": {
+        "status": "handled_for_registered_spans",
+        "mechanism": "The native adapter gathers 24 vectors and six origin words, and explicitly owns link index 400. semantic-spans has exactly these two registered contracts."
+      },
+      "risk_64bit_cpp": "High if undone: separate globals cannot become a C++ array through pointer indexing, regardless of linker proximity.",
+      "portable_formulation": "Owned complete arrays/spans, explicit gather or semantic aggregate; explicit sentinel element. Never infer ownership from a neighboring symbol gap.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "port/semantic-spans.json",
+            "tests/test_sdl3_wheel_update.py",
+            "tests/test_sdl3_polygon_storage.py",
+            "semantic-current/report.json:span_findings"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P16",
+      "categories": [
+        "storage_adjacency",
+        "initialization"
+      ],
+      "locations": [
+        "game/render.c:dirty-rectangle drawing path",
+        "port/sprite.c",
+        "tools/native_ready/portability/probe.py:run_replay"
+      ],
+      "historical_intent": "Dirty rendering should consume the intended current/previous scene workspace; exact cause of the observed layout sensitivity is UNKNOWN.",
+      "port_handling": {
+        "status": "unresolved_measured_difference",
+        "mechanism": "Moving 1007/1009 data symbols changes 139/681 dirty frame hashes and publication count; full redraw and all 362 recorded simulation/state rows match. Baseline repeats match."
+      },
+      "risk_64bit_cpp": "High for faithful rendering refactors: hidden adjacency, uninitialized data or another address-sensitive dependency is not isolated by the bundled perturbation.",
+      "portable_formulation": "Identify the first differing dirty-list/cache/alias state at tick996/step115; represent its complete ownership explicitly. Full redraw is a measured conservative path for this replay, not an all-scene proof.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "experiments/layout-replay-dirty_rects/comparison.json",
+            "experiments/layout-replay-full/comparison.json",
+            "tools/native_ready/portability/probe.py:run_build"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P17",
+      "categories": [
+        "packing",
+        "sizeof_pointer",
+        "unaligned_access"
+      ],
+      "locations": [
+        "tools/porting/port_include/stunts_structs_target.h",
+        "port/game_abi.py:adapt_aggregate_views",
+        "port/port_runtime.h:PortSprite"
+      ],
+      "historical_intent": "Keep fixed target byte records distinct from native pointer-bearing aggregates and their two-byte packing.",
+      "port_handling": {
+        "status": "partial",
+        "mechanism": "Target layouts use fixed-width pointer tokens and static assertions; native audio/scene/sprite views retain host pointers with selected i686 offsets. MSVC diagnoses ambient pack changes in included generated views."
+      },
+      "risk_64bit_cpp": "High: pack(2) is not a decoder and may give pointer fields unnatural alignment; x64 changes native strides.",
+      "portable_formulation": "Scoped packing only for explicitly checked wire mirrors; fieldwise codecs and naturally aligned native records. Do not mix wire tokens and native pointers in one serialized record.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "tools/native_ready/portability/layout_probe.c",
+            "port/game_abi.py:host_view_contracts",
+            "msvc-asan/native.log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P18",
+      "categories": [
+        "inconsistent_cross_tu_declarations",
+        "strict_aliasing"
+      ],
+      "locations": [
+        "tools/porting/host_probe_modes.py:local_config",
+        "port/build.py:build_game_objects",
+        "game/carsim.c:moveopponent/gettlistpoint call sites"
+      ],
+      "historical_intent": "Historical source-selected declarations describe the same machine ABI through several local aggregate views.",
+      "port_handling": {
+        "status": "partial",
+        "mechanism": "Executable overrides fix selected returns, pointers and audio layouts. Effective high-warning build still emits 255 incompatible-pointer diagnostics; diagnostic strict-central compilation alone does not certify linked type compatibility."
+      },
+      "risk_64bit_cpp": "High: C++ cannot rely on structurally similar but incompatible parameter or object types across translation units.",
+      "portable_formulation": "One shared typed runtime interface and explicit adapters for wire/local views; compare function types and producer/consumer layouts, not only link symbol names.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "port/build.py:build_game_objects",
+            "experiments/warnings/compiler.json",
+            "host-strict-central/results.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P19",
+      "categories": [
+        "incompatible_function_pointers",
+        "pointer_integer_conversion"
+      ],
+      "locations": [
+        "port/game_abi.py:route_audio_vectors",
+        "port/game_abi.py:adapt_aggregate_views",
+        "lib/audiores.c:audio_set_chunk_callback",
+        "lib/audioply.c:apply_audio_chunk_event"
+      ],
+      "historical_intent": "Call DOS driver entry offsets and notify chunk completion with a one-word channel argument.",
+      "port_handling": {
+        "status": "partial",
+        "mechanism": "Driver-image calls route to typed host dispatch; callback fields/setter become real void (*)(I16). Legacy DRVPROC calls are not executable host addresses. Resource pointer relocation remains separate debt."
+      },
+      "risk_64bit_cpp": "High if raw function casts or integer callback fields are reused on x64; compatible calling convention and prototype must agree.",
+      "portable_formulation": "Typed callback function/context pairs or explicit events. Use an enum/typed dispatcher for original driver operations, and keep code-address tokens as data only.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "port/game_abi.py:route_audio_vectors",
+            "port/build.py:audio_set_chunk_callback override",
+            "lib/audioply.c:apply_audio_chunk_event"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P20",
+      "categories": [
+        "unprototyped_function_pointers",
+        "inconsistent_cross_tu_declarations"
+      ],
+      "locations": [
+        "tools/porting/host_probe_modes.py:local_names_and_types",
+        "port/legacy_views.c:port_call_read_line",
+        "lib/lineedit.c:instringz"
+      ],
+      "historical_intent": "MSC callers sometimes pass a long as two stack words; legacy declarations omit argument prototypes.",
+      "port_handling": {
+        "status": "partial",
+        "mechanism": "port_call_read_line passes six explicit native arguments. Diagnostic declaration generation may retain f() when call arities differ; high-warning native build has 834 strict-prototype warnings, including repeated declarations."
+      },
+      "risk_64bit_cpp": "High for C++: f() means zero arguments, and casts do not adapt mismatched function signatures.",
+      "portable_formulation": "One explicit prototype per operation, with argument unpacking at the legacy boundary; no unspecified parameter lists or incompatible function-pointer calls.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "port/legacy_views.c:port_call_read_line",
+            "tools/porting/host_probe_modes.py:local_names_and_types",
+            "experiments/warnings/compiler.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P21",
+      "categories": [
+        "initialization"
+      ],
+      "locations": [
+        "game/carsim.c:targetPast local uses",
+        "experiments/warnings/host-build/overlay/game/carsim.c"
+      ],
+      "historical_intent": "Compute movement/lookahead state; whether each warned local path has a valid historical prior value is not established by a warning.",
+      "port_handling": {
+        "status": "unresolved_candidates",
+        "mechanism": "BSS zero initialization is defined. Optimized high-warning build reports 68 maybe-uninitialized diagnostics, including targetPast.x; no arbitrary zeroing was introduced to silence them."
+      },
+      "risk_64bit_cpp": "High where reachable: uninitialized reads are not a portable way to preserve historical residue and can alter simulation under optimization.",
+      "portable_formulation": "Audit control flow against original machine state, initialize semantically required fields, and retain explicitly modeled historical state where observable. Add branch-specific differential cases.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "experiments/warnings/compiler.json:-Wmaybe-uninitialized",
+            "game/carsim.c"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P22",
+      "categories": [
+        "lifetime",
+        "pointer_integer_conversion",
+        "sizeof_pointer"
+      ],
+      "locations": [
+        "lib/audiores.c:audio_map_song_tracks",
+        "lib/audiores.c:init_audio_resources",
+        "lib/audiores.c:audioresource_copy_4_bytes"
+      ],
+      "historical_intent": "Resolve song/instrument references from resource IDs to historical four-byte FAR addresses.",
+      "port_handling": {
+        "status": "unhandled_on_x64",
+        "mechanism": "The native legacy path still copies four bytes from pointer object representation into byte streams and reads pointer bits via U32 aliases. Keeping pointers four bytes does not create valid typed objects in stream storage."
+      },
+      "risk_64bit_cpp": "High: wrong pointer width on x64, C++ lifetime/alias violations, and resource bytes become process-address dependent.",
+      "portable_formulation": "Immutable serialized bytes plus a separate resolved reference table or decoded event graph using resource IDs/offsets and full host pointers. Preserve original call/return/loop event order.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "lib/audiores.c:audio_map_song_tracks",
+            "lib/audiores.c:audioresource_copy_4_bytes",
+            "port/game_abi.py:adapt_aggregate_views"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P23",
+      "categories": [
+        "padding",
+        "packing"
+      ],
+      "locations": [
+        "port/build.py:port_game_state_copy generated helper",
+        "port/trace_hooks.c",
+        "include/gamerec.h",
+        "tools/native_ready/portability/layout_probe.c"
+      ],
+      "historical_intent": "Historical comparisons and save records use specific target byte ranges, including reserved fields; native pointer or padding bytes have no semantic serialization contract.",
+      "port_handling": {
+        "status": "partial",
+        "mechanism": "GAMESTATE snapshots have an exact 0x460 target-layout assertion; selected replay/high-score/shape/SIMD wire records are asserted. These checks do not authorize serializing arbitrary native structs."
+      },
+      "risk_64bit_cpp": "Medium/high: hashes of native padding/uninitialized bytes or pointers are unstable and may expose meaningless process state.",
+      "portable_formulation": "Fieldwise canonical state serialization with explicitly preserved reserved bytes where historically meaningful. Keep raw target comparison as a separate oracle representation.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "port/build.py:port_game_state_copy generated helper",
+            "tools/native_ready/portability/layout_probe.c",
+            "tests/test_native_ready_portability_layout.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P24",
+      "categories": [
+        "endianness",
+        "unaligned_access"
+      ],
+      "locations": [
+        "port/resource.c:read_le16/read_le32",
+        "lib/audiores.c:audioresource_get_dword",
+        "tools/native_ready/portability/include/word_arithmetic.h:stunts_load_le16/stunts_load_le32"
+      ],
+      "historical_intent": "Original assets and target words are little endian.",
+      "port_handling": {
+        "status": "partial",
+        "mechanism": "Modern resource paths already decode bytes; legacy audio and raw target state views still assume host little endian. New byte helpers are tested at deliberately offset addresses."
+      },
+      "risk_64bit_cpp": "Medium/high: packed layout and sizeof assertions alone cannot make raw struct loads work on a big-endian or strict-alignment machine.",
+      "portable_formulation": "Bytewise LE codecs over validated spans; convert to native values and keep pointers outside serialized records. Eight-bit byte requirement is explicit.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "port/resource.c:read_le32",
+            "tools/native_ready/portability/arithmetic_probe.c",
+            "tests/test_native_ready_portability_layout.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P25",
+      "categories": [
+        "threads_data_races",
+        "lifetime"
+      ],
+      "locations": [
+        "port/audio_sdl.c:consume/port_audio_sdl_submit",
+        "port/timer.c:port_timer_host_wait/port_timer_host_grant/port_guest_yield",
+        "port/main.c:guest_thread_main/shutdown"
+      ],
+      "historical_intent": "DOS timer/driver callbacks have ordered guest effects; host device timing should consume presentation PCM without changing that ordering.",
+      "port_handling": {
+        "status": "handled_by_ownership_with_unverified_edges",
+        "mechanism": "Callbacks advance in the guest tick dispatcher. Host/guest grant barrier uses mutex/conditions; PCM ring uses single-producer/single-consumer acquire/release atomics. Stream teardown precedes driver resource release. No callback reads driver/game pointers."
+      },
+      "risk_64bit_cpp": "Medium/high: all plain shared diagnostics, stop flags, and exceptional shutdown paths still need a complete happens-before audit; no race detector run is available here.",
+      "portable_formulation": "One owner for simulation/driver state, immutable PCM messages and synchronized cursors. Use explicit shutdown/join ownership; volatile alone is never synchronization.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "port/audio_sdl.c",
+            "port/timer.c",
+            "port/audio.c:port_audio_shutdown",
+            "port/main.c"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P26",
+      "categories": [
+        "out_of_bounds_indexing",
+        "pointer_integer_conversion",
+        "storage_adjacency"
+      ],
+      "locations": [
+        "lib/audiores.c:audio_map_song_tracks:725,744-745",
+        "experiments/baseline/host-build/overlay/lib/audiores.c:7811,7831"
+      ],
+      "historical_intent": "Observed original operation: get_dword(&cur), add returned AX to cur.offset, retain cur.segment. The intended semantic reason for doubling this FAR offset is UNKNOWN.",
+      "port_handling": {
+        "status": "confirmed_native_bounds_fault",
+        "mechanism": "MSVC ASan replay reports a one-byte read at the end of s_dos_memory in audio_map_song_tracks. The generated bound adds a native pointer's uint32 representation to that pointer, allowing an unbounded host scan. Original window 164857..164881 matches explicit offset doubling in 18 machine cases."
+      },
+      "risk_64bit_cpp": "High even on i686: native address magnitude replaces a 16-bit offset calculation. This fault appears during intro audio resource initialization before replay validation completes.",
+      "portable_formulation": "Keep original non-normalized FAR offsets as numeric tokens if compatibility requires that bound. Use an allocation/resource-owned checked cursor and separately establish event/chunk extents. A bytewise replacement for get_dword alone cannot fix address-as-length arithmetic; do not guess that the historical call read the chunk header instead of &cur.",
+      "evidence": [
+        {
+          "evidence_class": "VERIFIED_MACHINE",
+          "references": [
+            "tests/test_native_ready_portability_arithmetic.py:test_original_audio_far_bound",
+            "tools/context.py audio_map_song_tracks --asm:load164857..164881",
+            "tools/context.py audioresource_get_dword --asm:load165114..165140"
+          ]
+        },
+        {
+          "evidence_class": "VERIFIED_SOURCE",
+          "references": [
+            "msvc-native-asan/replay.json:AddressSanitizer global-buffer-overflow, audio_map_song_tracks:7831",
+            "lib/audiores.c:track_end = cur + audioresource_get_dword((U32 FAR *)&cur)"
+          ]
+        }
+      ]
+    }
+  ],
+  "remaining_unknowns": [
+    {
+      "id": "U01",
+      "unknown": "First dirty-rendering layout-sensitive state/read",
+      "matters": "Faithful dirty path changes under ordinary global layout changes.",
+      "evidence": [
+        "P16",
+        "experiments/layout-replay-dirty_rects/comparison.json"
+      ],
+      "tried": "Matched repeats, changed data/object layout, full redraw control, rectclip append instrumentation.",
+      "resolves": "First-difference dirty-list/cache/alias capture followed by a smaller isolated layout perturbation.",
+      "native_impact": "Do not certify dirty path as layout-independent.",
+      "conservative_representation": "Full redraw matched for this replay; explicit owned dirty state still needs validation.",
+      "blocks": "Faithful dirty renderer portability signoff; not architecture planning."
+    },
+    {
+      "id": "U02",
+      "unknown": "Exact predicate at prior get_dword UBSan trap",
+      "matters": "Typed loads can violate alignment or input spans.",
+      "evidence": [
+        "P05",
+        "worker continuation observation"
+      ],
+      "tried": "UBSan trap build/run; source inspection; no further debugger session.",
+      "resolves": "Validated span/byte-load cases plus original-machine differential resource tests.",
+      "native_impact": "Replace typed byte-stream loads and reject invalid resource references.",
+      "conservative_representation": "Retain bytes safely; unchecked dereference is unsafe.",
+      "blocks": "Claim of sanitizer-clean resource handling."
+    },
+    {
+      "id": "U03",
+      "unknown": "Original semantic purpose and full valid-input effects of audio FAR offset-doubling bound",
+      "matters": "Native ASan proves an actual read beyond storage; a pointer-width-only fix is insufficient.",
+      "evidence": [
+        "P26",
+        "18 locked-machine offset/segment cases",
+        "msvc-native-asan/replay.json"
+      ],
+      "tried": "Full 84-object MSVC ASan build/link, bounded replay, symbolic ASan report, original window execution.",
+      "resolves": "Resource-owned audio cursor with independently established spans and event/relocation behavior, compared against original valid assets.",
+      "native_impact": "Do not directly reuse audio_map_song_tracks or copy process pointers into serialized bytes.",
+      "conservative_representation": "Raw immutable resource bytes plus separately owned decoded references are safe; unchecked native pointer arithmetic is unsafe.",
+      "blocks": "Sanitizer-clean intro/audio resource loading and direct 64-bit reuse of that path."
+    },
+    {
+      "id": "U04",
+      "unknown": "Remaining arithmetic, initialization, declaration and alias candidates",
+      "matters": "Only named expression/routine contracts have bounded behavioral proof.",
+      "evidence": [
+        "Current semantic audit 2855 risks",
+        "68 optimized maybe-uninitialized diagnostics",
+        "P07-P24"
+      ],
+      "tried": "High warnings, both host-probe modes, native x64 probe, selected arithmetic oracle tests.",
+      "resolves": "Per-routine machine width/span/alias contracts and varied scenario coverage.",
+      "native_impact": "No wholesale direct C++ reuse certification.",
+      "conservative_representation": "Byte-backed records and explicit arithmetic are safe models; incompatible calls remain unsafe.",
+      "blocks": "Affected subsystem signoff; not all engine work."
+    },
+    {
+      "id": "U05",
+      "unknown": "All device/shutdown thread schedules and memory/UB paths",
+      "matters": "ASan stops on the first observed fault; no race/UB-clean whole-game claim exists.",
+      "evidence": [
+        "P25",
+        "msvc-native-asan/replay.json",
+        "sanitizer-smoke.log"
+      ],
+      "tried": "Installed toolchain probes, working MSVC ASan smoke/arithmetic/full native attempt, source ownership/barrier review.",
+      "resolves": "Correct first native bounds fault, continue integrated sanitizer runs, add live-device/shutdown stress and a supported-platform race detector.",
+      "native_impact": "Retain single-owner simulation and immutable PCM exchange.",
+      "conservative_representation": "Single-owner state is safe by design; unreviewed host plain fields remain unproven.",
+      "blocks": "Global sanitizer/race-free claim, not tested arithmetic or wire-record models."
+    }
+  ]
+}
