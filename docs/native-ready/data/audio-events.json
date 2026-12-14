@@ -1,0 +1,161 @@
+{
+  "schema": "stunts-native-ready-audio-events-v1",
+  "units": {
+    "coordinates": "signed world coordinates shifted right by WORLD_COORDINATE_SCALE_SHIFT before listener subtraction",
+    "rpm": "unsigned 16-bit car_currpm",
+    "rate": "unsigned 16-bit driver rate word",
+    "volume": "0..127 target before smoothing"
+  },
+  "engine_mapping": {
+    "evidence": "VERIFIED_MACHINE",
+    "source": "game/audioeng.c:audio_op_unk2",
+    "load_offset": "0x1712e",
+    "distance_routine": "polarRadius2D",
+    "distance_load_offset": "0x200b6",
+    "audible_distance": 6000,
+    "approach_scale": 100,
+    "attenuation_maximum": 127,
+    "positive_approach_attenuation_shift": 4,
+    "divisor_offset": 14,
+    "bias_offset": 15,
+    "bias_scale": 16,
+    "denominator_zero": "hold prior rate",
+    "out_of_range": "zero volume and retain rate",
+    "shape_constants_evidence": "VERIFIED_FORMAT",
+    "shipped_engi": {
+      "AD15": {
+        "divisor": 11,
+        "bias": 0
+      },
+      "PC15": {
+        "divisor": 6,
+        "bias": 0
+      },
+      "MT15": {
+        "divisor": 60,
+        "bias": 0
+      },
+      "TD15": {
+        "divisor": 5,
+        "bias": 109
+      }
+    }
+  },
+  "events": [
+    {
+      "id": "engine_loop",
+      "trigger": "car_audio_flags bit 0 starts or stops the car voice on transition",
+      "resource": "ENGI",
+      "evidence": "VERIFIED_SOURCE",
+      "source": "game/carsim.c:myupdatesfx; game/audioeng.c:audio_op_unk,audio_function2"
+    },
+    {
+      "id": "skid_surface_1",
+      "trigger": "sliding with car_speed above twice absolute grip excess, no crash, any wheel on surface 1",
+      "resource": "SKID",
+      "flag": 2,
+      "resource_index": 4,
+      "evidence": "VERIFIED_SOURCE",
+      "source": "game/carsim.c:dohandling,myupdatesfx"
+    },
+    {
+      "id": "skid_other_surface",
+      "trigger": "same sliding condition, no wheel on surface 1",
+      "resource": "SKI2",
+      "flag": 4,
+      "resource_index": 5,
+      "evidence": "VERIFIED_SOURCE",
+      "source": "game/carsim.c:dohandling,myupdatesfx"
+    },
+    {
+      "id": "wall_contact",
+      "trigger": "wall-contact response sets flag, including contacts below the crash threshold",
+      "resource": "SCRA",
+      "flag": 16,
+      "resource_index": 7,
+      "evidence": "VERIFIED_SOURCE",
+      "source": "game/carsim.c:movecar,audio_dispatch_car_events"
+    },
+    {
+      "id": "wheel_landing",
+      "trigger": "wheel contact with wheel fall step greater than 250",
+      "resource": "BUMP",
+      "flag": 32,
+      "resource_index": 6,
+      "evidence": "VERIFIED_SOURCE",
+      "source": "game/carsim.c:movecar,audio_dispatch_car_events"
+    },
+    {
+      "id": "crash",
+      "trigger": "first finishgame mode 1, 2 or 5 while replay transport permits audio and audio has been primed",
+      "resource": "CRAS",
+      "resource_index": 3,
+      "priority": 100,
+      "evidence": "VERIFIED_SOURCE",
+      "source": "game/carsim.c:finishgame; game/audioeng.c:audio_function2_wrap"
+    },
+    {
+      "id": "reserved_wrappers",
+      "trigger": "no retained caller found for these effect wrappers",
+      "resources": [
+        "STAR",
+        "STOP",
+        "BLOW"
+      ],
+      "indices": [
+        0,
+        1,
+        2
+      ],
+      "evidence": "VERIFIED_SOURCE",
+      "source": "game/audioeng.c:nopsub_27220,nopsub_2726C,nopsub_272B0"
+    },
+    {
+      "id": "title_score",
+      "resource": "SKIDTITL.KMS/TITL",
+      "trigger": "title and credits presentation",
+      "evidence": "VERIFIED_SOURCE",
+      "source": "game/frontend.c:run_intro_looped"
+    },
+    {
+      "id": "selection_score",
+      "resource": "SKIDSLCT.KMS/SLCT",
+      "trigger": "main menu sequence",
+      "evidence": "VERIFIED_SOURCE",
+      "source": "game/frontend.c:main"
+    },
+    {
+      "id": "result_score",
+      "resources": [
+        "SKIDVICT.KMS/VICT",
+        "SKIDOVER.KMS/OVER"
+      ],
+      "trigger": "race result classification",
+      "evidence": "VERIFIED_SOURCE",
+      "source": "game/frontend.c:evaluation"
+    }
+  ],
+  "clock": {
+    "evidence": "VERIFIED_SOURCE",
+    "car_sample_source": "game/carsim.c:myupdatesfx",
+    "sample_ring_capacity": 40,
+    "rate_update_source": "game/race.c:gameint",
+    "rate_update_minimum_irq_ticks": {
+      "10": 10,
+      "20": 5
+    },
+    "sequencer": "one callback per enabled raw IRQ",
+    "engine_smoothing": {
+      "fraction_bits": 4,
+      "new_weight": 1,
+      "history_weight": 7,
+      "denominator": 8,
+      "effect_volume_subtraction": 10,
+      "raw_irq_divider_by_mode": {
+        "voice": 1,
+        "channel": 2
+      }
+    },
+    "device_completion_used_by_simulation": false
+  }
+}

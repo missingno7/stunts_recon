@@ -1,0 +1,180 @@
+{
+  "schema": "stunts-native-ready-input-controls-v1",
+  "evidence": {
+    "recording_load_offset": "0x12698",
+    "steering_load_offset": "0x13a98",
+    "keys_load_offset": "0x20538",
+    "saved_x_load_offset": "0x207e3",
+    "mouse_get_load_offset": "0x26a60",
+    "dosteering_load_offset": "0x87b2",
+    "machine_tests": "tests.test_native_ready_audio_input_machine"
+  },
+  "replay": {
+    "bytes_per_step": 1,
+    "defined_mask": 63,
+    "drive": [
+      {
+        "bits": 0,
+        "meaning": "coast"
+      },
+      {
+        "bits": 1,
+        "meaning": "accelerate"
+      },
+      {
+        "bits": 2,
+        "meaning": "brake"
+      },
+      {
+        "bits": 3,
+        "meaning": "coast"
+      }
+    ],
+    "direction": [
+      {
+        "bits": 0,
+        "meaning": "neutral"
+      },
+      {
+        "bits": 4,
+        "meaning": "right"
+      },
+      {
+        "bits": 8,
+        "meaning": "left"
+      },
+      {
+        "bits": 12,
+        "meaning": "neutral"
+      }
+    ],
+    "shift_up_bit": 16,
+    "shift_down_bit": 32,
+    "both_shifts": "upshift branch has priority when manual shift branch is eligible",
+    "keep_unknown_bits_on_import": true
+  },
+  "keyboard": {
+    "evidence": "VERIFIED_MACHINE",
+    "scan_to_mask": {
+      "0x39": 16,
+      "0x1c": 32,
+      "0x47": 9,
+      "0x48": 1,
+      "0x49": 5,
+      "0x4d": 4,
+      "0x51": 6,
+      "0x50": 2,
+      "0x4f": 10,
+      "0x4b": 8
+    },
+    "recording_additional_scan_to_mask": {
+      "0x1e": 16,
+      "0x2c": 32
+    },
+    "joystick_fallback": "only if aggregate of ten configured keyboard entries is zero",
+    "ui_buffer": {
+      "evidence": "VERIFIED_SOURCE",
+      "default_capacity_words": 1,
+      "overflow": "overwrite oldest",
+      "held_state_entries": 90
+    }
+  },
+  "mouse": {
+    "evidence": "VERIFIED_MACHINE",
+    "center_x": 160,
+    "drive_x_range": [
+      15,
+      305
+    ],
+    "dead_zone_pixels": 18,
+    "target_range": [
+      -127,
+      127
+    ],
+    "left_mask": 1,
+    "left_control": 2,
+    "right_mask": 2,
+    "right_control": 1,
+    "both_priority": "left"
+  },
+  "joystick": {
+    "evidence": "VERIFIED_MACHINE",
+    "saved_x_center": 31,
+    "scale_dividend": 16384,
+    "scale_product_shift": 8,
+    "curve_magnitudes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32,
+      36,
+      40,
+      44,
+      48,
+      52,
+      56,
+      60,
+      64,
+      68,
+      72,
+      76,
+      84,
+      90,
+      98,
+      106,
+      114,
+      121,
+      127,
+      127,
+      127
+    ],
+    "drive_and_shift_mask": 51,
+    "y_mapping": "game-port thresholds produce accelerate and brake bits before mask",
+    "game_port_evidence": "VERIFIED_SOURCE"
+  },
+  "steering_quantizer": {
+    "evidence": "VERIFIED_MACHINE",
+    "ring_slots": 64,
+    "ring_flag": "consumed once",
+    "target_type": "signed byte",
+    "response_type": "signed byte",
+    "speed_bucket_shift": 10,
+    "base_index_mask": 252,
+    "response_column": 1,
+    "return_gain": 4,
+    "comparison": "emit direction only when the signed candidate does not pass the target",
+    "merge": "bitwise OR into existing replay byte"
+  },
+  "top_speed_10hz_response": {
+    "evidence": "VERIFIED_MACHINE",
+    "speed_min_q8": 61440,
+    "locked_row": [0, 1, -1, 0],
+    "locked_row_load_offset": "0x2bdf6",
+    "c_initializer_bytes": 62,
+    "isolated_i686_row": [0, 1, 0, 0],
+    "isolated_i686_evidence": "Unicorn execution of worker build, with addresses from nm and objdump"
+  },
+  "native_proposal": {
+    "steering_range": [
+      -1,
+      1
+    ],
+    "pedal_range": [
+      0,
+      1
+    ],
+    "single_frame_snapshot": true,
+    "ui_events_separate": true,
+    "classic_replay_authority": "final quantized control byte"
+  }
+}
