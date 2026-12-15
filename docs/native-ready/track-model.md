@@ -242,6 +242,8 @@ fits, and the two further sentinel stores can reach the following aerodynamic ca
 arena. Malformed input can also exceed child row/column lookup arrays before the 900-cell footprint
 is considered. These are storage dependencies to bound in the native design.
 
+**VERIFIED_MACHINE and VERIFIED_DIFFERENTIAL.** [Replay preparation and route heap](route-heap.md) shows a real DEFAULT fork change after FAST with matching JAGU cars. The player and opponent can switch to PMIN with OPP3 and diverge from the port at state 321. The previous model copy supplies the final 157 costs. The same study measures the driver-specific wrapped successors, the first row-29 child contact queries and the player aero overwrites at 899 and 900 nodes.
+
 ## Validation profiles
 
 **VERIFIED_SOURCE.** File framing fixes the 30 by 30 planes, the per-cell byte width, stored row
