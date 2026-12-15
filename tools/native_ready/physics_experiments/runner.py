@@ -96,7 +96,8 @@ def run_native(exe, assets, out, script, replay, case, timeout):
         ]
         with (out / "run.log").open("w") as log:
             completed = subprocess.run(command, cwd=out, env=env, stdout=log,
-                                       stderr=subprocess.STDOUT, timeout=timeout)
+                                       stderr=subprocess.STDOUT, timeout=timeout,
+                                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if completed.returncode:
         raise RuntimeError(f"native port exited {completed.returncode}: {out / 'run.log'}")
     terminal = None
@@ -201,9 +202,10 @@ def run_suite(suite, cases, *, exe, assets, out, timeout, jobs, observer, dos_ca
     return results
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True, help="new directory under worker scratch")
+    parser.add_argument("--out", type=Path, default=SCRATCH / "run",
+                        help="output directory (default: build/workers/nr-experiments/run)")
     parser.add_argument("--assets", type=Path, default=DEFAULT_ASSETS)
     parser.add_argument("--exe", type=Path, default=DEFAULT_PORT)
     parser.add_argument("--definitions", type=Path, help="run existing expanded definitions")
@@ -213,10 +215,8 @@ def main():
     parser.add_argument("--timeout", type=float, default=90, help="seconds per engine and case")
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--list", action="store_true", help="print selected IDs without running")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     assets, exe, out = args.assets.resolve(), args.exe.resolve(), args.out.resolve()
-    if not out.is_relative_to(SCRATCH) or out == SCRATCH:
-        parser.error("--out must be a new directory under build/workers/nr-experiments")
     if not 0 < args.timeout <= 900 or args.jobs < 1:
         parser.error("timeout must be in (0, 900] and jobs must be positive")
     cars = local_cars(assets)

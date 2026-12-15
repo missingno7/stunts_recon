@@ -186,22 +186,14 @@ $w = 'build/workers/nr-corpus2'
 $env:PYTHONDONTWRITEBYTECODE = '1'
 $env:PYTHONPATH = (Get-Location).Path
 python port/build.py build --build-dir "$w/sdl3"
-python tools/porting/replay_corpus.py --inventory --replay-dir build/replays/zak | Set-Content -Encoding ascii "$w/inventory.json"
-python "$w/select_replays.py"
-$d = 'build/workers/replaycorpus/observer/dosbox-x.exe'
+python tools/porting/dosbox_observer/build.py --out "$w/observer"
+$d = "$w/observer/dosbox-x.exe"
 $p = "$w/sdl3/stunts.exe"
-$selection = Get-Content "$w/selection.json" -Raw | ConvertFrom-Json
-$first = $selection[0..8] | ForEach-Object { "build/replays/zak/$($_.name)" }
-python -m tools.native_ready.coverage.sweep --out "$w/wave1" --dosbox $d --port-exe $p --jobs 3 --timeout 180 @first
-python "$w/run_batch.py" wave2 --start 9 --stop 18 --seconds 660 --retry-wave1
-python "$w/recover_native.py" wave2
-python "$w/run_batch.py" wave3 --start 18 --stop 27 --seconds 660 --retry-wave1 --after wave2
-python "$w/recheck_controls.py"
-python "$w/inspect_case.py" "$w/wave1/ZCT013_12_1_ROY"
-python "$w/summarize.py"
-python "$w/render_report.py"
+python -m tools.native_ready.coverage.control assets/DEFAULT.TRK "$w/control.rpl" --rate 10 --opponent 3
+python -m tools.native_ready.coverage.batch run "$w/control.rpl" --out "$w/wave1" --dosbox $d --port-exe $p --timeout 180
+python -m tools.native_ready.coverage.batch recover "$w/wave1/control/first" --out "$w/recovered/control" --port-exe $p
 $env:STUNTS_TEST_EXECUTABLE = (Resolve-Path $p).Path
-python -m unittest tests.test_native_ready_coverage_tools tests.test_native_ready_coverage_opponent tests.test_sdl3_replay_corpus_tools tests.test_native_ready_divergence_gameplay -v
+python -m unittest tests.test_native_ready_coverage_batch tests.test_native_ready_coverage_tools tests.test_native_ready_coverage_opponent tests.test_sdl3_replay_corpus_tools tests.test_native_ready_divergence_gameplay -v
 ```
 
 The scratch [handoff](../../build/workers/nr-corpus2/HANDOFF-NOTES.md) names the retry and reduction commands used for individual cases. `historical-validation-coverage.md` and `historical-validation-coverage.json` are copies of the inputs on `20a229a` and must be kept for the generators. Complete original references and raw native projections stay in scratch. The median throughput and completion counts come from the individual receipts.
@@ -225,8 +217,8 @@ python -c "from pathlib import Path; import struct; r=Path('$w/inputs'); p=bytea
 python -c "from pathlib import Path; from tools.native_ready.coverage.control import build; t=bytearray(Path('assets/DEFAULT.TRK').read_bytes()); assert t[217]==4; t[217]=68; p=bytearray(build(bytes(t),'DEFAULT',20)); p[1828:]=bytes([1])*180; Path('$w/inputs/default-pipe-20.rpl').write_bytes(p)"
 python -m tools.native_ready.coverage.sweep --out "$w/repro-controls" --dosbox $d --port-exe $p --jobs 2 --timeout 120 (Get-ChildItem "$w/inputs/default*.rpl","$w/inputs/alljumps-20.rpl" | Where-Object Name -ne "default-pipe-20.rpl").FullName
 $replays = (Get-Content docs/native-ready/data/validation-coverage.json -Raw | ConvertFrom-Json).workloads | Where-Object { $_.replay -like 'ZCT*' -and $_.cohort -notin @('pilot', 'nr-corpus2') } | ForEach-Object { "build/replays/zak/$($_.replay).RPL" }
-python -m tools.native_ready.coverage.sweep --out "$w/repro-stock" --dosbox $d --port-exe $p --jobs 3 --timeout 450 @replays
-python -m tools.native_ready.coverage.measure assets/DEFAULT.RPL build/workers/replaycorpus/default/original build/workers/replaycorpus/default/port-fixed
+if ($replays.Count -gt 0) { python -m tools.native_ready.coverage.sweep --out "$w/repro-stock" --dosbox $d --port-exe $p --jobs 3 --timeout 450 @replays }
+python -m tools.native_ready.coverage.measure "$w/inputs/default-10-opp3.rpl" "$w/repro-controls/default-10-opp3/original" "$w/repro-controls/default-10-opp3/port"
 python -m unittest tests.test_native_ready_coverage_tools tests.test_native_ready_coverage_opponent tests.test_sdl3_replay_corpus_tools -v
 ```
 
@@ -259,7 +251,20 @@ foreach ($name in @('replay','manual-crash')) {
 }
 ```
 
-The generated `default-pipe-20.rpl` is a negative setup case. Reproduce separately with `python -m tools.native_ready.coverage.sweep --out "$w/repro-pipe-setup" --dosbox $d --port-exe $p --timeout 100 "$w/inputs/default-pipe-20.rpl"`. The edited map produced zero simulation states on each side under the bounded runs. The observed failure occurred before vehicle physics ran. To select a valid stock pipe route, run the three scouting inputs named in the JSON via `python tools/porting/replay_corpus.py INPUT --port-only --frames N --port-exe $p --out OUT` with `N=metadata(INPUT)['frames']`. Evaluate `StateCoverage.add` over `snapshots(OUT/'port/trace.jsonl')` and inspect road base codes 68 and 69. These previews have no independent paired-state credit.
+The generated `default-pipe-20.rpl` is a negative setup case. Reproduce separately with `python -m tools.native_ready.coverage.sweep --out "$w/repro-pipe-setup" --dosbox $d --port-exe $p --timeout 100 "$w/inputs/default-pipe-20.rpl"`. The edited map produced zero simulation states on each side under the bounded runs. The observed failure occurred before vehicle physics ran. To inspect the three optional stock scouting replays listed in `native_geometry_scouts`, use this bounded native-only preview; missing community files are skipped:
+
+```powershell
+$scouts = @('ZCT064_01RENATOBIKER', 'ZCT120_01GUTIX', 'ZCT063_01BONZAIJOE')
+foreach ($name in $scouts) {
+    $input = "build/replays/zak/$name.RPL"
+    if (Test-Path $input) {
+        $frames = python -c "from tools.porting.replay_corpus import metadata; import sys; print(metadata(sys.argv[1])['frames'])" $input
+        python tools/porting/replay_corpus.py $input --port-only --frames $frames --port-exe $p --out "$w/scout-$name"
+    }
+}
+```
+
+Evaluate `StateCoverage.add` over each output's `port/trace.jsonl` and inspect road base codes 68 and 69. These previews have no independent paired-state credit.
 
 The divergent reductions and exact field reproductions are in `build/workers/nr-coverage/HANDOFF-NOTES.md`.
 

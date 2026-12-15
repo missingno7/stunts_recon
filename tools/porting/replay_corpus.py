@@ -352,16 +352,28 @@ def run_port(out, script, replay, frames, ticks, timeout=900, *, executable=None
     identities=dict(executable_sha256=sha(executable),
                     replay_sha256=sha(replay),script_sha256=sha(script))
     start = time.perf_counter()
-    with (out/'run.log').open('w') as log:
-        result = subprocess.run(command, cwd=out, env=env, stdout=log,
-                                stderr=subprocess.STDOUT, timeout=timeout)
+    result = None
+    error = None
+    try:
+        with (out/'run.log').open('w') as log:
+            result = subprocess.run(command, cwd=out, env=env, stdout=log,
+                                    stderr=subprocess.STDOUT, timeout=timeout,
+                                    creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        error = f'{type(exc).__name__}: {exc}'
     seconds = time.perf_counter()-start
-    summary = dict(seconds=seconds, returncode=result.returncode,
-                   states=sum(r.get('event_type')=='state_snapshot' for r in rows(out/'trace.jsonl')),
-                   **identities)
+    trace = out/'trace.jsonl'
+    has_trace = trace.is_file()
+    states = sum(r.get('event_type')=='state_snapshot' for r in rows(trace)) if has_trace else 0
+    summary = dict(seconds=seconds, returncode=result.returncode if result is not None else None,
+                   status='ok' if result is not None and result.returncode == 0 and has_trace else 'failed',
+                   trace_exists=has_trace, states=states, error=error, **identities)
     (out/'timing.json').write_text(json.dumps(summary, indent=2)+'\n')
-    if result.returncode: raise RuntimeError(f'port failed: {out/"run.log"}')
-    if summary['states']!=frames:raise RuntimeError(f'incomplete port playback: {summary}')
+    if result is None:
+        raise RuntimeError(f'port launch failed ({error}); trace={has_trace}: {out/"run.log"}')
+    if result.returncode or not has_trace:
+        raise RuntimeError(f'port failed with status {result.returncode}; trace={has_trace}: {out/"run.log"}')
+    if states!=frames:raise RuntimeError(f'incomplete port playback: {summary}')
     return summary
 
 
