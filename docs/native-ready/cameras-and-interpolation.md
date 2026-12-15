@@ -67,9 +67,28 @@ All policies in this table are **HYPOTHESIS** for the native presentation layer.
 python tools/context.py load_0a0f4 --asm
 python tools/context.py load_1298c --asm
 python -m unittest tests.test_native_ready_render_machine -v
+python -m tools.native_ready.render.camera_experiment --out build/workers/nr-scene2/camera.json
+python -m tools.native_ready.render.interpolation docs/native-ready/data/render-presentation-golden.json
+python -m unittest tests.test_native_ready_render_camera_samples -v
 ```
 
 **VERIFIED_MACHINE** The camera fixture runs `drawworld` through the call to `INIT_OBJECTS_BUFFER`, observing the position, view angles and `wkmatx` immediately afterward at load `0x0a509`. It includes upright and inverted F1, opponent F1, F2, a low F3 corrected to a 12-unit plane distance, and F4 following the opponent sample. The fixture supplies an identity plane and flat or elevated terrain and uses the original query and placement code. It includes a lateral chase, plus 13 units of hill clearance from the height parity term and plane floor. An independent routine call checks that zero-vector `intatan` returns incoming AX. The separate `movehelicopters` cases vary rate, cadence, route focus and crash fallback. These are bounded synthetic machine cases.
+
+### DEFAULT clearance and cadence
+
+**VERIFIED_MACHINE** The DEFAULT fixtures run original track compilation and use the original `GAME.PRE` plane and wall records and Countach SIMD. Two F2 fixtures hold the chase eye just above a stock bank and ramp. An F3 fixture uses an exactly vertical body forward vector at pitch 256. The probe observes the eye immediately before `getpinfo` at call site `0x0a314`, the selected plane and height upon return at `0x0a319`, the signed plane distance at `0x0a340`, and the final world eye and Q14 view matrix at `0x0a509`. The F3 bearing call at `0x0a290` sees `(0,0)` and incoming AX `0x0000`. The return at `0x0a295` still holds `0x0000`. Direct register perturbation of `intatan` remains a separate proof that the routine preserves other incoming AX values for this argument pair. [Original camera and listener samples](data/camera-machine-samples.json)
+
+| DEFAULT fixture | Unclamped eye | Terrain height, plane and distance | Clamped visual eye | Original current listener |
+| --- | --- | --- | --- | --- |
+| F2 bank (3,5) | `(3584,4,25088)` | 2, plane 25, -55 | `(3584,62,25056)` | `(3584,4,25088)` |
+| F2 ramp (17,10) | `(17920,4,19968)` | 0, plane 6, -20 | `(17920,36,19968)` | `(17920,4,19968)` |
+| F3 vertical-forward | `(7626,398,5812)` | 2, plane 0, 396 | `(7626,398,5812)` | `(7680,300,5990)` |
+
+**VERIFIED_MACHINE** At frame 19 on each fixture, the zero-, one- and three-draw branches run identical original `movesim` input 5 at 20 Hz. The draw branches execute complete `drawworld` calls at detail 4 with a configured indexed sprite window and the replay message inactive at that frame. All three next `GAMESTATE` hashes agree within each fixture at frame 20. Production fields include steering 8 in each case and trackside samples 23, 8 and 0 respectively. A separate original `myupdatesfx` call extracts listener coordinates from the audio ring's relative offsets at the same initial state. The cadence run uses the replay-suppressed audio branch to isolate the physics commit. It establishes cadence invariance for these complete world draws and these inputs. [Plane records, matrices, listener pairs and next commits](data/camera-machine-samples.json)
+
+### Variable-refresh presentation fixture
+
+**DERIVED** The hand-authored sequence samples 11 display refreshes from 50 ms source endpoints. The camera wraps through headings `1016,1020,0,8` while translation remains continuous. The camera mode switch and track sample jump cut the eye while the same car interpolates through both refreshes. Debris slot 0 switches directly from generation 1 to 2 with unchanged mesh and parent fields, then interpolates within generation 2. A seek changes the timeline epoch and selects the new endpoints immediately. The next adjacent pair resumes interpolation. Paint slots step at the selected end of their interval. The test samples pure functions and verifies the source snapshots remain unchanged. The quaternion check also uses antipodal representations of the same rotation. This is a proposed native presentation policy. [Hand-authored presentation golden](data/render-presentation-golden.json)
 
 ## Native recommendation
 
@@ -77,6 +96,6 @@ python -m unittest tests.test_native_ready_render_machine -v
 
 ## Remaining unknowns
 
-- **UNKNOWN** Original camera footprints at every ramp, high bank, overturned loop and F3 near-vertical forward direction. The code defines fixed math and plane sampling. The placement fixture uses flat and elevated terrain with an identity plane, and one roll inversion. Capture the original camera inputs, runtime plane and eye/matrix through jump and inverted replay segments, then compare a native read-only plane query. Raw endpoint poses with explicit cut epochs are safe for a prototype. Exact arbitrary-camera movement parity depends on this work.
-- **UNKNOWN** Magnitude of camera-scratch side effects across arbitrary publication schedules. Source shows shared plane scratch and audio state; paired renderer tests cover a bounded camera/replay script. Run identical replays with different render cadence while checking simulation and audio separately. Keep camera collision inputs/read-only outputs explicit. The architecture and exact legacy mode can proceed with isolated queries.
+- **UNKNOWN** Exact camera clearance across the remaining ramps, banks and overturned loops, including F3 near-vertical vectors on either side of the zero-vector branch. The DEFAULT fixtures cover two stock planes and one exact vertical pose. Capture runtime planes and eye matrices throughout jump and inverted replay segments and compare a native read-only plane query. Raw endpoint poses with explicit cut epochs are safe for a prototype. Exact arbitrary-camera movement parity depends on this work.
+- **UNKNOWN** Camera scratch and audio behavior across arbitrary publication schedules. Source shows shared collision scratch and audio state. The cadence fixture establishes one next physics commit per initial state, while the listener comes from a separate call. Run longer active-drive and replay sequences with other detail levels, dashboard modes and live audio logic under varied draw schedules. Keep camera collision inputs and read-only outputs explicit. The architecture and exact legacy mode can proceed with isolated queries.
 - **UNKNOWN** An enhanced textured tire needs a derived rolling phase. The stock path publishes steering and suspension. The rendering and wheel-update evidence gives steering, suspension and tire geometry. A separate spin policy needs travel, contact and jump/landing experiments or telemetry. Keeping the stock wheel primitive or an optional cosmetic phase is safe. The original look can proceed with the stock wheel primitive.

@@ -1,0 +1,683 @@
+{
+  "format": "stunts-render-order-witnesses-v1",
+  "capture_evidence": "VERIFIED_MACHINE",
+  "pass_model_evidence": "DERIVED",
+  "layers": [
+    {
+      "eye": [
+        7680,
+        620,
+        13000
+      ],
+      "view_q14": [
+        16384,
+        0,
+        0,
+        0,
+        16369,
+        -704,
+        0,
+        704,
+        16369
+      ],
+      "primitives": [
+        {
+          "mesh": "high",
+          "tile": [
+            7,
+            16
+          ],
+          "ordinal": 0,
+          "flags": 0,
+          "type": 4,
+          "primary": 4294836226,
+          "secondary": 2,
+          "direction_mask": 4294967295,
+          "winding_mask": 0,
+          "material": 101,
+          "depth_key": 829,
+          "emission_order": 32,
+          "object_order": 21,
+          "object_depth_key": null
+        },
+        {
+          "mesh": "road",
+          "tile": [
+            7,
+            16
+          ],
+          "ordinal": 0,
+          "flags": 0,
+          "type": 4,
+          "primary": 4294836226,
+          "secondary": 2,
+          "direction_mask": 4294967295,
+          "winding_mask": 0,
+          "material": 19,
+          "depth_key": 829,
+          "emission_order": 33,
+          "object_order": 22,
+          "object_depth_key": null
+        },
+        {
+          "mesh": "road",
+          "tile": [
+            7,
+            16
+          ],
+          "ordinal": 1,
+          "flags": 3,
+          "type": 4,
+          "primary": 4294967295,
+          "secondary": 4294967295,
+          "direction_mask": 4294967295,
+          "winding_mask": 0,
+          "material": 21,
+          "depth_key": 360,
+          "emission_order": 34,
+          "object_order": 22,
+          "object_depth_key": null
+        }
+      ],
+      "coverage_sample": {
+        "pixel": [
+          159,
+          159
+        ],
+        "strict_depth_less": 99,
+        "ordered_equal_depth": 14,
+        "original": 14,
+        "shared_centers_by_original_index": {
+          "14": 30,
+          "28": 4
+        }
+      }
+    },
+    {
+      "eye": [
+        23040,
+        100,
+        18094
+      ],
+      "view_q14": [
+        16384,
+        0,
+        0,
+        0,
+        16369,
+        704,
+        0,
+        -704,
+        16369
+      ],
+      "primitives": [
+        {
+          "mesh": "pipe",
+          "tile": [
+            22,
+            11
+          ],
+          "ordinal": 4,
+          "flags": 0,
+          "type": 4,
+          "primary": 4294836226,
+          "secondary": 2,
+          "direction_mask": 4294967295,
+          "winding_mask": 0,
+          "material": 19,
+          "depth_key": 843,
+          "emission_order": 23,
+          "object_order": 3,
+          "object_depth_key": 844
+        },
+        {
+          "mesh": "pipe",
+          "tile": [
+            22,
+            11
+          ],
+          "ordinal": 5,
+          "flags": 3,
+          "type": 4,
+          "primary": 4294967295,
+          "secondary": 4294967295,
+          "direction_mask": 4294967295,
+          "winding_mask": 0,
+          "material": 21,
+          "depth_key": 374,
+          "emission_order": 24,
+          "object_order": 3,
+          "object_depth_key": 844
+        }
+      ],
+      "coverage_sample": {
+        "pixel": [
+          159,
+          144
+        ],
+        "strict_depth_less": 28,
+        "ordered_equal_depth": 14,
+        "original": 14,
+        "shared_centers_by_original_index": {
+          "14": 18
+        }
+      }
+    },
+    {
+      "eye": [
+        23040,
+        100,
+        17070
+      ],
+      "view_q14": [
+        16384,
+        0,
+        0,
+        0,
+        16369,
+        704,
+        0,
+        -704,
+        16369
+      ],
+      "primitives": [
+        {
+          "mesh": "hpip",
+          "tile": [
+            22,
+            12
+          ],
+          "ordinal": 4,
+          "flags": 0,
+          "type": 4,
+          "primary": 4294836226,
+          "secondary": 2,
+          "direction_mask": 4294967295,
+          "winding_mask": 0,
+          "material": 19,
+          "depth_key": 549,
+          "emission_order": 39,
+          "object_order": 4,
+          "object_depth_key": 844
+        },
+        {
+          "mesh": "hpip",
+          "tile": [
+            22,
+            12
+          ],
+          "ordinal": 5,
+          "flags": 3,
+          "type": 4,
+          "primary": 4294967295,
+          "secondary": 4294967295,
+          "direction_mask": 4294967295,
+          "winding_mask": 0,
+          "material": 21,
+          "depth_key": 374,
+          "emission_order": 40,
+          "object_order": 4,
+          "object_depth_key": 844
+        }
+      ],
+      "coverage_sample": {
+        "pixel": [
+          159,
+          144
+        ],
+        "strict_depth_less": 28,
+        "ordered_equal_depth": 14,
+        "original": 14,
+        "shared_centers_by_original_index": {
+          "14": 18
+        }
+      }
+    },
+    {
+      "eye": [
+        23040,
+        100,
+        16046
+      ],
+      "view_q14": [
+        16384,
+        0,
+        0,
+        0,
+        16369,
+        704,
+        0,
+        -704,
+        16369
+      ],
+      "primitives": [
+        {
+          "mesh": "pipe",
+          "tile": [
+            22,
+            13
+          ],
+          "ordinal": 4,
+          "flags": 0,
+          "type": 4,
+          "primary": 4294836226,
+          "secondary": 2,
+          "direction_mask": 4294967295,
+          "winding_mask": 0,
+          "material": 19,
+          "depth_key": 843,
+          "emission_order": 37,
+          "object_order": 4,
+          "object_depth_key": 844
+        },
+        {
+          "mesh": "pipe",
+          "tile": [
+            22,
+            13
+          ],
+          "ordinal": 5,
+          "flags": 3,
+          "type": 4,
+          "primary": 4294967295,
+          "secondary": 4294967295,
+          "direction_mask": 4294967295,
+          "winding_mask": 0,
+          "material": 21,
+          "depth_key": 374,
+          "emission_order": 38,
+          "object_order": 4,
+          "object_depth_key": 844
+        }
+      ],
+      "coverage_sample": {
+        "pixel": [
+          159,
+          144
+        ],
+        "strict_depth_less": 28,
+        "ordered_equal_depth": 14,
+        "original": 14,
+        "shared_centers_by_original_index": {
+          "14": 18
+        }
+      }
+    }
+  ],
+  "concave": {
+    "shape": "GAME1.P3S:sofl",
+    "position": [
+      -370,
+      -6,
+      810
+    ],
+    "source_z": [
+      491,
+      611,
+      -221,
+      28,
+      263
+    ],
+    "primitive": {
+      "ordinal": 13,
+      "flags": 0,
+      "type": 5,
+      "primary": 4294836226,
+      "secondary": 2,
+      "direction_mask": 4294967295,
+      "winding_mask": 0,
+      "source_points": 5,
+      "queue_index": 10,
+      "depth_key": 195,
+      "material": 19,
+      "queue_type": 0,
+      "points": [
+        [
+          83,
+          101
+        ],
+        [
+          175,
+          101
+        ],
+        [
+          677,
+          177
+        ],
+        [
+          217,
+          177
+        ],
+        [
+          168,
+          133
+        ],
+        [
+          107,
+          103
+        ]
+      ],
+      "emission_order": 18
+    },
+    "coverage": {
+      "original_coverage": 10152,
+      "simple_even_odd_difference": 208,
+      "triangle_fan_difference": 1405,
+      "fan_outside_simple": 1385
+    }
+  },
+  "continuations": [
+    {
+      "primary_masks": [
+        1048576,
+        1048576,
+        1048576,
+        1048576
+      ],
+      "visited": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "emitted": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "primary_masks": [
+        524288,
+        1048576,
+        1048576,
+        1048576
+      ],
+      "visited": [
+        0,
+        3
+      ],
+      "emitted": [
+        3
+      ]
+    },
+    {
+      "primary_masks": [
+        1048576,
+        524288,
+        1048576,
+        1048576
+      ],
+      "visited": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "emitted": [
+        0,
+        2,
+        3
+      ]
+    },
+    {
+      "primary_masks": [
+        1048576,
+        524288,
+        524288,
+        1048576
+      ],
+      "visited": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "emitted": [
+        0,
+        3
+      ]
+    }
+  ],
+  "stipple": {
+    "patch": [
+      152,
+      96,
+      168,
+      104
+    ],
+    "pattern_word": 30685,
+    "foreground": 28,
+    "background": 99,
+    "written": 96,
+    "transparent": 32,
+    "cutout_mismatches": 0
+  },
+  "wheels": [
+    {
+      "asset": "STANSX.P3S:car0",
+      "parent_primitive": {
+        "ordinal": 1,
+        "flags": 0,
+        "type": 12,
+        "primary": 4294967295,
+        "secondary": 3759128604,
+        "direction_mask": 524288,
+        "winding_mask": 524288,
+        "material": 38,
+        "depth_key": 3572,
+        "emission_order": 5
+      },
+      "zero_area_faces": [
+        {
+          "ordinal": 0,
+          "emission_order": 0,
+          "coverage": 8
+        },
+        {
+          "ordinal": 2,
+          "emission_order": 2,
+          "coverage": 8
+        },
+        {
+          "ordinal": 8,
+          "emission_order": 8,
+          "coverage": 8
+        },
+        {
+          "ordinal": 10,
+          "emission_order": 10,
+          "coverage": 8
+        }
+      ],
+      "drop_zero_area_difference": 0
+    },
+    {
+      "asset": "STAUDI.P3S:car0",
+      "parent_primitive": {
+        "ordinal": 1,
+        "flags": 0,
+        "type": 12,
+        "primary": 4294967295,
+        "secondary": 3759128604,
+        "direction_mask": 524288,
+        "winding_mask": 524288,
+        "material": 38,
+        "depth_key": 3461,
+        "emission_order": 2
+      },
+      "zero_area_faces": [
+        {
+          "ordinal": 1,
+          "emission_order": 1,
+          "coverage": 7
+        },
+        {
+          "ordinal": 9,
+          "emission_order": 9,
+          "coverage": 7
+        }
+      ],
+      "drop_zero_area_difference": 0
+    },
+    {
+      "asset": "STCOUN.P3S:car0",
+      "parent_primitive": {
+        "ordinal": 0,
+        "flags": 0,
+        "type": 12,
+        "primary": 4294967295,
+        "secondary": 3759128604,
+        "direction_mask": 524288,
+        "winding_mask": 524288,
+        "material": 38,
+        "depth_key": 3572,
+        "emission_order": 4
+      },
+      "zero_area_faces": [
+        {
+          "ordinal": 0,
+          "emission_order": 0,
+          "coverage": 8
+        },
+        {
+          "ordinal": 7,
+          "emission_order": 7,
+          "coverage": 8
+        },
+        {
+          "ordinal": 8,
+          "emission_order": 8,
+          "coverage": 8
+        },
+        {
+          "ordinal": 15,
+          "emission_order": 15,
+          "coverage": 8
+        }
+      ],
+      "drop_zero_area_difference": 0
+    },
+    {
+      "asset": "STFGTO.P3S:car0",
+      "parent_primitive": {
+        "ordinal": 0,
+        "flags": 0,
+        "type": 12,
+        "primary": 4294967295,
+        "secondary": 3759128604,
+        "direction_mask": 524288,
+        "winding_mask": 524288,
+        "material": 38,
+        "depth_key": 3566,
+        "emission_order": 3
+      },
+      "zero_area_faces": [
+        {
+          "ordinal": 1,
+          "emission_order": 1,
+          "coverage": 7
+        },
+        {
+          "ordinal": 6,
+          "emission_order": 6,
+          "coverage": 7
+        },
+        {
+          "ordinal": 9,
+          "emission_order": 9,
+          "coverage": 7
+        },
+        {
+          "ordinal": 14,
+          "emission_order": 14,
+          "coverage": 7
+        }
+      ],
+      "drop_zero_area_difference": 0
+    },
+    {
+      "asset": "STLM02.P3S:car0",
+      "parent_primitive": {
+        "ordinal": 0,
+        "flags": 0,
+        "type": 12,
+        "primary": 4294967295,
+        "secondary": 3759128604,
+        "direction_mask": 524288,
+        "winding_mask": 524288,
+        "material": 38,
+        "depth_key": 3501,
+        "emission_order": 2
+      },
+      "zero_area_faces": [
+        {
+          "ordinal": 0,
+          "emission_order": 0,
+          "coverage": 8
+        },
+        {
+          "ordinal": 8,
+          "emission_order": 8,
+          "coverage": 8
+        }
+      ],
+      "drop_zero_area_difference": 0
+    },
+    {
+      "asset": "GAME2.P3S:truk",
+      "parent_primitive": {
+        "ordinal": 0,
+        "flags": 0,
+        "type": 12,
+        "primary": 4294967295,
+        "secondary": 3759128604,
+        "direction_mask": 524288,
+        "winding_mask": 524288,
+        "material": 38,
+        "depth_key": 2922,
+        "emission_order": 12
+      },
+      "zero_area_faces": [
+        {
+          "ordinal": 5,
+          "emission_order": 5,
+          "coverage": 2
+        },
+        {
+          "ordinal": 6,
+          "emission_order": 6,
+          "coverage": 3
+        },
+        {
+          "ordinal": 13,
+          "emission_order": 13,
+          "coverage": 2
+        },
+        {
+          "ordinal": 14,
+          "emission_order": 14,
+          "coverage": 3
+        },
+        {
+          "ordinal": 16,
+          "emission_order": 16,
+          "coverage": 7
+        },
+        {
+          "ordinal": 17,
+          "emission_order": 17,
+          "coverage": 7
+        }
+      ],
+      "drop_zero_area_difference": 1
+    }
+  ],
+  "classification_counts": {
+    "stable_depth": 13303,
+    "reference_raster_only": 5627,
+    "explicit_layer": 1003,
+    "stipple_cutout": 619
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "format": "stunts-presentation-golden-v1",
+  "evidence": "DERIVED",
+  "scope": "Hand-authored presentation policy fixture with 50 ms tick endpoints and variable display refresh. All snapshot angles are turn units. Timestamps are milliseconds. Entity orientation is [x,y,z,w].",
+  "snapshots": {
+    "A": {"epoch": 0, "tick": 0, "time_ms": 0,
+      "camera": {"mode": "chase", "target_id": "car:player", "target_generation": 0, "camera_epoch": 0, "sample_id": null, "eye": [0,0,0], "heading": 1016},
+      "entities": [
+        {"id": "car:player", "generation": 0, "mesh": "car", "parent": null, "continuity_epoch": 0, "position": [0,0,0], "orientation": [0,0,0,1], "paint": 0},
+        {"id": "debris:0", "generation": 1, "mesh": "frag", "parent": "car:player", "continuity_epoch": 0, "position": [100,0,0], "orientation": [0,0,0,1], "paint": 0}
+      ]},
+    "B": {"epoch": 0, "tick": 1, "time_ms": 50,
+      "camera": {"mode": "chase", "target_id": "car:player", "target_generation": 0, "camera_epoch": 0, "sample_id": null, "eye": [20,0,0], "heading": 8},
+      "entities": [
+        {"id": "car:player", "generation": 0, "mesh": "car", "parent": null, "continuity_epoch": 0, "position": [10,0,0], "orientation": [0,0,0,-1], "paint": 1},
+        {"id": "debris:0", "generation": 1, "mesh": "frag", "parent": "car:player", "continuity_epoch": 0, "position": [120,0,0], "orientation": [0,0,0,1], "paint": 0}
+      ]},
+    "C": {"epoch": 0, "tick": 2, "time_ms": 100,
+      "camera": {"mode": "trackside", "target_id": "car:player", "target_generation": 0, "camera_epoch": 1, "sample_id": 3, "eye": [200,0,0], "heading": 30},
+      "entities": [
+        {"id": "car:player", "generation": 0, "mesh": "car", "parent": null, "continuity_epoch": 0, "position": [20,0,0], "orientation": [0,0,0,1], "paint": 1},
+        {"id": "debris:0", "generation": 2, "mesh": "frag", "parent": "car:player", "continuity_epoch": 0, "position": [1000,0,0], "orientation": [0,0,0,1], "paint": 0}
+      ]},
+    "D": {"epoch": 0, "tick": 3, "time_ms": 150,
+      "camera": {"mode": "trackside", "target_id": "car:player", "target_generation": 0, "camera_epoch": 1, "sample_id": 4, "eye": [400,0,0], "heading": 60},
+      "entities": [
+        {"id": "car:player", "generation": 0, "mesh": "car", "parent": null, "continuity_epoch": 0, "position": [30,0,0], "orientation": [0,0,0,1], "paint": 2},
+        {"id": "debris:0", "generation": 2, "mesh": "frag", "parent": "car:player", "continuity_epoch": 0, "position": [1020,0,0], "orientation": [0,0,0,1], "paint": 0}
+      ]},
+    "E": {"epoch": 0, "tick": 4, "time_ms": 200,
+      "camera": {"mode": "trackside", "target_id": "car:player", "target_generation": 0, "camera_epoch": 1, "sample_id": 4, "eye": [400,0,0], "heading": 80},
+      "entities": [
+        {"id": "car:player", "generation": 0, "mesh": "car", "parent": null, "continuity_epoch": 0, "position": [40,0,0], "orientation": [0,0,0,1], "paint": 2},
+        {"id": "debris:0", "generation": 2, "mesh": "frag", "parent": "car:player", "continuity_epoch": 0, "position": [1040,0,0], "orientation": [0,0,0,1], "paint": 0}
+      ]},
+    "F": {"epoch": 1, "tick": 70, "time_ms": 3500,
+      "camera": {"mode": "trackside", "target_id": "car:player", "target_generation": 0, "camera_epoch": 1, "sample_id": 4, "eye": [800,0,0], "heading": 140},
+      "entities": [
+        {"id": "car:player", "generation": 0, "mesh": "car", "parent": null, "continuity_epoch": 0, "position": [300,0,0], "orientation": [0,0,0,1], "paint": 3},
+        {"id": "debris:0", "generation": 1, "mesh": "frag", "parent": "car:player", "continuity_epoch": 0, "position": [-100,0,0], "orientation": [0,0,0,1], "paint": 0}
+      ]},
+    "G": {"epoch": 1, "tick": 71, "time_ms": 3550,
+      "camera": {"mode": "trackside", "target_id": "car:player", "target_generation": 0, "camera_epoch": 1, "sample_id": 4, "eye": [800,0,0], "heading": 160},
+      "entities": [
+        {"id": "car:player", "generation": 0, "mesh": "car", "parent": null, "continuity_epoch": 0, "position": [310,0,0], "orientation": [0,0,0,1], "paint": 3},
+        {"id": "debris:0", "generation": 1, "mesh": "frag", "parent": "car:player", "continuity_epoch": 0, "position": [-80,0,0], "orientation": [0,0,0,1], "paint": 0}
+      ]}
+  },
+  "refreshes": [
+    {"refresh_ms": 2, "pair": [null,"A"], "sample_ms": 0},
+    {"refresh_ms": 62.5, "pair": ["A","B"], "sample_ms": 12.5},
+    {"refresh_ms": 75, "pair": ["A","B"], "sample_ms": 25},
+    {"refresh_ms": 100, "pair": ["A","B"], "sample_ms": 50},
+    {"refresh_ms": 112.5, "pair": ["B","C"], "sample_ms": 62.5},
+    {"refresh_ms": 125, "pair": ["B","C"], "sample_ms": 75},
+    {"refresh_ms": 162.5, "pair": ["C","D"], "sample_ms": 112.5},
+    {"refresh_ms": 192.5, "pair": ["C","D"], "sample_ms": 142.5},
+    {"refresh_ms": 225, "pair": ["D","E"], "sample_ms": 175},
+    {"refresh_ms": 237.5, "pair": ["E","F"], "sample_ms": 175},
+    {"refresh_ms": 300, "pair": ["F","G"], "sample_ms": 3512.5}
+  ],
+  "expected": [
+    {"refresh_ms": 2, "alpha": 1, "timeline_cut": true, "camera_cut": true, "eye_x": 0, "heading": 1016, "car_x": 0, "car_paint": 0, "debris": [1,100,true]},
+    {"refresh_ms": 62.5, "alpha": 0.25, "timeline_cut": false, "camera_cut": false, "eye_x": 5, "heading": 1020, "car_x": 2.5, "car_paint": 0, "debris": [1,105,false]},
+    {"refresh_ms": 75, "alpha": 0.5, "timeline_cut": false, "camera_cut": false, "eye_x": 10, "heading": 0, "car_x": 5, "car_paint": 0, "debris": [1,110,false]},
+    {"refresh_ms": 100, "alpha": 1, "timeline_cut": false, "camera_cut": false, "eye_x": 20, "heading": 8, "car_x": 10, "car_paint": 1, "debris": [1,120,false]},
+    {"refresh_ms": 112.5, "alpha": 0.25, "timeline_cut": false, "camera_cut": true, "eye_x": 200, "heading": 30, "car_x": 12.5, "car_paint": 1, "debris": [2,1000,true]},
+    {"refresh_ms": 125, "alpha": 0.5, "timeline_cut": false, "camera_cut": true, "eye_x": 200, "heading": 30, "car_x": 15, "car_paint": 1, "debris": [2,1000,true]},
+    {"refresh_ms": 162.5, "alpha": 0.25, "timeline_cut": false, "camera_cut": true, "eye_x": 400, "heading": 60, "car_x": 22.5, "car_paint": 1, "debris": [2,1005,false]},
+    {"refresh_ms": 192.5, "alpha": 0.85, "timeline_cut": false, "camera_cut": true, "eye_x": 400, "heading": 60, "car_x": 28.5, "car_paint": 1, "debris": [2,1017,false]},
+    {"refresh_ms": 225, "alpha": 0.5, "timeline_cut": false, "camera_cut": false, "eye_x": 400, "heading": 70, "car_x": 35, "car_paint": 2, "debris": [2,1030,false]},
+    {"refresh_ms": 237.5, "alpha": 1, "timeline_cut": true, "camera_cut": true, "eye_x": 800, "heading": 140, "car_x": 300, "car_paint": 3, "debris": [1,-100,true]},
+    {"refresh_ms": 300, "alpha": 0.25, "timeline_cut": false, "camera_cut": false, "eye_x": 800, "heading": 145, "car_x": 302.5, "car_paint": 3, "debris": [1,-95,false]}
+  ]
+}

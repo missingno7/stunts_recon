@@ -1,0 +1,374 @@
+{
+  "format": "stunts-world-scene-witnesses-v1",
+  "evidence": "VERIFIED_MACHINE",
+  "track": "DEFAULT.TRK",
+  "cases": {
+    "gate-before": {
+      "frame": 8,
+      "eye": [
+        7680,
+        300,
+        4650
+      ],
+      "original_submission_count": 13,
+      "matched": {
+        "road_or_scenery": 9,
+        "overlay": 2,
+        "car": 1,
+        "wheel": 4,
+        "gate": 1
+      },
+      "selected": [
+        {
+          "mesh": "STCOUN.P3S:car1",
+          "position": [
+            7680,
+            100,
+            5631
+          ],
+          "angles": [
+            8,
+            -12,
+            -15
+          ],
+          "paint": 2,
+          "tile": [
+            7,
+            24
+          ],
+          "tile_lod": 0
+        },
+        {
+          "mesh": "truk",
+          "position": [
+            7716,
+            0,
+            5194
+          ],
+          "angles": [
+            0,
+            0,
+            0
+          ],
+          "paint": 1,
+          "tile": [
+            7,
+            24
+          ],
+          "tile_lod": 0
+        }
+      ],
+      "gate_phase": 120,
+      "arm_vertex_8": [
+        -9,
+        22,
+        80
+      ],
+      "body_first_wheel_first_anchor": [
+        -18,
+        2,
+        33
+      ]
+    },
+    "gate-after": {
+      "frame": 9,
+      "eye": [
+        7680,
+        300,
+        4650
+      ],
+      "original_submission_count": 13,
+      "matched": {
+        "road_or_scenery": 9,
+        "overlay": 2,
+        "car": 1,
+        "wheel": 4,
+        "gate": 1
+      },
+      "selected": [
+        {
+          "mesh": "STCOUN.P3S:car1",
+          "position": [
+            7680,
+            100,
+            5631
+          ],
+          "angles": [
+            8,
+            -12,
+            -15
+          ],
+          "paint": 2,
+          "tile": [
+            7,
+            24
+          ],
+          "tile_lod": 0
+        },
+        {
+          "mesh": "truk",
+          "position": [
+            7716,
+            0,
+            5194
+          ],
+          "angles": [
+            0,
+            0,
+            0
+          ],
+          "paint": 2,
+          "tile": [
+            7,
+            24
+          ],
+          "tile_lod": 0
+        }
+      ],
+      "gate_phase": 128,
+      "arm_vertex_8": [
+        -11,
+        22,
+        81
+      ]
+    },
+    "crash": {
+      "frame": 9,
+      "eye": [
+        7680,
+        300,
+        4650
+      ],
+      "original_submission_count": 30,
+      "matched": {
+        "road_or_scenery": 9,
+        "overlay": 2,
+        "debris": 18,
+        "car": 1,
+        "wheel": 4
+      },
+      "selected": [
+        {
+          "mesh": "STCOUN.P3S:car1",
+          "position": [
+            7680,
+            100,
+            5631
+          ],
+          "angles": [
+            8,
+            -12,
+            -15
+          ],
+          "paint": 2,
+          "tile": [
+            7,
+            24
+          ],
+          "tile_lod": 0
+        }
+      ]
+    },
+    "intact-sign": {
+      "frame": 9,
+      "eye": [
+        7680,
+        670,
+        13720
+      ],
+      "original_submission_count": 31,
+      "matched": {
+        "terrain": 14,
+        "hill_support": 9,
+        "road_or_scenery": 5,
+        "car": 1,
+        "wheel": 4,
+        "sign": 1,
+        "overlay": 1
+      },
+      "selected": [
+        {
+          "mesh": "STCOUN.P3S:car1",
+          "position": [
+            7680,
+            580,
+            14600
+          ],
+          "angles": [
+            0,
+            0,
+            0
+          ],
+          "paint": 2,
+          "tile": [
+            7,
+            15
+          ],
+          "tile_lod": 0
+        }
+      ],
+      "checkpoint": {
+        "index": 4,
+        "tile": [
+          7,
+          15
+        ],
+        "position": [
+          7880,
+          450,
+          14514
+        ],
+        "yaw": 0,
+        "arrow": 0,
+        "broken": false
+      }
+    },
+    "broken-sign": {
+      "frame": 9,
+      "eye": [
+        7680,
+        670,
+        13720
+      ],
+      "original_submission_count": 38,
+      "matched": {
+        "terrain": 14,
+        "hill_support": 9,
+        "road_or_scenery": 5,
+        "car": 1,
+        "wheel": 4,
+        "debris": 8,
+        "overlay": 1
+      },
+      "selected": [
+        {
+          "mesh": "STCOUN.P3S:car1",
+          "position": [
+            7680,
+            580,
+            14600
+          ],
+          "angles": [
+            0,
+            0,
+            0
+          ],
+          "paint": 2,
+          "tile": [
+            7,
+            15
+          ],
+          "tile_lod": 0
+        }
+      ],
+      "checkpoint": {
+        "index": 4,
+        "tile": [
+          7,
+          15
+        ],
+        "position": [
+          7880,
+          450,
+          14514
+        ],
+        "yaw": 0,
+        "arrow": 0,
+        "broken": true
+      }
+    },
+    "steering-return": {
+      "frame": 9,
+      "eye": [
+        7680,
+        670,
+        13720
+      ],
+      "original_submission_count": 38,
+      "matched": {
+        "terrain": 14,
+        "hill_support": 9,
+        "road_or_scenery": 5,
+        "car": 1,
+        "wheel": 4,
+        "debris": 8,
+        "overlay": 1
+      },
+      "selected": [
+        {
+          "mesh": "STCOUN.P3S:car1",
+          "position": [
+            7680,
+            580,
+            14600
+          ],
+          "angles": [
+            0,
+            0,
+            0
+          ],
+          "paint": 2,
+          "tile": [
+            7,
+            15
+          ],
+          "tile_lod": 0
+        }
+      ]
+    },
+    "pipe-low-lod": {
+      "frame": 9,
+      "eye": [
+        23040,
+        240,
+        16100
+      ],
+      "original_submission_count": 8,
+      "matched": {
+        "road_or_scenery": 5,
+        "car": 1,
+        "overlay": 2
+      },
+      "selected": [
+        {
+          "mesh": "zpip",
+          "position": [
+            23040,
+            0,
+            18944
+          ],
+          "angles": [
+            0,
+            0,
+            0
+          ],
+          "paint": 0,
+          "tile": [
+            22,
+            11
+          ],
+          "tile_lod": 1
+        },
+        {
+          "mesh": "STCOUN.P3S:car2",
+          "position": [
+            23040,
+            100,
+            19300
+          ],
+          "angles": [
+            0,
+            0,
+            0
+          ],
+          "paint": 2,
+          "tile": [
+            22,
+            11
+          ],
+          "tile_lod": 1
+        }
+      ]
+    }
+  }
+}

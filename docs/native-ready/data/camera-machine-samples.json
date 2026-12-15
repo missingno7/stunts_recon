@@ -1,0 +1,403 @@
+{
+  "format": "stunts-camera-machine-samples-v1",
+  "evidence": "VERIFIED_MACHINE",
+  "track": "DEFAULT.TRK",
+  "original_rate_hz": 20,
+  "detail_level": 4,
+  "initial_frame": 19,
+  "next_input_byte": 5,
+  "complete_draw_counts": [
+    0,
+    1,
+    3
+  ],
+  "cases": {
+    "bank": {
+      "inputs": {
+        "mode": 1,
+        "eye": [
+          3584,
+          4,
+          25088
+        ],
+        "target": [
+          3584,
+          30,
+          25350
+        ],
+        "angles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "camera": {
+        "unclamped_eye": [
+          3584,
+          4,
+          25088
+        ],
+        "plane_id": 25,
+        "terrain_height": 2,
+        "plane_selected": true,
+        "plane_distance": -55,
+        "eye": [
+          3584,
+          62,
+          25056
+        ],
+        "angles": [
+          0,
+          10,
+          0
+        ],
+        "view_q14": [
+          16384,
+          0,
+          0,
+          0,
+          16353,
+          1005,
+          0,
+          -1005,
+          16353
+        ],
+        "plane": {
+          "id": 25,
+          "angles_yz_xy": [
+            0,
+            81
+          ],
+          "origin": [
+            -517,
+            0,
+            -120
+          ],
+          "normal": [
+            0,
+            7203,
+            -3901
+          ],
+          "rotation_q14": [
+            16384,
+            0,
+            0,
+            0,
+            14402,
+            -7812,
+            0,
+            7812,
+            14402
+          ]
+        }
+      },
+      "listener": {
+        "previous": [
+          3579,
+          -1,
+          25083
+        ],
+        "current": [
+          3584,
+          4,
+          25088
+        ],
+        "record_player_offsets": [
+          -5,
+          -31,
+          -255,
+          0,
+          -26,
+          -262
+        ]
+      },
+      "next_commit": {
+        "frame": 20,
+        "position_q6": [
+          229376,
+          1902,
+          1622413
+        ],
+        "rotation_xyz": [
+          0,
+          0,
+          0
+        ],
+        "steering": 8,
+        "suspension": [
+          23,
+          22,
+          23,
+          22
+        ],
+        "chase": [
+          3584,
+          34,
+          25088
+        ],
+        "trackside_sample": 23,
+        "raw_gamestate_sha256": "f8959bda273b5b7e340b8de2453973f2286828e77d948d8fd6eac58ebb9b3497"
+      }
+    },
+    "ramp": {
+      "inputs": {
+        "mode": 1,
+        "eye": [
+          17920,
+          4,
+          19968
+        ],
+        "target": [
+          17920,
+          30,
+          20250
+        ],
+        "angles": [
+          0,
+          0,
+          0
+        ]
+      },
+      "camera": {
+        "unclamped_eye": [
+          17920,
+          4,
+          19968
+        ],
+        "plane_id": 6,
+        "terrain_height": 0,
+        "plane_selected": true,
+        "plane_distance": -20,
+        "eye": [
+          17920,
+          36,
+          19968
+        ],
+        "angles": [
+          0,
+          25,
+          0
+        ],
+        "view_q14": [
+          16384,
+          0,
+          0,
+          0,
+          16192,
+          2503,
+          0,
+          -2503,
+          16192
+        ],
+        "plane": {
+          "id": 6,
+          "angles_yz_xy": [
+            0,
+            0
+          ],
+          "origin": [
+            0,
+            24,
+            0
+          ],
+          "normal": [
+            0,
+            8192,
+            0
+          ],
+          "rotation_q14": [
+            16384,
+            0,
+            0,
+            0,
+            16384,
+            0,
+            0,
+            0,
+            16384
+          ]
+        }
+      },
+      "listener": {
+        "previous": [
+          17915,
+          -1,
+          19963
+        ],
+        "current": [
+          17920,
+          4,
+          19968
+        ],
+        "record_player_offsets": [
+          -5,
+          -31,
+          -275,
+          0,
+          -26,
+          -282
+        ]
+      },
+      "next_commit": {
+        "frame": 20,
+        "position_q6": [
+          1146880,
+          1902,
+          1296013
+        ],
+        "rotation_xyz": [
+          0,
+          0,
+          0
+        ],
+        "steering": 8,
+        "suspension": [
+          21,
+          21,
+          21,
+          21
+        ],
+        "chase": [
+          17920,
+          34,
+          19968
+        ],
+        "trackside_sample": 8,
+        "raw_gamestate_sha256": "ddf9aab22a538af2ea90b02cc9956c736b5be6f00188c8d71f003e4dd22a2235"
+      }
+    },
+    "vertical-forward": {
+      "inputs": {
+        "mode": 2,
+        "eye": [
+          0,
+          0,
+          0
+        ],
+        "target": [
+          7680,
+          300,
+          5990
+        ],
+        "angles": [
+          0,
+          256,
+          0
+        ]
+      },
+      "camera": {
+        "forward_xz": [
+          0,
+          0
+        ],
+        "intatan_entry_ax": 0,
+        "intatan_result_ax": 0,
+        "unclamped_eye": [
+          7626,
+          398,
+          5812
+        ],
+        "plane_id": 0,
+        "terrain_height": 2,
+        "plane_selected": true,
+        "plane_distance": 396,
+        "eye": [
+          7626,
+          398,
+          5812
+        ],
+        "angles": [
+          976,
+          983,
+          0
+        ],
+        "view_q14": [
+          15679,
+          1183,
+          4606,
+          0,
+          15868,
+          -4078,
+          -4756,
+          3902,
+          15185
+        ],
+        "plane": {
+          "id": 0,
+          "angles_yz_xy": [
+            0,
+            0
+          ],
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            8192,
+            0
+          ],
+          "rotation_q14": [
+            16384,
+            0,
+            0,
+            0,
+            16384,
+            0,
+            0,
+            0,
+            16384
+          ]
+        }
+      },
+      "listener": {
+        "previous": [
+          7680,
+          300,
+          5978
+        ],
+        "current": [
+          7680,
+          300,
+          5990
+        ],
+        "record_player_offsets": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "next_commit": {
+        "frame": 20,
+        "position_q6": [
+          491520,
+          19195,
+          383360
+        ],
+        "rotation_xyz": [
+          0,
+          256,
+          0
+        ],
+        "steering": 8,
+        "suspension": [
+          192,
+          192,
+          192,
+          192
+        ],
+        "chase": [
+          96,
+          30,
+          72
+        ],
+        "trackside_sample": 0,
+        "raw_gamestate_sha256": "8d1be423c004560c19ce20afdb04d1a922d35e7cdac8558c207dfb5f3c2eacac"
+      }
+    }
+  }
+}
