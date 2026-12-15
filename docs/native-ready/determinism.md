@@ -111,6 +111,8 @@ The Win32 compatibility overlay now makes the following inputs explicit. The mac
 13. **Opponent limit comparisons — VERIFIED_MACHINE, VERIFIED_DIFFERENTIAL.** At load 19,406–19,444, `moveopponent` compares speed as an unsigned word against a wrapped `limit - 0x100` and `limit + 0x300`. The two threshold equalities select neither pedal. Input mode 2 uses 0x4000. The old signed native comparison selected braking at otherwise accelerating high-bit limits. The port now performs both truncations before comparison and converts the limit byte to unsigned before widening. The native PE test breaks at the actual `doengine` call and checks the same thirteen branch cases as the original instruction test. A clean engine should specify the Q8 threshold widths and comparisons in the opponent policy.
 14. **Audio track end — VERIFIED_MACHINE and native routine check.** At load 164,857–164,881, `audio_map_song_tracks` uses the address of the pointer variable, adds the returned low word to the previous offset, then keeps the segment. Its track-end offset is therefore twice the allocation-relative FAR offset modulo 65,536. The host pointer representation formerly supplied the addition and could run off `s_dos_memory`. The port projects the original offset using the owning allocation, checks the numeric track end when starting events, and bounds the directory, header, event and relocation reads and writes by that allocation. A started event can finish within the owned span. The native test checks the wrapped, straddling and truncated cases. A clean engine should decode tracks to owned event records with declared lengths and explicit reference IDs.
 
+15. **Zero-step wheel angles — VERIFIED_MACHINE, VERIFIED_DIFFERENTIAL.** The previous moving step, the other car, drawing and even a timer interrupt can supply the words read by `movecar`. The classic port carries two arrays of four words and applies the measured synchronous writes in call order. [Wheel stack history](#wheel-stack-history) gives the offsets, both replay epochs and a counterexample to any rule based on simulation state alone.
+
 ### Opponent capture bounds
 
 | Archive | Decoded bytes | sped offset | Packed start in DOS temporary allocation | First byte after the shifted packed data, relative to sped |
@@ -145,6 +147,8 @@ The two DOS capture scripts use the existing sealed observer at `build/workers/r
 
 ## Round 3 replay corpus
 
+These are the historical results before parity item 15. The first-epoch angle tuples below describe the initial replay scan. The subsequent playback can have different writers at the same frame.
+
 **VERIFIED_DIFFERENTIAL.** The sealed sweep compares the two complete epochs of each replay by frame and checks all 1,120 bytes of `GAMESTATE` at each frame. It reuses the original captures from `nr-coverage` and the two earlier pilots from `replaycorpus`. The manifest checks the locked image, replay and input script hashes before the port runs. The comparison preserves its independent raw sound report, including divergences in driver request counts and timing.
 
 | Cohort | Complete workloads | Compared steps | Byte-exact steps | Fully byte-exact workloads |
@@ -155,7 +159,7 @@ The two DOS capture scripts use the existing sealed observer at `build/workers/r
 
 The Jaguar impact, both ZCT076 tapes and the ZCT069 penalty now match in both epochs. ZCT071 matches end to end. ZCT074 and ZCT077 pass their former high-bit speed-limit divergences and expose later contact differences. The LM02 cars reach the original car-contact and crash event at frame 1021.
 
-**VERIFIED_MACHINE and VERIFIED_DIFFERENTIAL.** The three remaining first state divergences share one cause. At load 0x04FBB, `movecar` writes `wheelAngle[4]` only when its integer movement step is nonzero. Its plane corrections at 0x058A3, 0x059CF and 0x05B7D can read those words at zero movement, using the DOS stack's previous contents. Native reads the previous contents of a different stack layout. Supplying the four measured original words in GDB made all 1,120 bytes of the first divergent native state agree in each replay, with every prior frame in each probe already equal. The original probe frame labels are taken before the update and the native breakpoint uses the observed `core.game_frame` at entry to `movecar`.
+**VERIFIED_MACHINE and VERIFIED_DIFFERENTIAL.** The three remaining first state divergences share one cause. At load 0x04FBB, `movecar` writes `wheelAngle[4]` only when its integer movement step is nonzero. Its plane corrections at 0x058A3, 0x059CF and 0x05B7D can read those words at zero movement, using the DOS stack's previous contents. The earlier native build read the previous contents of a different stack layout. Supplying the four measured original words in GDB made all 1,120 bytes of the first divergent native state agree in each replay, with every prior frame in each probe already equal. The original probe frame labels are taken before the update and the native breakpoint uses the observed `core.game_frame` at entry to `movecar`.
 
 | Replay | First frames, epochs 1 and 2 | First changed field | Classification and observed cause boundary |
 | --- | --- | --- | --- |
@@ -189,7 +193,62 @@ On the promoted-source build, the concurrent DEFAULT and ZCT053 pilot attempts s
 Build `$work/round3-sdl3` with `python -B port/build.py build --build-dir "$work/round3-sdl3"` to supply the debug PE and generated source for the native debugger probes. Run `python -B "$work/prove-wheel-residue.py" zct077 epoch2` for the second-epoch correction.
 
 
+## Wheel stack history
+
+**VERIFIED_MACHINE and VERIFIED_SOURCE.** In `game/carsim.c:movecar` the gate at load 0x0510B tests the integer displacement. `spd` is `car_speed2 * 0x580` divided by 0x1E00 at 10 Hz or 0x3C00 otherwise. Thus even a nonzero unsigned Q8 speed can take the zero branch (0–5 at 10 Hz, 0–10 at 20 Hz). On a moving step 0x04FBB writes four words. The rear pair gets `car_36MwhlAngle`. The front pair subtracts the arithmetic quarter of `car_40MfrontWhlAngle` when `car_sumSurfAllWheels` is nonzero. On the zero branch none of these writes happens. The signed angle for wheel `w` still comes from `SS:[BP - 0x140 + 2*w]`. The plane correction length is 64 at 0x058A3, `spd` at 0x059CF and the calculated remaining distance at 0x05B7D. Only the middle path necessarily gives zero displacement at zero step.
+
+**VERIFIED_MACHINE and DERIVED.** Addresses below are hexadecimal load-image offsets. The stock observer loads at 0824h with SS = DGROUP = 339Bh. The frame number is the incremented `core.game_frame` at 07079, one greater than the input index. The watch reconstructs the last writer of each byte in access order and checks the value actually read. Each table row gives the four resident words, including slots the correction did not consume.
+
+| Replay and frame | Epoch | Four words in wheel order, hex | Last writers in the same order |
+| --- | --- | --- | --- |
+| ZCT053 2992, player | 1 | `0020 0020 0000 0000` | 04FBB at 2985 |
+| ZCT053 2992, player | 2 | `013F 0000 CA9A 131F` | 21834, 2182C, 217B2, 1607A at 2991 |
+| ZCT074 538, opponent | 1 | `FFFE FFFE 0000 0000` | 04FBB at 532 |
+| ZCT074 538, opponent | 2 | `77DD 03D6 42EC 1CFA` | 1608F, 16042, 1601B, 162C5 at 537 |
+| ZCT077 1053–1054, opponent | 1 | `004B 004B 004B 004B` | 04FBB at 1048 |
+| ZCT077 1053–1054, opponent | 2 | `0000 0000 004C 0008` | 1EB71, 1EB74, 16381, 16380 at 1052 and again at 1053 |
+
+**VERIFIED_MACHINE and DERIVED.** The following call depths account for these writes. A far return address occupies four bytes, including the near calls preceded by `push cs`. Each callee also pushes BP.
+
+- `movesim` has BP CBFC. Four bytes of locals and two saved registers leave SP CBF4. The calls at 070CB and 070D9 pass one and zero words respectively, so `moveplayer` and `moveopponent` have BP CBEC and CBEE. Their locals occupy 52h and 40h bytes. Each saves two registers, passes five words and calls `movecar` at 07293 or 04C39. This gives BP CB86 and CB9A, with angle arrays at CA46 and CA5A.
+- The opponent's `oldWhls` starts at BP−176h. At offset 22h the high word of wheel 2's old Z and the low/high X and low Y words of wheel 3 cover CA46–CA4D (05108, 050DE, 050E0, 050F1). In the other direction the player's `localPlane` at BP−134h spans CA5A–CA61 with coefficients 4–7, counting from zero. The plane copy at 05804 or `xformy` called at 052F5 can replace these words. In ZCT074 epoch 1, the copies at frames 685, 734, 916 and 919 supplied the nonzero-length corrections at 696, 909, 917 and 923 respectively. At 923 wheel 3 consumed E66D (−6547).
+- `game/render.c:drawworld` has BP CBF8. Its 154h bytes of locals and two saved registers leave SP CAA0. At 0B079 `DRAW_OBJECTS` sets BP CA9A. A solid face calls `drawpolypt` with three words at 1607A. The return IP 131F, saved BP CA9A and `polycmn` clip limits at BP CA4A leave the player tuple above. The inclusive right limit is 319 after `clippix(0,320,...)`. The opponent slots receive the last pattern temporary (1608F, retained across later solid faces), end offset of the last polygon's point array (16042, pool offset + 6 + 4 per point), and its segment (1601B, 42EC in this AD15 layout). Secondary fill stores twice the material index at 1611D.
+- The earlier call at 0A504 to `INIT_OBJECTS_BUFFER` sets BP CA90. Its second `makematrix` at 14E5C has BP CA70. With at least two active axes, `transmult` saves SI (Z/X/Y bits 4/2/1), BP and the far return over CA5A–CA61. The saved CS at CA60 is 0824h + 14D6h = 1CFAh. It survives at ZCT074 playback 933 (162C5) and in the 31,000-cycle control at 938 (16355). At 938 the saved SI of 7 also survives at CA5A (229F5). A sloping dirty horizon can replace CA60 with `rc.top` (0C7AD).
+- In the dirty-rectangle crash path `mergezones` already has two arguments live at 0C153. `crack` gets BP CA90. Its final stroke at 0D6FD gives `preRender_line` BP CA62 and a 1Ch-byte descriptor at CA46. `clipline` stores the clipped row counts at CA5A/CA5C, both zero for this stroke. The last `zonecheck` at 0D787 has BP CA68. Its saves at 16380/16381 leave DI at CA60 and SI at CA5E. SI is the final crack index, `total_lines - 1`. DI is the normalized far offset of the crack resource, the low nibble of its offset in the paragraph-aligned archive (see `lib/fileio.ASM:_locate_shape_fatal`). In ZCT077 wheel 0 takes the 64-unit path at 1053 and wheel 2 at 1054, explaining why playback first diverged one frame later.
+
+### Timing counterexample
+
+**VERIFIED_MACHINE.** In ZCT074 playback between frames 923 and 924, the 30,000-cycle watch records `lib/timerint.ASM:_timer_intr_callback` saving DS, ES, AX and BX at 2032A–2032D. SP is CA62 on entry. The register pops leave the bytes in memory. At emulated 51905.708633 ms the ES push writes 7F6B to CA5E. At 51907.997833 ms 058A3 reads it for wheel 2's 64-unit correction on plane 15. The other three wheels read through 059CF with length zero. A wider watch shows `fortextxy` updating its glyph row at 23807 immediately around the interrupt. The 30,001-cycle control also reads 7F6B. At 31,000 cycles the last writer of CA5E is instead 1601B, with 42EC. The two originals have identical first epochs and identical playback states through 923. Their first differing state is 924. Opponent position is `(843291,27207,490887)` at 30,000 and `(843302,27212,490890)` at 31,000.
+
+**VERIFIED_DIFFERENTIAL.** The port uses `port/classic_wheel.h`, `port/classic_parity.py:wheel_scratch` and the existing bounded line clipper in `port/sprite.c`. The compatibility state starts at zero in `initsim`, tracks the synchronous producers above and converts each read from its 16-bit representation. It stores numeric DOS words outside `GAMESTATE` and never reads a host stack slot. The loader and polygon segments are fixed to the measured stock profile. There is no host timer injection or replay-specific override.
+
+| Original capture | Epoch 1 exact / total | Epoch 2 exact / total | First mismatch |
+| --- | ---: | ---: | --- |
+| ZCT053, 30,000 | 11,989 / 11,989 | 11,989 / 11,989 | none |
+| ZCT074, 30,000 | 1,843 / 1,843 | 923 / 1,843 | playback 924 |
+| ZCT074, 31,000 | 1,843 / 1,843 | 1,843 / 1,843 | none |
+| ZCT077, 30,000 | 1,101 / 1,101 | 1,101 / 1,101 | none |
+
+Every comparison checks frame order and all 1,120 state bytes. In a separate diagnostic build substituting only the saved ES for that single wheel-2 read restored all 3,686 states against the 30,000-cycle capture. The alternate clock and the substitution are controls. The 920 differing states in the standard comparison remain failures. No renderer or sound equality is implied.
+
+### Reproducing the wheel experiment
+
+Use the packed Round 3 originals, local Zak replays and the observer build from the replay corpus. The probe captures one bounded DOSBox-X process at a time when a watch directory is missing. Supply a fresh native output directory with `--exe`. Omit `--exe` and `--dosbox` to inspect existing traces. Each printed word is `value@writer/frame`. The combined command exits 1 on the known 30,000-cycle mismatch. Running with only `--watches` and `--references` checks the original evidence separately.
+
+```powershell
+$w = 'build/workers/nr-stack'
+$env:PYTHONPATH = '.;build/python'
+python -B tools/context.py update_player_state --asm --callers
+python -B tools/context.py get_a_poly_info --asm
+python -B port/build.py build --build-dir "$w/proof"
+$env:STUNTS_TEST_EXECUTABLE = (Resolve-Path "$w/proof/stunts.exe").Path
+python -B -m unittest tests.test_native_ready_stack_wheel -v
+python -B -m tools.native_ready.stack.probe --references build/workers/nr-determinism/corpus-round3 --watches "$w" --dosbox build/workers/replaycorpus/observer/dosbox-x.exe --native "$w/repeat" --exe $env:STUNTS_TEST_EXECUTABLE
+```
+
 ## Native recommendation
+
+Define the zero-step wheel angle explicitly in a clean engine. A simple choice is to apply the same steering calculation at every speed. For classic-exact replay retain the eight scratch words across steps and checkpoints, replay the measured writes in order and include the observed asynchronous writes when available. Keep any recorded interrupt input tied to its original execution profile.
 
 Make frame commit a distinct operation with a fixed input byte and explicit RNG. Run both player and opponent in the proven order from [simulation-boundary.md](simulation-boundary.md). Publish separate immutable gameplay and presentation snapshots. Serialize mode-specific controller state, preserve the original normalized tape, and keep a raw comparison to the sealed machine oracle for cases needing historical slot and byte parity. Use full bank logic with a null sink as the ordinary unattended reference. Keep the driver-disabled probe as its own configuration.
 
@@ -198,6 +257,6 @@ Make frame commit a distinct operation with a fixed input byte and explicit RNG.
 - **UNKNOWN** The exact original input-to-presentation coupling with physical clocks and inactive-to-active controls is outside these fixed-tape runs. The stock and opponent comparisons vary only presentation under manual clock control. Historical IRQ and step regressions cover independent fixtures and expose clock-specific divergences. Matching recorded inputs and entry seed is safe for classic reference runs, and original wall-clock/joystick characterization remains a separate milestone.
 - **UNKNOWN** No omission trial here proves the entire closure for pause/seek, pending analog input, dynamic race settings, a live screen transition, or long compaction. The phase and elapsed probes isolate state reads. A sustained controlled recording with in-flight analog samples, then separate two-way seeks and a fresh-process continuation, would close this. Preserve the historical controller/input and ring state conservatively if full session resumption is required.
 - **UNKNOWN** The experiment supports software/dummy presentation. It did not vary real monitor refresh scheduling, physical audio devices or OS timing under load. A fixed replay plus host timing and audio captures on those devices would close this. The immutable frame handoff and normalized tape remain the safe boundary for native hardware drivers.
-- **UNKNOWN** The zero-speed wheel angle results are grounded at the three divergent steps. The general writer history is open. In a two-car run the opponent's frame can overwrite the player's angle addresses, so maintaining one last-moving angle per car has no general DOS proof. Trace the overlap writers through both cars, replay seeking and presentation before persisting a classic scratch model. An explicit previous-angle record and typed contact results are safe for a clean engine with its own defined policy. The open cases limit exact classic parity for those replays.
+- **UNKNOWN** Unobserved stack writers after seeking, other draw paths and different loader or interrupt schedules can affect zero-step contact. The two ZCT074 clock profiles and the single-read intervention establish that simulation state alone cannot select the original result. The port's zero reset and synchronous projections cover the measured paths. A raw eight-word snapshot is safe to carry but cannot predict future asynchronous writes. Trace the affected SS ranges on new failures and record interrupt writes or reproduce the original CPU schedule for strict parity. This limits general classic replay and resume guarantees. It does not block a clean engine with a defined zero-step rule.
 - **UNKNOWN** The `findcar` projection covers the observed low-arena race resource order. The original can read padding, released resources, or marker bytes outside the compiled route count for different allocation histories. The port stops at the supported table extent and routes an exposed pseudo-node through bounded player recovery. Varying driver profile, car pair, race reload order and track layout under the original observer would delimit further classic cases. A clean route representation with explicit missing links is safe without reconstructing the allocator side effects.
 - **UNKNOWN** The general unwritten wheel-height inputs cannot be derived from `GAMESTATE` alone. ZCT049's call sequence and saved SI are measured. Other ground-contact and replay call stacks can leave different words, so the port's explicit initialization is a bounded compatibility policy in the unmeasured paths. Capture the writer and retry boundaries whenever a new replay first takes the fifth-pass exit. A clean engine can define all four wheel results and include those results in its simulation contract.

@@ -263,15 +263,12 @@ def build_game_objects(gcc: Path, *, work_dir: Path | None = None,
                 "extern int port_config_manual_word_check(void);\n"
                 "extern void port_test_random_wait_begin(void);\n"
                 "extern void port_test_random_wait_end(void);\n" + transformed)
-            random_wait_call = "          seedrandom();\n          if (pass_check_flag == 0)"
-            if transformed.count(random_wait_call) != 1:
+            transformed, count = re.subn(
+                r"(?m)^([ \t]*)seedrandom\(\);\n(?=\1if \(pass_check_flag == 0\))",
+                r"\1port_test_random_wait_begin();\n\1seedrandom();\n\1port_test_random_wait_end();\n",
+                transformed)
+            if count != 1:
                 raise RuntimeError("Could not locate the startup seedrandom boundary")
-            transformed = transformed.replace(
-                random_wait_call,
-                "          port_test_random_wait_begin();\n"
-                "          seedrandom();\n"
-                "          port_test_random_wait_end();\n"
-                "          if (pass_check_flag == 0)", 1)
             answer_read = (
                 "        if (port_input_test_auto_protection_enabled())\n"
                 "            port_input_type_test_text(resbuftext);\n"

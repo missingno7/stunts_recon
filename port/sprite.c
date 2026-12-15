@@ -1,4 +1,5 @@
 #include "port_runtime.h"
+#include "classic_wheel.h"
 #include "render/renderer_ui_store.h"
 #include "transition_work.h"
 
@@ -2806,6 +2807,27 @@ unsigned clipline(unsigned x0, unsigned y0, unsigned x1,
                            unsigned y1, int *record)
 {
     return draw_line_record(x0, y0, x1, y1, record, 1);
+}
+
+/* Explicit race-stack words shared by carsim, render and polygon. */
+PortClassicWheel port_classic_wheel;
+
+/* During dirty-rectangle crash drawing, the last preRender_line descriptor
+   begins at CA46. The final zonecheck saves SI and DI over its last words.
+   Reuse the bounded clipper without drawing a second time. */
+void port_classic_crack_record(PortClassicWheel *wheel, int16_t x1, int16_t y1,
+                               int16_t x2, int16_t y2, int16_t index, uint16_t offset)
+{
+    RasterLineRecord line = {0};
+    draw_line_record(x1, y1, x2, y2, &line, 1);
+    wheel->player[0] = line.x_fraction_low;
+    wheel->player[1] = (uint16_t)line.start_x;
+    wheel->player[2] = line.y_fraction_low;
+    wheel->player[3] = (uint16_t)line.start_y;
+    wheel->opponent[0] = line.top_clipped_rows;
+    wheel->opponent[1] = line.bottom_clipped_rows;
+    wheel->opponent[2] = (uint16_t)index;
+    wheel->opponent[3] = offset;
 }
 
 unsigned slopeline(unsigned x0, unsigned y0, unsigned x1,

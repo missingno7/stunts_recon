@@ -10,7 +10,64 @@ def replace(text, old, new, count=1):
     return text.replace(old, new)
 
 
+def wheel_scratch(unit, text):
+    """Project the observed race callers onto the two movecar angle arrays."""
+    if unit == "game/carsim.c":
+        text = replace(text, "I16 wheelAngle[4];",
+                       "uint16_t *wheelAngle = isOpponent ? port_classic_wheel.opponent : port_classic_wheel.player;")
+        text = replace(text, "frwhl_angadjusted = wheelAngle[w];",
+                       "frwhl_angadjusted = port_game_s16_from_u16(wheelAngle[w]);", count=3)
+        text = replace(text, "if (arg != -3) {\n\t\tinitworld();",
+                       "port_classic_wheel = (PortClassicWheel){0};\n"
+                       "\tif (arg != -3) {\n\t\tinitworld();")
+        text = replace(text, "prev->lz = curWhl->lz;", """\
+prev->lz = curWhl->lz;
+        /* Opponent oldWhls at BP-176h overlaps the player's four words
+           at +22h. Capture the original positions before movement. */
+        if (isOpponent && w == 3) {
+            uint16_t *words = port_classic_wheel.player;
+            words[0] = (uint16_t)((uint32_t)oldWhls[2].lz >> 16);
+            words[1] = (uint16_t)prev->lx;
+            words[2] = (uint16_t)((uint32_t)prev->lx >> 16);
+            words[3] = (uint16_t)prev->ly;
+        }""")
+        for store in ("localPlane = plane->plane_rotation;",
+                      "xformy(&localPlane, -wall_facingang - ANGLE_QUARTER_TURN);"):
+            text = replace(text, store, store + """
+            port_classic_plane(isOpponent, localPlane.vals);""")
+    elif unit == "game/render.c":
+        text = replace(text, "\ndraw_done:", """
+draw_done:
+    port_classic_begin_world(PLATFORM_SCREEN_WIDTH_PIXELS, bank, cam_elev, view_rot_x);""")
+        text = replace(text, "\n\tDRAW_OBJECTS();",
+                       "\n\tDRAW_OBJECTS();\n    port_classic_wheel.world_width = 0;")
+        text = replace(text, "rc.top = tparr[5].top;", """rc.top = tparr[5].top;
+                /* drawhorizon stores rc.top at CA60 (0C7AD). */
+                if (port_classic_wheel.world_width)
+                    port_classic_wheel.opponent[3] = (uint16_t)rc.top;""")
+        text = _function(text, "crack", lambda body: replace(
+            body, "    return &game_rect_txt_in;", """    if (statemgmtcpy && total_lines > 0) {
+        /* getres normalizes the payload's far offset to its low nibble. */
+        port_classic_crack_record(&port_classic_wheel, start_point.x, start_point.y + top,
+                                  crack_end.x, crack_end.y + top, total_lines - 1,
+                                  ((uintptr_t)crak_shape - (uintptr_t)gamerptrs) & 15u);
+    }
+    return &game_rect_txt_in;"""))
+    elif unit == "game/polygon.c":
+        anchor = "switch (material_patlistptr_copy[materialIndex]) {"
+        text = replace(text, anchor, """\
+port_classic_polygon((uint16_t)((uintptr_t)info - (uintptr_t)polyinfoptr +
+                                 POLYINFO_RECORD_PREFIX_BYTES + 4u * pointCount),
+                                 material_patlistptr_copy[materialIndex],
+                                 matpatlistcopypointer2, materialIndex);
+            """ + anchor)
+    else:
+        return text
+    return "#include <classic_wheel.h>\n" + text
+
+
 def adapt_classic_limits(unit, text):
+    text = wheel_scratch(unit, text)
     if unit == "game/carsim.c":
         # moveopponent load 19406..19444: the speed and both wrapped
         # thresholds are unsigned words, including when AH has bit 7 set.
@@ -192,6 +249,8 @@ stdbres = myload(2, aStdbxxxx);
                        '    uint8_t route_costs[256];\n'
                        '    tbl = (U8  far *)getres(res, "sped");\n'
                        '    port_classic_opponent_costs(res, tbl, route_costs);')
-        text = replace(text, "sum += tbl[(U8 )road_trk[i]] + 1;",
-                       "sum += route_costs[(U8)road_trk[i]] + 1;")
+        text, count = re.subn(r"sum \+= tbl\[(?:\(U8 \))?road_trk\[i\]\] \+ 1;",
+                              "sum += route_costs[(U8)road_trk[i]] + 1;", text)
+        if count != 1:
+            raise ValueError("Classic compatibility anchor changed: opponent route cost")
     return text
