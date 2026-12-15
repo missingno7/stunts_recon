@@ -53,7 +53,7 @@ class ControllerToolTests(unittest.TestCase):
 
 class ControllerPortTests(unittest.TestCase):
     def test_stage_extent_is_discarded_before_first_live_analog_commit(self):
-        exe = Path(os.environ.get("STUNTS_TEST_EXECUTABLE", WORK / "sdl3/stunts.exe")).resolve()
+        exe = Path(os.environ.get("STUNTS_TEST_EXECUTABLE", harness.ROOT / "build/sdl3/stunts.exe")).resolve()
         gdb = Path(os.environ.get("STUNTS_TEST_GDB", controller.GDB)).resolve()
         assets = harness.ROOT / "assets"
         if not (exe.is_file() and (exe.parent / "SDL3.dll").is_file() and gdb.is_file()

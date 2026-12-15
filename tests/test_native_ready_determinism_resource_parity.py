@@ -26,16 +26,23 @@ int port_memory_extent(const void *p, size_t *remaining)
     return 1;
 }
 
+/* No host allocator here: the reload-history rule never qualifies. */
+PortMemoryStats port_memory_stats(void)
+{
+    PortMemoryStats stats = {0};
+    return stats;
+}
+
 int main(int argc, char **argv)
 {
     uint8_t packed[65536], *decoded, costs[256];
-    size_t size, length;
+    size_t size, length, largest = 0;
     if (argc < 3) return 3;
     FILE *source = fopen(argv[1], "rb");
     if (source == NULL) return 3;
     size = fread(packed, 1, sizeof(packed), source);
     fclose(source);
-    if (!port_resource_decompress(packed, size, &decoded, &length)) return 2;
+    if (!decompress_resource(packed, size, &decoded, &length, &largest)) return 2;
     FILE *destination = fopen(argv[2], "wb");
     if (destination == NULL) return 3;
     if (argc == 4) {
@@ -43,7 +50,10 @@ int main(int argc, char **argv)
         if (start >= length) return 3;
         s_archive = decoded;
         s_extent = length;
-        remember_classic_packed_tail(decoded, length, packed, size);
+        /* Mirror the production loader's bookkeeping for this archive. */
+        remember_classic_packed_tail(length, packed, size);
+        s_classic_packed_bounded = largest <= paragraph_span(length) + 64u;
+        s_classic_packed_archive = decoded;
         port_classic_opponent_costs(decoded, decoded + start, costs);
         if (fwrite(costs, 1, sizeof(costs), destination) != sizeof(costs)) return 3;
     } else if (fwrite(decoded, 1, length, destination) != length) return 3;
