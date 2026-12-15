@@ -108,6 +108,102 @@ def compare_palette_apply(runner, data: bytes, mapping: bytes, expected: bytes) 
         raise AssertionError("locked palette apply differs from portable mapped pixels")
 
 
+def compare_stateful_palette_pair(runner, mapped_archive: bytes,
+                                  fallback_archive: bytes) -> dict[str, object]:
+    """Apply an archive without !MGA after an earlier archive installed a map."""
+    from dataclasses import replace
+
+    from .archive import decode_archive, encode_archive
+    from .graphics import decode_shape2d_header
+    from tools.porting.diffharness.model import MemoryRegion, MemoryWrite, RoutineCase
+    from tools.porting.diffharness.oracle import RoutineAddress, dgroup_segment
+
+    mapped = decode_archive(mapped_archive)
+    palette_entry = mapped.find(b"!MGA")
+    if palette_entry is None or len(palette_entry.data) < 32:
+        raise ValueError("first archive must contain a 16-byte header and a 16-byte !MGA map")
+    mapping = palette_entry.data[16:32]
+    if any(value > 255 for value in mapping):
+        raise ValueError("palette map entries must be bytes")
+    fallback = decode_archive(fallback_archive)
+    if fallback.find(b"!MGA") is not None:
+        raise ValueError("fallback archive must omit !MGA to exercise retained state")
+    if not fallback.entries:
+        raise ValueError("fallback archive must contain a sprite")
+    ds = dgroup_segment(runner.load_segment)
+    map_offset = mapped.data_offset + palette_entry.relative_offset + 16
+    # This verified original ASM entry has no accepted recipe mapping, so the
+    # generic SymbolMap cannot supply its code frame. Give the harness an
+    # equivalent paragraph-aligned frame whose linear start is the locked
+    # 0x2ACB0 entry itself.
+    original_resolve = runner.symbols.resolve
+    init_address = RoutineAddress("file_load_shape2d_palmap_init", 0x2ACB0,
+                                   0x2ACD8, 0x2ACB0, "load_2acb0")
+    runner.symbols.resolve = lambda key: (init_address if key == "file_load_shape2d_palmap_init"
+                                          else original_resolve(key))
+    try:
+        initialized = runner.call(RoutineCase(
+            "first archive installs palette map", "file_load_shape2d_palmap_init",
+            args=[map_offset, SOURCE], memory=[MemoryWrite(SOURCE, 0, mapped_archive)],
+            compare=[MemoryRegion("palette", ds, 0x5472, 16)]))
+    finally:
+        runner.symbols.resolve = original_resolve
+    if initialized.memory["palette"] != mapping:
+        raise AssertionError("original palette initializer did not copy the first archive map")
+
+    transformed = []
+    for entry in fallback.entries:
+        shape = bytearray(entry.data)
+        header = decode_shape2d_header(shape)
+        pixel_count = header.width * header.height
+        if 16 + pixel_count > len(shape):
+            raise ValueError(f"short fallback sprite {entry.name!r}")
+        for index in range(pixel_count):
+            color = shape[16 + index]
+            if color >= 16:
+                raise ValueError("synthetic fallback sprite uses a non-nibble color")
+            shape[16 + index] = mapping[color]
+        transformed.append(replace(entry, data=bytes(shape)))
+    expected = encode_archive(replace(fallback, entries=tuple(transformed)))
+    applied = runner.call(RoutineCase(
+        "second archive without !MGA retains previous map", "file_load_shape2d_palmap_apply",
+        args=[0, SOURCE, 0x5472],
+        memory=[MemoryWrite(SOURCE, 0, fallback_archive), MemoryWrite(ds, 0x5472, mapping)],
+        compare=[MemoryRegion("archive", SOURCE, 0, len(expected))]))
+    if applied.memory["archive"] != expected:
+        raise AssertionError("original palette application did not retain the prior archive map")
+    return {"map": list(mapping), "fallback_first_pixel": transformed[0].data[16],
+            "archive_pair_bytes": [len(mapped_archive), len(fallback_archive)],
+            "fallback_absent_map_retained": True}
+
+
+def compare_mixed_water_grip(simd: bytes, assets: Path) -> dict[str, int]:
+    """Read the decoded sixth grip factor through original dohandling."""
+    import struct
+
+    from tools.porting.diffharness.model import MemoryRegion, MemoryWrite, RoutineCase
+    from tools.porting.diffharness.oracle import dgroup_segment
+
+    if len(simd) != 0x308:
+        raise ValueError("mixed-water SIMD fixture must be exactly 776 bytes")
+    runner = oracle_runner(assets)
+    ds = dgroup_segment(runner.load_segment)
+    car = bytearray(208)
+    # Three road-contact wheels and one water-contact wheel (surface class 5).
+    car[193:198] = bytes((8, 1, 1, 1, 5))
+    grip = struct.unpack_from("<h", simd, 0xA4)[0]
+    factors = struct.unpack_from("<6h", simd, 0xB4)
+    expected = ((factors[1] + factors[1] + factors[1] + factors[5]) * (grip * 2)) >> 10
+    result = runner.call(RoutineCase(
+        "mixed road/water dohandling grip", "dohandling", args=[0xC000, 0xC100, 1],
+        memory=[MemoryWrite(ds, 0xC000, bytes(car)), MemoryWrite(ds, 0xC100, simd)],
+        compare=[MemoryRegion("grip", ds, 0xC000 + 70, 2)]))
+    actual = int.from_bytes(result.memory["grip"], "little", signed=True)
+    if actual != expected:
+        raise AssertionError(f"dohandling grip {actual} != signed six-factor prediction {expected}")
+    return {"water_factor": factors[5], "expected_grip": expected, "original_grip": actual}
+
+
 def compare_mesh(runner, data: bytes) -> None:
     from tools.porting.diffharness.model import MemoryRegion, MemoryWrite, RoutineCase
     from tools.porting.diffharness.oracle import dgroup_segment

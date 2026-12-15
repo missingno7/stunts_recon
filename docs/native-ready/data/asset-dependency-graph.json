@@ -1,0 +1,85 @@
+{
+  "schema": "stunts-native-ready-asset-dependencies-v1",
+  "scope": "Source-derived reference templates; asset-specific resolutions and extents are generated under build/.",
+  "evidence": ["VERIFIED_SOURCE", "DERIVED"],
+  "sources": [
+    "game/race.c:loadreplay,loadgamefiles,dodash",
+    "game/startup.c:startup",
+    "game/trkscene.c:init_3dpieces,init_3dcars",
+    "game/uires.c:openresource,fluffyload,myload,getres",
+    "lib/shp2file.c:file_load_shape2d",
+    "lib/audiores.c:audio_load_driver,load_voice_file,load_song_file,load_sfx_file,load_sfx_ge",
+    "game/trkscene.c:getpinfo",
+    "include/matrix.h:PLANE",
+    "include/track.h:WALLREC"
+  ],
+  "nodes": [
+    {"type": "replay", "serialized": "RPL", "example": "DEFAULT.RPL"},
+    {"type": "simulation_definition", "serialized": "RES/PRE archive entry", "entry": "simd"},
+    {"type": "vehicle_mesh_archive", "serialized": "P3S/3SH archive"},
+    {"type": "dashboard_sprite_archive", "serialized": "PVS/XVS/VSH/PES/ESH archive"},
+    {"type": "world_mesh_archive", "serialized": "P3S/3SH archive", "examples": ["GAME1", "GAME2"]},
+    {"type": "track_resource_archive", "serialized": "RES/PRE archive", "logical_name": "GAME", "entries": ["plan", "wall"]},
+    {"type": "audio_driver", "serialized": "DRV"},
+    {"type": "audio_voice_bank", "serialized": "DVC/VCE or packed sibling"},
+    {"type": "audio_song_bank", "serialized": "KMS or packed sibling"},
+    {"type": "audio_effect_bank", "serialized": "DSF/SFX or packed sibling"}
+  ],
+  "edges": [
+    {
+      "from": "DEFAULT.RPL",
+      "to": "embedded track",
+      "kind": "contains",
+      "extent": {"offset": 26, "bytes": 1802},
+      "lookup": "direct binary replay read; map follows 26-byte header"
+    },
+    {
+      "from": "car identifier",
+      "to": "CAR{id}.RES/simd",
+      "kind": "simulation parameters",
+      "lookup": ["CAR{id}.RES", "CAR{id}.PRE"],
+      "selection": "RES first; PRE only after first candidate cannot be loaded; exact FourCC simd"
+    },
+    {
+      "from": "car identifier",
+      "to": "ST{id} geometry",
+      "kind": "visual and wheel geometry",
+      "lookup": ["ST{id}.P3S", "ST{id}.3SH"],
+      "selection": "P3S first; 3SH fallback; car fourCCs follow game/trkconst.c:aCar0"
+    },
+    {
+      "from": "car identifier",
+      "to": "STDA{id}/STDB{id}",
+      "kind": "dashboard sprites",
+      "lookup_order": [".PVS", ".XVS", ".VSH", ".PES", ".ESH"],
+      "selection": "first existing extension for a basename; explicit extension bypasses search; exact FourCC lookups",
+      "state": "ESH/PES !MGA updates the process-wide 16-byte map; absence retains the prior map"
+    },
+    {
+      "from": "shared runtime model name aBarn[i]",
+      "to": "GAME1 then GAME2",
+      "kind": "world mesh",
+      "lookup_order": ["GAME1.P3S", "GAME1.3SH", "GAME2.P3S", "GAME2.3SH"],
+      "selection": "load both archives; exact GAME1 lookup per name, then fatal exact GAME2 lookup on miss"
+    },
+    {
+      "from": "track scene",
+      "to": "GAME.RES or GAME.PRE / plan and wall",
+      "kind": "runtime collision geometry",
+      "lookup": ["GAME.RES", "GAME.PRE"],
+      "selection": "game/uires.c:openresource resolves RES before PRE; plan is 34-byte plane records, wall is 6-byte wall records"
+    },
+    {
+      "from": "driver profile AD15 or PC15",
+      "to": "prefix-specific voice/song/effect resources",
+      "kind": "audio banks",
+      "selection": "driver prefix, ge prefix, then unprefixed; raw extension before packed P+first-two-letters; DVC before VCE and DSF before SFX only in extension mode; startup.c passes signature zero"
+    }
+  ],
+  "runtime_reference_rules": {
+    "shape_fourcc": "Exact four-byte byte comparison, first matching directory slot.",
+    "audio_fourcc": "Case folded; audio lookup accepts an early NUL as a match terminator.",
+    "archive_entry_extent": "Payload starts at 6+8*count+relative_offset; its end is the next greater distinct offset or physical archive end.",
+    "default_replay_car": "When opponent_type is zero, game/race.c does not load an opponent car; preserve opponent_car bytes as raw header data and do not resolve them as a car."
+  }
+}

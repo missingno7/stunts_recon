@@ -161,6 +161,7 @@ class CarParameters:
     words_a6: tuple[int, ...]
     surface_factors: tuple[int, ...]
     bytes_be: bytes
+    trailing_c0: bytes
     collision_points: tuple[tuple[int, int], ...]
     height: int
     wheel_coords: tuple[tuple[int, int, int], ...]
@@ -186,8 +187,9 @@ def decode_car(data: bytes) -> CarParameters:
         data[0xA3],
         unpack("h", data, 0xA4)[0],
         unpack("7h", data, 0xA6),
-        unpack("5h", data, 0xB4),
+        unpack("6h", data, 0xB4),
         data[0xBE:0xC8],
+        data[0xC0:0xC8],
         tuple(unpack("hh", data, 0xC8 + 4 * index) for index in range(2)),
         unpack("h", data, 0xD0)[0],
         tuple(unpack("hhh", data, 0xD2 + 6 * index) for index in range(4)),

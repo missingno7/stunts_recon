@@ -246,11 +246,13 @@
     "simd": {
       "evidence": [
         "VERIFIED_SOURCE",
-        "VERIFIED_FORMAT"
+        "VERIFIED_FORMAT",
+        "VERIFIED_MACHINE"
       ],
       "source": [
         "include/carstate.h:SIMD",
         "game/carsim.c:getsimdata",
+        "game/carsim.c:dohandling at original load offset 0x07FD6",
         "game/race.c:dodash"
       ],
       "fields": [
@@ -270,8 +272,8 @@
         { "name": "opaque_a3", "offset": 163, "size": 1, "type": "u8", "meaning": "unknown" },
         { "name": "grip", "offset": 164, "size": 2, "type": "i16", "meaning": "grip parameter" },
         { "name": "opaque_a6", "offset": 166, "size": 14, "type": "i16[7]", "meaning": "unknown" },
-        { "name": "surface_factors", "offset": 180, "size": 10, "type": "i16[5]", "meaning": "surface-indexed sliding/grip factors" },
-        { "name": "opaque_be", "offset": 190, "size": 10, "type": "bytes", "meaning": "unknown" },
+        { "name": "surface_factors", "offset": 180, "size": 12, "type": "i16[6]", "meaning": "classes 0..5; VERIFIED_MACHINE: original dohandling reads signed water-grip word 5 at 0xBE" },
+        { "name": "trailing_c0", "offset": 192, "size": 8, "type": "bytes", "meaning": "preserve raw trailing bytes after the six operational factors" },
         { "name": "collision_points", "offset": 200, "size": 8, "type": "i16[2][2]", "meaning": "collision points" },
         { "name": "car_height", "offset": 208, "size": 2, "type": "i16", "meaning": "car height" },
         { "name": "wheel_coords", "offset": 210, "size": 24, "type": "i16[4][3]", "meaning": "four wheel x,y,z coordinates" },

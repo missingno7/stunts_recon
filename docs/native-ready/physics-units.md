@@ -93,7 +93,7 @@ VERIFIED_FORMAT — `tools/native_ready/physics/powergear.py:records` and `model
 | 0E,1C | seven u16 factors and seven pairs of s16 knob coordinates. Index zero provides the neutral row |
 | 38,3A,3B | s16 aero coefficient, u8 idle torque, 104 u8 torque samples |
 | A3,A4,A6 | opaque byte, s16 base grip, seven opaque words |
-| B4,BE | five s16 sliding factors, then ten opaque bytes. A mixed surface 5 addresses the next word at BE in guest memory |
+| B4,C0 | six s16 grip factors for surface classes 0-5 (B4..BF; factor 5 at BE is the water grip that mixed surface 5 reads), then eight raw bytes C0..C7 to preserve. VERIFIED_MACHINE: original `update_grip` at load offset 0x07FD6 returned 749 for the mixed-water fixture in `tests/test_native_ready_formats_dependencies.py` / `tools/native_ready/formats/records.py` |
 | C8,D0,D2 | four s16 box parameters (half X, height, half Z, reach) in W, separate car height, four s16 XYZ wheel vectors in P. Movement replaces wheel Y |
 | EA,128,1FE | steering dots, speed and tachometer display geometry. Each instrument has a center, count and point bytes |
 | 304 | runtime far pointer slot, replaced with the generated drag table. Never interpret as an asset address |
