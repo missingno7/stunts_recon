@@ -153,17 +153,9 @@ $work = 'build/workers/nr-determinism'
 python port/build.py build --build-dir "$work/parity-sdl3-accept"
 $env:STUNTS_TEST_EXECUTABLE = (Resolve-Path "$work/parity-sdl3-accept/stunts.exe").Path
 python -m unittest tests.test_native_ready_determinism_parity tests.test_native_ready_determinism_resource_parity -v
-python "$work/original-dead-end.py"
-python "$work/native-dead-end.py"
-python "$work/original-segments.py"
-python "$work/original-values.py"
-python "$work/native-route-neighbours.py"
-python "$work/native-route-fixed.py"
-python "$work/checkpoint-overlap.py"
-python "$work/sound-include-parity.py" --debug
 ```
 
-The two DOS capture scripts use the existing sealed observer at `build/workers/replaycorpus/observer/dosbox-x.exe`, and the native baseline probes use the earlier isolated build in `$work/sdl3`. The port gate runs in a private source mirror with the isolated executable placed at the test suite's conventional path in that mirror.
+The tracked parity tests exercise the routine and native contracts. For current original route history captures, use the route reproduction; regenerate sealed comparisons with the corpus procedure. [Route probe](route-heap.md#reproduction), [corpus receipt](receipts/corpus.md).
 
 ## Round 3 replay corpus
 
@@ -173,13 +165,13 @@ These are the historical results before parity item 15. The first-epoch angle tu
 
 | Cohort | Complete workloads | Compared steps | Byte-exact steps | Fully byte-exact workloads |
 | --- | ---: | ---: | ---: | ---: |
-| Cumulative corpus | 25 | 93,192 | 72,487 | 22 |
+| Round-three release cohort | 25 | 93,192 | 72,487 | 22 |
 | Diagnostic repeats | 4 | 4,636 | 4,636 | 4 |
 | All comparisons | 29 | 97,828 | 77,123 | 26 |
 
 The Jaguar impact, both ZCT076 tapes and the ZCT069 penalty now match in both epochs. ZCT071 matches end to end. ZCT074 and ZCT077 pass their former high-bit speed-limit divergences and expose later contact differences. The LM02 cars reach the original car-contact and crash event at frame 1021.
 
-**VERIFIED_MACHINE and VERIFIED_DIFFERENTIAL.** The three remaining first state divergences share one cause. At load 0x04FBB, `movecar` writes `wheelAngle[4]` only when its integer movement step is nonzero. Its plane corrections at 0x058A3, 0x059CF and 0x05B7D can read those words at zero movement, using the DOS stack's previous contents. The earlier native build read the previous contents of a different stack layout. Supplying the four measured original words in GDB made all 1,120 bytes of the first divergent native state agree in each replay, with every prior frame in each probe already equal. The original probe frame labels are taken before the update and the native breakpoint uses the observed `core.game_frame` at entry to `movecar`.
+**VERIFIED_MACHINE and VERIFIED_DIFFERENTIAL.** The three first state divergences in the Round 3 recheck share one cause. At load 0x04FBB, `movecar` writes `wheelAngle[4]` only when its integer movement step is nonzero. Its plane corrections at 0x058A3, 0x059CF and 0x05B7D can read those words at zero movement, using the DOS stack's previous contents. The earlier native build read the previous contents of a different stack layout. Supplying the four measured original words in GDB made all 1,120 bytes of the first divergent native state agree in each replay, with every prior frame in each probe already equal. The original probe frame labels are taken before the update and the native breakpoint uses the observed `core.game_frame` at entry to `movecar`.
 
 | Replay | First frames, epochs 1 and 2 | First changed field | Classification and observed cause boundary |
 | --- | --- | --- | --- |
@@ -191,27 +183,7 @@ The corpus JSON lists the sound target and raw driver request divergences for ea
 
 ### Reproducing Round 3
 
-```powershell
-$env:PYTHONDONTWRITEBYTECODE = '1'
-$work = 'build/workers/nr-determinism'
-python -B port/build.py build
-python -B "$work/stage-round3.py" "$work/repro-round3"
-$replays = Get-Content "$work/repro-round3/replays.json" -Raw | ConvertFrom-Json
-python -B -m tools.native_ready.coverage.sweep --out "$work/repro-round3" --dosbox build/workers/replaycorpus/observer/dosbox-x.exe --port-exe build/sdl3/stunts.exe --jobs 3 --timeout 450 @replays
-python -B "$work/summarize-round3.py" "$work/repro-round3"
-$env:STUNTS_TEST_EXECUTABLE = (Resolve-Path 'build/sdl3/stunts.exe').Path
-python -B "$work/round3-focused.py"
-python -B tools/validate.py --tests port --no-proof --jobs 2
-```
-
-The sweep exits nonzero when an independent state or sound comparison differs. Its outputs include complete state axes, per-case sound and field differences, and first divergences by epoch. The diagnostic probes `probe-zct069-route.py`, `probe-zct069-native.py`, `probe-zct053-stack.py` and `prove-wheel-residue.py` under the same scratch directory use the already staged corpus inputs. The last two take a replay selector of `zct053`, `zct074` or `zct077`. The stack probe also accepts `plane` or `contact` to capture the original correction calls. Use a fresh output directory for each original capture.
-
-During the source-name promotion, `run-promoted-sweep.py` accepts the same sweep arguments and loads the pending coverage catalog reader from scratch. Both catalog spellings produce the same 215 model values. Once the staged reader is integrated the ordinary module command above accepts either spelling.
-
-On the promoted-source build, the concurrent DEFAULT and ZCT053 pilot attempts stopped at the host tick watchdog after 11,493 and 12,910 native states. The serial retries completed both axes and reproduced the table totals and all first state divergence frames. `summarize-round3.py --retry-sweep` uses the full retry captures and records the watchdog attempts in the same JSON.
-
-Build `$work/round3-sdl3` with `python -B port/build.py build --build-dir "$work/round3-sdl3"` to supply the debug PE and generated source for the native debugger probes. Run `python -B "$work/prove-wheel-residue.py" zct077 epoch2` for the second-epoch correction.
-
+Use the [coverage data](data/validation-coverage.json) to select the local replay files by identity. Run the [tracked sweep and batch recovery](validation-coverage.md#reproduction) with explicit observer and port binaries. Pool the same 25 complete workloads; preserve the four diagnostic repeats separately. The sweep records state and sound divergences per epoch and exits nonzero when a comparison differs. The published totals, wheel reductions and later route/control checks have distinct scopes. [Corpus receipt](receipts/corpus.md).
 
 ## Wheel stack history
 
@@ -253,7 +225,7 @@ Every comparison checks frame order and all 1,120 state bytes. In a separate dia
 
 ### Reproducing the wheel experiment
 
-Use the packed Round 3 originals, local Zak replays and the observer build from the replay corpus. The probe captures one bounded DOSBox-X process at a time when a watch directory is missing. Supply a fresh native output directory with `--exe`. Omit `--exe` and `--dosbox` to inspect existing traces. Each printed word is `value@writer/frame`. The combined command exits 1 on the known 30,000-cycle mismatch. Running with only `--watches` and `--references` checks the original evidence separately.
+Use locally generated packed originals from the tracked batch procedure, the matching local Zak replays and the sealed observer. Give their paths as `$references` and `$dosbox`. [Batch evidence](receipts/corpus.md). The probe captures one bounded DOSBox-X process at a time when a watch directory is missing. Supply a fresh native output directory with `--exe`. Omit `--exe` and `--dosbox` to inspect existing traces. Each printed word is `value@writer/frame`. The combined command exits 1 on the known 30,000-cycle mismatch. Running with only `--watches` and `--references` checks the original evidence separately.
 
 ```powershell
 $w = 'build/workers/nr-stack'
@@ -263,7 +235,7 @@ python -B tools/context.py get_a_poly_info --asm
 python -B port/build.py build --build-dir "$w/proof"
 $env:STUNTS_TEST_EXECUTABLE = (Resolve-Path "$w/proof/stunts.exe").Path
 python -B -m unittest tests.test_native_ready_stack_wheel -v
-python -B -m tools.native_ready.stack.probe --references build/workers/nr-determinism/corpus-round3 --watches "$w" --dosbox build/workers/replaycorpus/observer/dosbox-x.exe --native "$w/repeat" --exe $env:STUNTS_TEST_EXECUTABLE
+python -B -m tools.native_ready.stack.probe --references "$references" --watches "$w" --dosbox "$dosbox" --native "$w/repeat" --exe $env:STUNTS_TEST_EXECUTABLE
 ```
 
 ## Native recommendation

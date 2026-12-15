@@ -1,8 +1,7 @@
 # native-ready-v1 milestone tracker
 
 Purpose: track the work that makes stunts_recon an authoritative, readable, experimentally validated
-reference for a future, separate native engine (stunts_definitive). This file is maintained by the
-supervising session; workstream documents are listed in [README.md](README.md).
+reference for a future, separate native engine (stunts_definitive). The [reference index](README.md) lists the workstream documents.
 
 Started 2026-12-15 from `main` at `76b6bfc`.
 
@@ -33,59 +32,60 @@ Started 2026-12-15 from `main` at `76b6bfc`.
 
 ## Workstreams
 
-| ID | Worker | Model | Charter sections | Deliverables | State |
-|---|---|---|---|---|---|
-| A | nr-source | gpt-6.2-sol xhigh | 4, 5 (source application) | source-quality.md, residual-steering.md, data/residual-steering.json, published source changes | round 2-3 running |
-| B | nr-state | gpt-6.2-sol high | 5, 6 | canonical-types.md, state-ownership.md, data/canonical-types.json, data/state-ownership.json, data/original-names.json | delivered |
-| C | nr-physics | gpt-6.3-astra high | 7 | physics-model.md, physics-units.md, data/physics-constants.json, reference models | delivered |
-| C2 | nr-timestep | gpt-6.3-astra high | 8 | timestep-analysis.md, enhanced-physics-feasibility.md, data/timestep-inventory.json, research models | delivered |
-| C3 | nr-experiments | gpt-6.2-sol xhigh | 9 | physics-experiments.md, data/physics-experiments.json, measurement harness | delivered |
-| D | nr-determinism | gpt-6.2-sol xhigh | 10, 6 (closure) | simulation-boundary.md, replay-model.md, determinism.md, headless harness | round 2-3 running |
-| E | nr-track | gpt-6.2-sol high | 12 | track-model.md, collision-model.md, data/track-elements.json, TRK decoder | delivered |
-| F | nr-assets | gpt-6.2-sol high | 13 | asset-formats.md, data/asset-formats.json, portable decoders | delivered |
-| G | nr-render | gpt-6.2-sol xhigh | 14, 15 | scene-construction.md, rendering-semantics.md, cameras-and-interpolation.md | delivered |
-| H | nr-audioinput | gpt-6.2-sol high | 16 | audio-and-input.md, data/audio-events.json, data/input-controls.json | delivered |
-| I | nr-portability | gpt-6.2-sol high | 17 | portability.md, data/portability-findings.json, portable arithmetic header | delivered |
-| K | nr-handoff | gpt-6.2-sol high | 18 | native-source-handoff.md, data/reuse-inventory.json, materializer | delivered |
-| J2 | nr-divergence | gpt-6.3-astra xhigh | 10, 11 | root causes of the two unexplained gameplay divergences | delivered |
-| L | nr-synthesis | gpt-6.2-sol xhigh | 19, 20 | remaining-unknowns.md, definitive-architecture.md, DEFINITIVE_HANDOFF.md drafts | running |
-| M | nr-docfix | gpt-6-luna xhigh | 3 | corrections of stale statements in docs/porting/ | running |
-| J | nr-coverage | gpt-6.2-sol high | 11 | validation-coverage.md, data/validation-coverage.json, corpus | delivered |
-| S | supervisor | Claude | 3, 19, 21 | STATUS.md, README.md, remaining-unknowns.md, definitive-architecture.md, DEFINITIVE_HANDOFF.md | running |
-
-Ownership boundaries: only A publishes reconstruction source (through the proof tools); only D edits
-`port/`; J edits the replay/step comparison tools in `tools/porting/`; every other worker adds new
-files only (`tools/native_ready/<area>/`, `tests/test_native_ready_<area>_*.py`, its documents).
+| ID | Worker or area | State and evidence |
+|---|---|---|
+| A | nr-source, nr-declare | Delivered. [Source quality](source-quality.md), [residual inventory](data/residual-steering.json). |
+| B | nr-state | Delivered. [Types](canonical-types.md), [ownership](state-ownership.md). |
+| C | nr-physics | Delivered. [Physics](physics-model.md), [unit ledger](physics-units.md). |
+| C2 | nr-timestep and enhanced experiments | Delivered. [10/20 Hz mapping](timestep-analysis.md), [coupled contacts](data/enhanced-contacts.json). |
+| C3 | nr-experiments | Delivered. [Experiment harness and data](physics-experiments.md). |
+| D | nr-determinism and controller closure | Delivered. [Simulation](simulation-boundary.md), [controller closure](data/controller-closure.json). |
+| E | nr-track, route heap and editor | Delivered. [Track and editor](track-model.md), [route history](route-heap.md). |
+| F | nr-assets and dependency graph | Delivered. [Formats and asset bindings](asset-formats.md). |
+| G | nr-render and dynamic scene | Delivered. [Scene](scene-construction.md), [primitive order](rendering-semantics.md), [cameras](cameras-and-interpolation.md). |
+| H | nr-audioinput and sequencing | Delivered. [Audio and input](audio-and-input.md). |
+| I | nr-portability | Delivered. [Portability](portability.md). |
+| J | nr-coverage and expanded corpus | Delivered. [Coverage](validation-coverage.md). |
+| J2 | nr-divergence and wheel scratch | Delivered with INT 8 limitation. [Gameplay receipts](receipts/corpus.md). |
+| K | nr-handoff and include closure | Delivered. [Native source](native-source-handoff.md), [COFF replay](receipts/native-source.md). |
+| L | nr-synthesis and nr-finaldocs | Delivered. [Entry point](DEFINITIVE_HANDOFF.md), [unknowns](remaining-unknowns.md), [receipts](receipts/README.md). |
+| M | nr-docfix | Delivered in `17dbc8a` and `9cf0caf`. [Port documentation](../porting/HANDOFF.md). |
+| S | Supervisor | Delivered. Integration, reviews and the final gate recorded above. |
 
 ## Acceptance criteria (charter section 21)
 
-| # | Criterion | Evidence | State |
+Final gate: PASS on 2026-12-15 at the tree of commit e5b6a61 plus these documents. `python tools/validate.py`: Proof PASS HYBRID_EXACT, all 78 independent compiler obligations, tests 1059 passed / 0 failed / 0 skipped. `python tools/histbuild.py`: BUILT_EXACT, load image and packed EXE exact, 2,588 / 2,588 relocation positions. Ownership: 154,618 C bytes, 36,552 ASM bytes, 8,768 pinned runtime bytes, 0 raw.
+
+Assessment uses published evidence through `aecd148`. The available charter copy omits the text of sections 19 and 21. The numbered criteria are the existing section 21 tracker rubric used by the independent review. Met criteria refer to the bounded deliverable named in the row.
+
+| # | Criterion | State | Evidence |
 |---|---|---|---|
-| 1 | Executable reconstruction remains exact | final `tools/validate.py`, `tools/histbuild.py` | baseline PASS |
-| 2 | Existing validation guarantees intact | final gate, no test removed or weakened | baseline 851/851 |
-| 3 | Cleanup and de-steering systematically investigated | A | open |
-| 4 | Matching-only constructs identified and classified | A | open |
-| 5 | Canonical representations of important structures | B | open |
-| 6 | Simulation-relevant global state has ownership | B, D | open |
-| 7 | Deterministic simulation boundary understood and tested | D | open |
-| 8 | Physics documented for native implementation | C | open |
-| 9 | 10/20 Hz differences mapped | C2 | open |
-| 10 | Higher-frequency feasibility analysis | C2 | open |
-| 11 | Reusable physics experiments and data | C3 | open |
-| 12 | Replay and checkpoint behaviour understood | D | open |
-| 13 | Track and asset formats documented for native loading | E, F | open |
-| 14 | World-space scene separable from rasterization | G | open |
-| 15 | Camera and interpolation requirements | G | open |
-| 16 | Portability risks inventoried, high-value cases tested | I | open |
-| 17 | Effective native source inspectable reproducibly | K | open |
-| 18 | Reuse and discard inventory | K | open |
-| 19 | Remaining unknowns classified by impact | S | open |
-| 20 | Actionable stunts_definitive handoff | S | open |
+| 1 | Executable reconstruction remains exact | Met | Final gate: Proof PASS HYBRID_EXACT and histbuild BUILT_EXACT with load image, packed EXE and 2,588/2,588 ordered relocations; raw bytes 0. [Integration receipt](receipts/integration.md). |
+| 2 | Existing validation guarantees intact | Met | Final complete gate: 1059 passed, 0 failed, 0 skipped (baseline 851), all 78 independent compiler obligations, BSS real-link placement unchanged. [Integration receipt](receipts/integration.md). |
+| 3 | Cleanup and de-steering systematically investigated | Met | Lexical census, directed trials and publication proofs. [Source quality](source-quality.md). |
+| 4 | Matching-only constructs identified and classified | Met | Six categories, trial outcomes and retained unresolved idioms. [Residual steering](residual-steering.md). |
+| 5 | Canonical representations of important structures | Met | Checked record spans, operational views, six grip coefficients and raw storage for opaque fields. [Types](canonical-types.md), [asset graph](data/asset-dependency-graph.json). |
+| 6 | Simulation-relevant global state has ownership | Partially met | Owner inventory and measured closure exist. Minimal sufficient state and unseen arena histories remain open. [Ownership](state-ownership.md), [simulation blockers](remaining-unknowns.md#simulation-correctness). |
+| 7 | Deterministic simulation boundary understood and tested | Partially met | Step oracle, corpus and controller tests establish a bounded profile. INT 8 residue and other histories remain open. [Determinism](determinism.md), [corpus receipt](receipts/corpus.md). |
+| 8 | Physics documented for native implementation | Partially met | Width-sensitive equations and machine fixtures cover core paths. Full selector and exceptional contact coverage remain open. [Physics](physics-model.md), [contact blockers](remaining-unknowns.md#physics). |
+| 9 | 10/20 Hz differences mapped | Met | Rate inventory and locked windows exist, with named scope limits. [Time-step evidence](timestep-analysis.md). |
+| 10 | Higher-frequency feasibility analysis | Met | Original-rate anchors and reproducible coupled trials bound candidate solvers. [Feasibility](enhanced-physics-feasibility.md). |
+| 11 | Reusable physics experiments and data | Met | Explicit definitions, observer windows, executable and output selectors. [Experiments](physics-experiments.md). |
+| 12 | Replay and checkpoint behaviour understood | Partially met | Live continuation, seeks and a fresh load compare exactly in the measured case. Long-10-Hz subsequent seeks and arbitrary entry RNG remain open. [Replay model](replay-model.md), [controller data](data/controller-closure.json). |
+| 13 | Track and asset formats documented for native loading | Met | Bounded decoders, typed binding graph and editor/export transactions, with alternate variants tracked. [Assets](asset-formats.md), [track model](track-model.md). |
+| 14 | World-space scene separable from rasterization | Met | Independent preprojection exporter covers scoped static and dynamic scenes, with original ordering witnesses. [Scene construction](scene-construction.md), [world data](data/world-scene-witnesses.json). |
+| 15 | Camera and interpolation requirements | Met | Original view/listener samples plus proposed cut and interpolation contract. [Cameras](cameras-and-interpolation.md). |
+| 16 | Portability risks inventoried, high-value cases tested | Met | Word arithmetic and original alias/layout controls, with broader platform limits. [Portability](portability.md). |
+| 17 | Effective native source inspectable reproducibly | Met | Complete preprocessor include closure and 84/84 COFF equality in the recorded profile. [Export receipt](receipts/native-source.md). |
+| 18 | Reuse and discard inventory | Met | 1,895 routine rows and 21 subsystem policies on the recorded fingerprint. [Reuse inventory](native-source-handoff.md#reuse-and-discard-inventory). |
+| 19 | Remaining unknowns classified by impact | Met | Synchronized register with evidence, closure checks, safe representations and milestone effects. [Unknowns](remaining-unknowns.md). |
+| 20 | Actionable stunts_definitive handoff | Met | Clean-checkout steps, ownership, DEFAULT fixture, scene transfer and scoped M0–M5 acceptance. [Handoff](DEFINITIVE_HANDOFF.md). |
+
+**Assessment totals** 16 met, 4 partially met, 0 not met.
 
 ## Log
 
-- 2026-12-15: baseline gate recorded; charter and work orders written (`build/workers/nr-briefs/`,
-  ignored); 13 workers launched.
+- 2026-12-15. Baseline gate recorded at `76b6bfc` and initial work orders issued.
 - 2026-12-15: workstreams B, C, C2, C3, E, F, G, H, I, J, K delivered and committed (947f38b..65c580f).
 - 2026-12-15: source round 1 published (7499d7d): 9 labels, 13 register qualifiers, a local rename, a
   route branch simplification, the checkpoint interval constant; `--proof-only` HYBRID_EXACT.
@@ -100,7 +100,15 @@ files only (`tools/native_ready/<area>/`, `tests/test_native_ready_<area>_*.py`,
   scarname, ...), dohandling `isPlayer`; local views 83 -> 61; unresolved residual sites 69 -> 31.
 - 2026-12-15: port round 3 (20a229a): stack-scratch wheel heights and 16-bit doshock wrap, findcar
   aliased route link, unsigned opponent speed limits, original audio track bound. Corpus 72,487 / 93,192
-  compared steps byte-exact (was 55,921); remaining first gameplay divergences trace to retained DOS
+  compared steps byte-exact (was 55,921); the three first divergences in that recheck trace to retained DOS
   wheel-angle words.
-- 2026-12-15: complete gate on the integrated tree: `HYBRID_EXACT`, independent compiler PASS,
+- 2026-12-15. Earlier round-three integration gate: `HYBRID_EXACT`, independent compiler PASS,
   997 passed / 0 failed / 0 skipped; histbuild `BUILT_EXACT`.
+
+- 2026-12-15. `65fafb2` publishes 52 workloads and 191,289/212,520 exact states. `3ae73b7` closes ZCT053 and ZCT077 in the scoped reruns and identifies the ZCT074 interrupt limit. [Corpus receipt](receipts/corpus.md).
+- 2026-12-15. `33c4d91` and `6425164` complete the control-flow and shared-resource declarations work. Current census has 137 gotos, 55 local views, 31 block externs and 382 casts. [Source trials](receipts/source-trials.md).
+- 2026-12-15. Wave 4 lands coupled solver fixtures, audio and input witnesses, editor transactions, corpus batch recovery, route-heap correction, include-closure replay, dynamic scenes and camera samples, replay/live closure and six-grip asset binding. [Reference index](README.md).
+- 2026-12-15. `e5b6a61` updates the route reload test to the current port API and production build.
+- 2026-12-15. Final handoff, receipts and milestone assessments refreshed.
+
+- 2026-12-15. Final complete gate PASS (HYBRID_EXACT, 1059/0/0) and histbuild BUILT_EXACT (2,588/2,588); criteria 1 and 2 met.

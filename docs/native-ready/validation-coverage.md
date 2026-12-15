@@ -27,9 +27,9 @@ A complete state comparison checks all 1,120 serialized DOS-sized GAMESTATE byte
 
 The regression source scope comes from [tick divergences](../porting/tick-divergences.md), [step divergences](../porting/step-divergences.md), [runtime measurements](../porting/runtime-measurements.md) and the [routine harness](../../tools/porting/diffharness/README.md).
 
-## Representative corpus on `20a229a`
+## Representative corpus
 
-**VERIFIED_DIFFERENTIAL.** The current corpus contains **212,520 compared steps** from **52 distinct workloads**, with **191,289 byte-exact** 1,120-byte GAMESTATE records. Each full workload covers paused reconstruction and playback after rewind. Both executions consume the same input positions, so two observed updates per position count as two steps and one workload. The sealed observer uses locked MCGA, AD15, and fixed 30,000 cycles. Native uses the faithful renderer, manual clock, dummy SDL drivers and the null audio sink. No raster payload is compared in this sweep.
+**VERIFIED_DIFFERENTIAL.** The published corpus snapshot at `65fafb2` contains **212,520 compared steps** from **52 distinct workloads**, with **191,289 byte-exact** 1,120-byte GAMESTATE records. Each full workload covers paused reconstruction and playback after rewind. Both executions consume the same input positions, so two observed updates per position count as two steps and one workload. The sealed observer uses locked MCGA, AD15, and fixed 30,000 cycles. Native uses the faithful renderer, manual clock, dummy SDL drivers and the null audio sink. No raster payload is compared in this sweep.
 
 | Complete cohort | Workloads | Compared steps | Byte-exact steps | Workloads exact throughout |
 | --- | ---: | ---: | ---: | ---: |
@@ -37,7 +37,7 @@ The regression source scope comes from [tick divergences](../porting/tick-diverg
 | Newly sampled community replays | 27 | 119,328 | 118,802 | 26 |
 | Cumulative | 52 | 212,520 | 191,289 | 48 |
 
-The release recheck replaces the original 55,921 exact-step result on the same 93,192 steps. Its evidence is `build/workers/nr-determinism/corpus-round3-release/summary.json`. The added comparisons use an isolated build from `20a229a`, with SHA-256 `f4b96607d77468d01476a4c584bccdb042c98e440baaa04c5144b771822bfcea`. Receipt and comparison paths are indexed in the [coverage data](data/validation-coverage.json). Prefix reductions, reruns, incomplete captures, scoped UI scripts and gcov repeats contribute no distinct-workload credit.
+The `20a229a` release recheck replaces the original 55,921 exact-step result on the same 93,192 steps. The [corpus receipt](receipts/corpus.md) records that recheck and later scoped reruns. The added comparisons use an isolated build from `20a229a`, with SHA-256 `f4b96607d77468d01476a4c584bccdb042c98e440baaa04c5144b771822bfcea`. Input identities and per-workload comparison summaries are indexed in the [coverage data](data/validation-coverage.json). Prefix reductions, reruns, incomplete captures, scoped UI scripts and gcov repeats contribute no distinct-workload credit.
 
 **VERIFIED_FORMAT.** The inventory enumerated 1,123 community files. 1,108 passed the 1.1 extent check with 1,983,086 input frames across 115 embedded track hashes. All fifteen extent failures have a word at offset 22 equal to the payload length after a proposed 1,826-byte prefix. With a candidate 24-byte header, 14 embedded track hashes match supported inputs. The data retains these witnesses and leaves the alternate rate unknown. Supported community files are all 20 Hz and include 873 manual and 235 automatic files. Opponent IDs 0, 1, 2, 4, 5 and 6 occur in the community inventory. The controlled DEFAULT replay supplies ID 3 and the 10 Hz observation. The isolated control rechecks compared 1,380 exact steps with existing originals at both rates and through sinking. They retain their existing workload credit. The sample prioritizes player car, opponent, rate, transmission pairings, track identity, embedded road-model variety and replay lengths. Original crash, sink, wall, jump, off-road, route and finish evidence comes from committed state observations.
 
@@ -83,7 +83,7 @@ Incomplete original attempts are excluded even when their compared prefix is exa
 
 **VERIFIED_DIFFERENTIAL.** The sweep ran the pristine locked MCGA executable in the receipt-checked DOSBox-X observer and compared the native faithful executable on the manual clock with a dummy video/audio device and null audio sink. Source baseline `76b6bfc`, the isolated corpus binary was built before concurrent source changes. Each replay uses the same bytes and scripted menu, a paused reconstruction from input 1 to N, and rewind followed by playback of the same input 1 to N. Separate epochs exercise restore and playback scheduling. Each input frame therefore contributes two paired updates and one distinct input position of the recorded sequence. The helper requires both full frame ranges and fails a comparison with an incomplete or mismatched axis. It preserves mismatch reports with state, sound and bounded calls. All raster work still runs. Corpus capture suppresses raster payloads, so this matrix has no new indexed comparison.
 
-Compared **47,922 new steps** across 23 complete workloads, including **28,647 byte-exact** states. Adding the two prior sealed pilot captures gives **93,192 compared steps**, of which **55,921** are byte-exact. Diagnostic repeats (4,636 steps), incomplete runs (10,119 paired prefix steps) and the 635 scoped UI steps are outside the cumulative total.
+Compared **47,922 new steps** across 23 complete workloads, including **28,647 byte-exact** states. Adding the two prior sealed pilot captures gives **93,192 compared steps**, of which **55,921** are byte-exact. Diagnostic repeats (4,636 steps), incomplete runs (10,119 paired prefix steps) and the 635 scoped UI steps are outside the complete-workload total.
 
 | Replay or control | Car | Opponent | Hz | Compared | Exact | First state difference |
 | --- | --- | --- | ---: | ---: | ---: | --- |
@@ -175,6 +175,8 @@ The following original captures reached the host timeout before their second epo
 
 **VERIFIED_FORMAT.** The fifteen unsupported scenarios are inventory extent failures before capture. The observed safety exits belong to platform timing and are excluded from the complete state counts. **DERIVED.** No incorrect expectation was identified in the complete replay comparator. Prior notes about uninitialized HIG tails and phase-dependent raster checkpoints apply to the separate regression families above.
 
+The later wheel, route and controller checks have separate denominators. [Scoped reruns](receipts/corpus.md).
+
 ## Reproduction
 
 ### Expanded corpus
@@ -196,7 +198,7 @@ $env:STUNTS_TEST_EXECUTABLE = (Resolve-Path $p).Path
 python -m unittest tests.test_native_ready_coverage_batch tests.test_native_ready_coverage_tools tests.test_native_ready_coverage_opponent tests.test_sdl3_replay_corpus_tools tests.test_native_ready_divergence_gameplay -v
 ```
 
-The scratch [handoff](../../build/workers/nr-corpus2/HANDOFF-NOTES.md) names the retry and reduction commands used for individual cases. `historical-validation-coverage.md` and `historical-validation-coverage.json` are copies of the inputs on `20a229a` and must be kept for the generators. Complete original references and raw native projections stay in scratch. The median throughput and completion counts come from the individual receipts.
+Use the earlier files from `20a229a` to reproduce the original selection, and the [tracked corpus receipt](receipts/corpus.md) for run scope and later checks. Complete original references and raw native projections stay in scratch. The median throughput and completion counts come from the individual receipts.
 
 ### Initial corpus and prior scoped regressions
 
@@ -266,7 +268,7 @@ foreach ($name in $scouts) {
 
 Evaluate `StateCoverage.add` over each output's `port/trace.jsonl` and inspect road base codes 68 and 69. These previews have no independent paired-state credit.
 
-The divergent reductions and exact field reproductions are in `build/workers/nr-coverage/HANDOFF-NOTES.md`.
+See the tracked [divergence probes](../../tools/native_ready/divergence/probe.py) and [corpus receipt](receipts/corpus.md) for first-field reductions.
 
 ## Native recommendation
 
@@ -274,8 +276,8 @@ Use the measured original word widths and unsigned speed-limit branches in class
 
 ## Remaining unknowns
 
-- **UNKNOWN. Original stack lifetime across callers.** Original zero-speed plane crossings can consume retained `wheelAngle` words and change vehicle trajectories. The corpus and earlier targeted caller probes establish several specific operands, and a sinking-opponent case supplies a new witness. Additional SS:BP producer observations and replay rechecks would establish which stack histories must carry across calls and epochs. Preserve the observed words and original call context as evidence. This limits a general classic trajectory parity claim.
+- **UNKNOWN. Original stack lifetime across callers.** Original zero-speed plane crossings can consume retained `wheelAngle` words and change vehicle trajectories. The corpus and later wheel-scratch probes establish several specific operands including the INT 8 overwrite on ZCT074. [Wheel reruns](determinism.md#wheel-stack-history). Additional SS:BP producer observations and replay rechecks would establish which stack histories must carry across calls and epochs. Preserve the observed words and original call context as evidence. This limits a general classic trajectory parity claim.
 - **UNKNOWN. Complete road, terrain and matchup matrix.** Surface and element samples identify reached geometry. Gcov records the observed native edges. The first stock samples were selected for short local coverage of car IDs and opponent types. Embedded track inventory supplied an additional targeted geometry cohort. The pilot data extends session duration, and the extended water control supplied a confirmed sink. Route-directed input and original physics boundary probes are needed to exercise more element paths and car-contact conditions beyond the verified LM02 crash at step 1021. Keep catalog codes and stage equivalent original fixtures. This blocks an exhaustive gameplay compatibility claim, including every car/transmission/opponent pairing and every contact path within each element.
-- **UNKNOWN. Nonzero restore targets and long live sessions.** Existing scoped playback compares pause, rewind and saved output, and stock files exercise deterministic reconstruction of long trajectories. Restoration of several nonzero checkpoints across native process sessions remains open. A fresh semantic script with the same targets, independent state snapshots before and after each seek, and resume through completion would resolve this. Preserve the format and conservative rewind behavior. This limits a full replay/restore claim, especially for new simulation rates.
+- **UNKNOWN. General restore closure and long live sessions.** Existing scoped playback compares pause, rewind and saved output, and stock files exercise deterministic reconstruction of long trajectories. The later DEFAULT controller fixture covers two nonzero seeks, live continuation and fresh-process reconstruction. Wider histories and restore closure across several saved checkpoints remain open. [Controller result](determinism.md#live-controller-and-fresh-process-replay-reconstruction). Use independent snapshots across several checkpoint targets, long compaction histories and both legacy rates to extend this claim. Preserve the format and conservative rewind behavior. This limits a full replay/restore claim, especially for new simulation rates.
 - **UNKNOWN. Audio schedule equivalence.** Every new replay retains audio differences even in byte-exact gameplay runs. Typed target and group comparisons identify the first request, while earlier pilot and result fixtures identify prehistory and terminal boundary offsets. An original callback-counter/foreground timeline rooted at playback start, followed by driver voice-state observation, would distinguish timing from content changes. Raw ordered capture and null sink are safe evidence representations. This blocks whole-audio agreement claims and leaves the state comparison usable.
 - **UNKNOWN. Alternate replay extent support and larger evidence budget.** Fifteen locally supplied community recordings use a different extent. Header and record boundaries were inventoried, and the 1.1 loader was exercised on compatible inputs. Resolve the variant with an independently grounded original loader and versioned parser before including it. Keep raw supplied files intact. The bounded observer is the throughput limit for enlarging the corpus. The new median and recorded attempt outcomes quantify that cost. Broader sampling is feasible off the shared interactive machine with matched per-run receipts. This milestone records the actual finite sample and leaves the million-step target open.

@@ -4,7 +4,7 @@ Measures historical-source readability and records each tested change against th
 
 ## Census
 
-**DERIVED.** The same lexical census measures both revisions. The per-file JSON records each file SHA-256, line count and metric for 38 C units, 40 MASM units, and their project headers and include files. The files are `build/workers/nr-source/metrics-before.json` and `metrics-after.json`.
+**DERIVED.** The same lexical census measures both revisions. The per-file JSON records each file SHA-256, line count and metric for 38 C units, 40 MASM units, and their project headers and include files. These figures describe the first publication at `7499d7d`. [Source trial receipt](receipts/source-trials.md).
 
 | Measure | Before | After | Change |
 | --- | ---: | ---: | ---: |
@@ -64,7 +64,7 @@ python tools/context.py load_18e90 --asm
 python -m unittest tests.test_native_ready_source_tools -v
 ```
 
-The metrics and trial commands operate on the current checkout. The baseline JSON and the original candidate files preserve the starting revision and inputs for the reported counts. `rescreen/results.jsonl`, `register/results.jsonl`, `record-order/results.jsonl`, and `record-order-followup/results.jsonl` hold the historical-run observations under the worker's scratch directory. The scratch site census is reproducible with `python build/workers/nr-source/site-census.py`. The proof tool ran each hand-checked source file using `python tools/promote.py --cosmetic SOURCE CANDIDATE --verify-only`. `manual.py` reproduces the one-edit sources against the corresponding pre-publication revision. `published.md` lists the real acceptance receipt for each batch.
+Run the census on each named revision to compare inputs. The tracked tools reproduce the automatic screens. The inventory and receipt summarize the directed trials and publication evidence. [Source trials](receipts/source-trials.md).
 
 ## Shared record diagnostics
 
@@ -82,18 +82,18 @@ The metrics and trial commands operate on the current checkout. The baseline JSO
 | `SHAPE2D` in `uires.c` | Eleven positions passed the named comparison. The isolated in-place declaration gate passed through `BUILT_EXACT`. |
 | `TRKOBJINFO` in `race.c` | All 30 follow-up positions compiled and passed the named comparison, including moves of `cam_idg`. Each changed COMDEF order. The isolated in-place declaration gate still passed through `BUILT_EXACT`. |
 
-**VERIFIED_SOURCE.** The order-trial notes are in the two `record-order*/results.jsonl` files. `width-controls.py` reproduces the two signedness controls and writes their OMF comparisons to `width-controls.log`. The durable staged placement failure is in `build/workers/sharedhdr/proof-g5ac32r9/proof.log`; the result JSON files in `proof-z4jmmkwl`, `proof-y1812xba`, `proof-c0_yro0o`, `proof-2_kk4lot` and `proof-4soqb14d` document the five staged passes.
+**VERIFIED_SOURCE.** The order and signedness controls compare complete OMF extents and check their first differing records. The staged passes and placement failures are summarized with the publication evidence. [Source trials](receipts/source-trials.md).
 
 A COMDEF reorder changes an object record. LINK can preserve the communal address when its first effective declaration is elsewhere. The `TRKOBJINFO` race experiment illustrates that case. Its in-place trial reordered the first COMDEF from `_cam_idg` to `_g_tdreplay16buf`, and its isolated BSS proof reported all owners `PLACED`. The complete declaration command separately checks the live tree snapshot before granting a receipt.
 
 ## Acceptance
 
 - **VERIFIED_SOURCE.** `python tools/histbuild.py` after the checkpoint publication reported `BUILT_EXACT`. The load image, the packed executable and all 2,588 ordered relocations matched. The initialized ownership was 137,978 C code bytes and 16,640 C data bytes, 30,977 ASM code bytes and 5,575 ASM data bytes, 7,576 pinned runtime code bytes and 1,192 pinned runtime data bytes, and zero raw bytes. Historical report `build/histbuild/build-20261214T235336179550Z/report.json`.
-- **VERIFIED_SOURCE.** The live `python tools/validate.py` run recorded an input-snapshot failure during fresh construction. Its test runner reported 952 passes and 19 failures, all at stale shared SDL3 build checks. See `build/workers/nr-source/validate.log`. The exactness proof in the isolated snapshot passed `HYBRID_EXACT`, all 78 independent compiler obligations, and BSS placement.
+- **VERIFIED_SOURCE.** The live `python tools/validate.py` run recorded an input-snapshot failure during fresh construction. Its test runner reported 952 passes and 19 failures, all at stale shared SDL3 build checks. [Source trials](receipts/source-trials.md). The exactness proof in the isolated snapshot passed `HYBRID_EXACT`, all 78 independent compiler obligations, and BSS placement.
 - **VERIFIED_SOURCE.** `python -m unittest tests.test_native_ready_source_tools -v` passed seven tests. The focused run including the existing shared-header and track-info layout tests passed 13 tests.
 - **VERIFIED_SOURCE.** The worker SDL3 build before the new port adapters landed linked 38 game C objects and 46 host objects with zero generated stubs. The source-only integration snapshot also rebuilt its worker-private SDL3 executable after the checkpoint publication.
-- **VERIFIED_SOURCE.** The complete `python tools/validate.py` run on the isolated source-worker snapshot passed `HYBRID_EXACT`, its independent compiler backend, and all 951 tests with zero failures and zero skips. The snapshot's 219 historical files are byte-identical to the live published historical inputs. Its port and existing test/tool tree come from the tracked integration baseline, with the nr-source tools and tests added. See `build/workers/nr-source/validate-source-only-final.log`.
-- **VERIFIED_SOURCE.** The final live `python port/build.py build --build-dir build/workers/nr-source/sdl3` succeeded with 38 game C objects, 46 host objects and zero generated stubs. The rebuilt game reached its four-tick boundary under the manual clock and dummy SDL drivers using the audio null sink. See `port-live-final.log` and `port-smoke.log`.
+- **VERIFIED_SOURCE.** The complete `python tools/validate.py` run on the isolated source-worker snapshot passed `HYBRID_EXACT`, its independent compiler backend, and all 951 tests with zero failures and zero skips. The snapshot's 219 historical files are byte-identical to the live published historical inputs. Its port and existing test/tool tree come from the tracked integration baseline, with the nr-source tools and tests added. [Source trials](receipts/source-trials.md).
+- **VERIFIED_SOURCE.** The round-one live `python port/build.py build --build-dir build/workers/nr-source/sdl3` succeeded with 38 game C objects, 46 host objects and zero generated stubs. The rebuilt game reached its four-tick boundary under the manual clock and dummy SDL drivers using the audio null sink. [Source trials](receipts/source-trials.md).
 
 ## Round 2
 
@@ -116,21 +116,21 @@ A COMDEF reorder changes an object record. LINK can preserve the communal addres
 
 | Record adoption | Publication | Evidence |
 | --- | --- | --- |
-| SPRITE in mcgawnd.c | Published | `build/workers/nr-source/r2-sprite-publish.log` |
-| SHAPE3D in trkconst.c | Published | `build/workers/nr-source/r2-final-atomic-publication-six-names.log` |
-| GAMESTATE in trkscene.c | Published | `build/workers/nr-source/r2-final-atomic-publication-six-names.log` |
-| SHAPE2D in uires.c | Published | `build/workers/nr-source/r2-final-atomic-publication-six-names.log` |
-| TRKOBJINFO in race.c | Published | `build/workers/nr-source/r2-final-atomic-publication-six-names.log` |
-| SPRITE and SHAPE2D in trackedt.c | Published | `build/workers/nr-source/r2-final-atomic-publication-six-names.log` |
+| SPRITE in mcgawnd.c | Published | [Source proof](receipts/source-trials.md) |
+| SHAPE3D in trkconst.c | Published | [Source proof](receipts/source-trials.md) |
+| GAMESTATE in trkscene.c | Published | [Source proof](receipts/source-trials.md) |
+| SHAPE2D in uires.c | Published | [Source proof](receipts/source-trials.md) |
+| TRKOBJINFO in race.c | Published | [Source proof](receipts/source-trials.md) |
+| SPRITE and SHAPE2D in trackedt.c | Published | [Source proof](receipts/source-trials.md) |
 
 The declaration-order trials produced these layout and compiler witnesses.
 
-- **VERIFIED_SOURCE.** In-place GAMESTATE and SIMD in frontend move _yrotrotveh from 215430 to 215432 and _element_min_wall from 215432 to 215430. _plncurrptr moves from 216420 to 216514 and _buf_g_path from 216424 to 216420. [Round 2 GAMESTATE proof](../../build/workers/nr-source/r2-frontend-state.log)
-- **VERIFIED_SOURCE.** The paired SIMD and TRKOBJINFO render experiment swaps _rect_num3 and _scene_idx at 221542 and 221543. The linked _rect_num3 operands at 40980 and 40899 also change. [Render declaration proof](../../build/workers/nr-source/r2-render-simd-info.log)
-- **VERIFIED_SOURCE.** The combined uires SHAPE2D and SPRITE experiment swaps _musicfile and _mouse_ptr_cursor at 213856 and 213860. Their linked operands at 101965 and 104554 move with them. [UI declaration proof](../../build/workers/nr-source/r2-uires-full.log)
-- **VERIFIED_SOURCE.** The in-place trkconst SHAPE3D substitution changes the PUBDEF order at OMF record 13. Its staged payload, fixups, full real-link placement and packed file match. Forty header-placement controls retain a raw OBJ difference. [PUBDEF controls](../../build/workers/nr-source/r2-trkconst-pubdef.log)
-- **VERIFIED_SOURCE.** Shared GAMESTATE in render with explicit unsigned byte reads changes the first COMDEF from _scene_idx to _brav. Shared TRKOBJINFO in trkscene with explicit unsigned reads and the same camera pointer arm changes the first COMDEF from _ywhlang to _ancv2. Both preserve the named object comparison. [Width-preserving controls](../../build/workers/nr-source/r2-record-widths.log)
-- **VERIFIED_SOURCE.** Explicit shared member mapping changes the carsim GAMESTATE object's UNIT_TEXT at offset 20525. The mapped frontend SHAPE2D trial changes UNIT_TEXT at offset 2014. [GAMESTATE aliases](../../build/workers/nr-source/r2-record-aliases.log) · [SHAPE2D aliases](../../build/workers/nr-source/r2-record-members.log)
+- **VERIFIED_SOURCE.** In-place GAMESTATE and SIMD in frontend move _yrotrotveh from 215430 to 215432 and _element_min_wall from 215432 to 215430. _plncurrptr moves from 216420 to 216514 and _buf_g_path from 216424 to 216420. [Round 2 GAMESTATE proof](receipts/source-trials.md)
+- **VERIFIED_SOURCE.** The paired SIMD and TRKOBJINFO render experiment swaps _rect_num3 and _scene_idx at 221542 and 221543. The linked _rect_num3 operands at 40980 and 40899 also change. [Render declaration proof](receipts/source-trials.md)
+- **VERIFIED_SOURCE.** The combined uires SHAPE2D and SPRITE experiment swaps _musicfile and _mouse_ptr_cursor at 213856 and 213860. Their linked operands at 101965 and 104554 move with them. [UI declaration proof](receipts/source-trials.md)
+- **VERIFIED_SOURCE.** The in-place trkconst SHAPE3D substitution changes the PUBDEF order at OMF record 13. Its staged payload, fixups, full real-link placement and packed file match. Forty header-placement controls retain a raw OBJ difference. [PUBDEF controls](receipts/source-trials.md)
+- **VERIFIED_SOURCE.** Shared GAMESTATE in render with explicit unsigned byte reads changes the first COMDEF from _scene_idx to _brav. Shared TRKOBJINFO in trkscene with explicit unsigned reads and the same camera pointer arm changes the first COMDEF from _ywhlang to _ancv2. Both preserve the named object comparison. [Width-preserving controls](receipts/source-trials.md)
+- **VERIFIED_SOURCE.** Explicit shared member mapping changes the carsim GAMESTATE object's UNIT_TEXT at offset 20525. The mapped frontend SHAPE2D trial changes UNIT_TEXT at offset 2014. [GAMESTATE aliases](receipts/source-trials.md) · [SHAPE2D aliases](receipts/source-trials.md)
 
 **VERIFIED_SOURCE.** The 80 original-name leads were submitted to the rename proof in batches of five. The per-name statuses retain the exact object, link or preflight witness. [Name registry](data/original-names.json)
 
@@ -141,17 +141,9 @@ The declaration-order trials produced these layout and compiler witnesses.
 | proof-error | 1 |
 | refused | 4 |
 
-**VERIFIED_SOURCE.** The 69 starting category-6 sites received concrete trials. Published proofs resolved 22 sites from the full residual inventory, and 31 current entries remain in category 6. The retained rows include each attempted declaration and its first observed difference. The expression screen also tested temporary inlining, a wheel retry loop, a table offset and shifted accumulators. [Residual inventory](data/residual-steering.json), [Expression trials](../../build/workers/nr-source/round2/construct-probes/results.jsonl)
+**VERIFIED_SOURCE.** The 69 starting category-6 sites received concrete trials. Published proofs resolved 22 sites from the full residual inventory, and the round-two snapshot retained 31 category-6 entries. The retained rows include each attempted declaration and its first observed difference. The expression screen also tested temporary inlining, a wheel retry loop, a table offset and shifted accumulators. [Residual inventory](data/residual-steering.json), [Expression trials](receipts/source-trials.md)
 
 ```powershell
-python build/workers/nr-source/round2/probe-residual.py
-python build/workers/nr-source/round2/probe-prototypes.py
-python build/workers/nr-source/round2/probe-placement.py
-python build/workers/nr-source/round2/probe-record-members.py
-python build/workers/nr-source/round2/probe-record-widths.py
-python build/workers/nr-source/round2/probe-constructs.py
-python build/workers/nr-source/round2/probe-byte-declarations.py
-python build/workers/nr-source/round2/probe-names.py
 python -m tools.native_ready.source.metrics --output build/workers/nr-source/metrics-after.json
 ```
 
@@ -173,21 +165,21 @@ oracle: load image True packed EXE True relocation positions 2588 / 2588 exact b
 STATUS: BUILT_EXACT
 ```
 
-The SDL3 worker build linked 38 game C objects and 46 host objects with zero stubs after the port adapter changed. The four-tick headless smoke passed. Both optional replay regressions passed separately with the fresh worker executable. The complete live gate still reports failures from stale default SDL3 artifacts, outdated source-name and record fixtures, and separate host probe overlays. [Per-test triage](../../build/workers/nr-source/round2/validation-summary.md), [Worker handoff](../../build/workers/nr-source/HANDOFF-NOTES.md)
+The SDL3 worker build linked 38 game C objects and 46 host objects with zero stubs after the port adapter changed. The four-tick headless smoke passed. Both optional replay regressions passed separately with the fresh worker executable. The round-two live source-worker gate reported failures involving stale default SDL3 artifacts and integration fixtures. The subsequent round-three integration passed its own gate. [Source trials](receipts/source-trials.md), [integration receipt](receipts/integration.md).
 
-## Round 3
+## Round 3 and declaration follow-up
 
-**VERIFIED_SOURCE.** The baseline has 152 C gotos across eight files. The audit identifies each function, target, original source line, and native replacement. It compiled 73 distinct generated candidates using `promote.py --cosmetic --verify-only`. A trial can cover several edges in a shared function. Local experiments try early exits, guarded regions, existing loop continuations, and short loops. The 25 multi-entry function dispatch experiments use a loop and switch and record each affected edge. Linear disassembly of the compiled function extent provides a diagnostic for jump form and block placement. The complete pinned object comparison determines acceptance. [Census and trials](../../build/workers/nr-source/round3/goto/sites.json), [first changed object and jump witnesses](../../build/workers/nr-source/round3/goto/witnesses.jsonl)
+**VERIFIED_SOURCE.** The baseline has 152 C gotos across eight files. The audit identifies each function, target, original source line, and native replacement. It compiled 73 distinct generated candidates using `promote.py --cosmetic --verify-only`. A trial can cover several edges in a shared function. Local experiments try early exits, guarded regions, existing loop continuations, and short loops. The 25 multi-entry function dispatch experiments use a loop and switch and record each affected edge. Linear disassembly of the compiled function extent provides a diagnostic for jump form and block placement. The complete pinned object comparison determines acceptance. [Census and trials](receipts/source-trials.md), [first changed object and jump witnesses](receipts/source-trials.md)
 
-**VERIFIED_SOURCE.** The published control-flow batch removes 15 gotos from `game/frontend.c`, `game/polygon.c`, `game/render.c`, `game/trackedt.c`, `game/trkscene.c`. The polygon insertion scan becomes a single pre-test loop and keeps the original short-circuit order for the index, remaining-steps decrement and depth check. The menu wait is post-tested, and the menu exit still tears down its window before returning. Grouped experiments for the track-editor palette show the simpler combined condition changes the object. The single-pass region retains the historical result. [Grouped proof log](../../build/workers/nr-source/r3-goto-groups.log)
+**VERIFIED_SOURCE.** The published control-flow batch removes 15 gotos from `game/frontend.c`, `game/polygon.c`, `game/render.c`, `game/trackedt.c`, `game/trkscene.c`. The polygon insertion scan becomes a single pre-test loop and keeps the original short-circuit order for the index, remaining-steps decrement and depth check. The menu wait is post-tested, and the menu exit still tears down its window before returning. Grouped experiments for the track-editor palette show the simpler combined condition changes the object. The single-pass region retains the historical result. [Grouped proof log](receipts/source-trials.md)
 
-**VERIFIED_SOURCE.** The declaration pass screened all 61 per-file views and all 40 block-scope extern declarations. Nine extern declarations moved in `game/uires.c` through the live complete-image, real-link BSS and packed-file declarations proof. The grouped renderer move changes UNIT_TEXT at offset 7161 from 158 to 223. Other individual trials show external table or COMDEF changes, including `_rectclip` to `_rotpr` at COMDEF index 19. The inventory includes the placement trial and witness for each declaration. [Declaration trials](../../build/workers/nr-source/round3/steering/results.jsonl)
+**VERIFIED_SOURCE.** The declaration pass screened all 61 per-file views and all 40 block-scope extern declarations. Nine extern declarations moved in `game/uires.c` through the live complete-image, real-link BSS and packed-file declarations proof. The grouped renderer move changes UNIT_TEXT at offset 7161 from 158 to 223. Other individual trials show external table or COMDEF changes, including `_rectclip` to `_rotpr` at COMDEF index 19. The inventory includes the placement trial and witness for each declaration. [Declaration trials](receipts/source-trials.md)
 
-**VERIFIED_SOURCE.** The combined declaration proof published `include/resloc.h` with the nine UI extern moves. The header declares `locate_shape_fatal` and replaces the per-file declarations at their existing slots in `game/uires.c`, `game/race.c`, `game/trackedt.c`, `game/trkscene.c`, `lib/reslook.c`, and `lib/startup.c`. The five header-only consumers preserved their complete raw objects in a separate promotion batch. The earlier `audioeng.c` control changed raw OBJ offset 2843 from 240 to 50. The current renderer control reproduced the `UNIT_TEXT[7161]` mismatch. [UI and header proof](../../build/workers/nr-declare/uires-publish.log), [header consumer proof](../../build/workers/nr-declare/resloc-consumers-publish.log), [renderer control](../../build/workers/nr-declare/render-control.log)
+**VERIFIED_SOURCE.** The combined declaration proof published `include/resloc.h` with the nine UI extern moves. The header declares `locate_shape_fatal` and replaces the per-file declarations at their existing slots in `game/uires.c`, `game/race.c`, `game/trackedt.c`, `game/trkscene.c`, `lib/reslook.c`, and `lib/startup.c`. The five header-only consumers preserved their complete raw objects in a separate promotion batch. The earlier `audioeng.c` control changed raw OBJ offset 2843 from 240 to 50. The current renderer control reproduced the `UNIT_TEXT[7161]` mismatch. [UI and header proof](receipts/source-trials.md), [header consumer proof](receipts/source-trials.md), [renderer control](receipts/source-trials.md)
 
-**VERIFIED_SOURCE.** All 31 prior unresolved sites received a new trial. 23 current inventory entries remain in category 6. The typed-interface controls distinguish changes in declaration placement from conversion or ABI questions. Replacing the opaque GAMESTATE tail byte with a one-byte unsigned array preserves the reviewed objects. Its semantic role still needs evidence. [Unresolved controls](../../build/workers/nr-source/round3/unresolved/results.jsonl)
+**VERIFIED_SOURCE.** All 31 prior unresolved sites received a new trial. 23 current inventory entries remain in category 6. The typed-interface controls distinguish changes in declaration placement from conversion or ABI questions. Replacing the opaque GAMESTATE tail byte with a one-byte unsigned array preserves the reviewed objects. Its semantic role still needs evidence. [Unresolved controls](receipts/source-trials.md)
 
-**VERIFIED_SOURCE.** There were 117 automated scalar and temporary trials. Reviewed casts use an existing assignment conversion, ordinary arithmetic promotion, a call parameter conversion, or an already unsigned table index. The `movesim` replay byte, the crash-state pointer and the horizontal plane distance now have role-based names. The split replay temporary changes the complete object even though the two roles are disjoint in source. The metric counts occurrences, including assembly names. The Round 3 C baseline contains 80 temporary-name occurrences. [Expression trials](../../build/workers/nr-source/round3/expressions/results.jsonl), [directed controls](../../build/workers/nr-source/round3/directed/results.json)
+**VERIFIED_SOURCE.** There were 117 automated scalar and temporary trials. Reviewed casts use an existing assignment conversion, ordinary arithmetic promotion, a call parameter conversion, or an already unsigned table index. The `movesim` replay byte, the crash-state pointer and the horizontal plane distance now have role-based names. The split replay temporary changes the complete object even though the two roles are disjoint in source. The metric counts occurrences, including assembly names. The Round 3 C baseline contains 80 temporary-name occurrences. [Expression trials](receipts/source-trials.md), [directed controls](receipts/source-trials.md)
 
 | Measure | Round 3 before | Round 3 after |
 | --- | ---: | ---: |
@@ -202,15 +194,9 @@ The SDL3 worker build linked 38 game C objects and 46 host objects with zero stu
 | Matching comment markers | 169 | 163 |
 | Register declarations | 122 | 122 |
 
-The exact source vectors and evidence are reproducible from the Round 2 checkout. Once a batch has published, the frozen candidates and receipts retain its comparison.
+The after column includes the declaration follow-up at `6425164`. The tracked metrics command reproduces the lexical census, and the trial receipt identifies the earlier candidate inputs and observations. [Source trials](receipts/source-trials.md).
 
 ```powershell
-python build/workers/nr-source/round3/goto_audit.py --dispatch --verify
-python build/workers/nr-source/round3/goto_witness.py
-python build/workers/nr-source/round3/goto_groups.py
-python build/workers/nr-source/round3/steering_audit.py
-python build/workers/nr-source/round3/unresolved_controls.py
-python build/workers/nr-source/round3/expression_screen.py
 python -m tools.native_ready.source.metrics --output build/workers/nr-source/round3/metrics-after.json
 ```
 
@@ -228,7 +214,7 @@ oracle: load image True packed EXE True relocation positions 2588 / 2588 exact b
 STATUS: BUILT_EXACT
 ```
 
-The full gate and port build observations are in the worker handoff. [Handoff](../../build/workers/nr-source/HANDOFF-NOTES.md)
+The preceding logs are scoped to the source-worker run before the declaration replay. Later integration and final validation are tracked separately. [Gate status](STATUS.md).
 
 ## Native recommendation
 

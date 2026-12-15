@@ -2,16 +2,14 @@
   "schema": "stunts-native-ready-remaining-unknowns-v1",
   "snapshot": {
     "date": "2026-12-15",
-    "repository_head": "c0ef9cc",
-    "determinism": "c2f18cb",
-    "source_quality_and_residual_steering": "7499d7d",
-    "coverage_baseline": "8b036f4",
-    "note": "Workstream snapshot before round 3 determinism corpus and round 2 source reports were available. Isolated divergence repairs have their own receipts."
+    "repository_head": "aecd148",
+    "corpus_baseline": "65fafb2",
+    "note": "Wave-4 scoped evidence. Later reruns carry separate populations. Final validation is tracked in STATUS.md."
   },
   "path_base": "docs/native-ready/",
-  "open_count": 45,
+  "open_count": 44,
   "counts_by_impact_class": {
-    "simulation correctness": 7,
+    "simulation correctness": 6,
     "physics": 5,
     "determinism": 6,
     "portability": 4,
@@ -25,70 +23,69 @@
     {
       "id": "SC-01",
       "impact_class": "simulation correctness",
-      "unknown": "Other stale wheelAngle and wheel-height producers at zero advance or fifth wall retry.",
+      "unknown": "Wheel scratch beyond measured synchronous writers and the observed INT 8 overwrite.",
       "why_it_matters": "Caller residue can change shock response, pose and a later crash trajectory.",
       "evidence": [
-        "physics-model.md#remaining-unknowns",
-        "validation-coverage.md#difference-classification",
-        "../../build/workers/nr-divergence/REPORT.md"
+        "determinism.md#wheel-stack-history",
+        "validation-coverage.md#representative-corpus",
+        "receipts/corpus.md"
       ],
-      "investigations": "ZCT053 reaches stale angle reads at step 2992. ZCT049's airborne player retry was reduced and verified, including old height words and low-word tripling. Grounded, AI and checkpoint callers are only partly bounded.",
-      "resolution": "Trace original SS:BP writers and incoming SI for stationary penetration, repeated walls and grounded, opponent and checkpoint callers. Compare first unequal shock/angle operands.",
+      "investigations": "ZCT049 isolates the fifth-retry wheel-height path. The explicit synchronous wheel path matches ZCT053 23,978/23,978 and ZCT077 2,202/2,202. ZCT074 at 30,000 cycles matches 2,766/3,686 and first differs at playback 924 after INT 8 saves ES. The 31,000-cycle control matches throughout. The corpus ZCT013 has the same zero-step signature, with no documented full post-fix rerun.",
+      "resolution": "Compare full ZCT013 epochs on the integrated adapter and trace remaining SS:BP writers and incoming SI across stationary/repeated wall and checkpoint callers. Define profile-specific interrupt residue only with an independent trace.",
       "native_impact": "Needed for exceptional classic crash and replay equivalence.",
-      "conservative_representation": "Safe to carry captured or explicitly derived scratch values. Host uninitialized reads and universal zero-fill lack a contract.",
-      "milestone_block": "Blocks broad exceptional-contact parity. The two measured repairs can be used now.",
+      "conservative_representation": "Represent validated numeric scratch values explicitly and declare unmeasured contexts unsupported for strict parity.",
+      "milestone_block": "M1 broad exceptional-contact parity.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
     {
       "id": "SC-02",
       "impact_class": "simulation correctness",
-      "unknown": "Missing-successor behavior in other arena layouts and extreme route cache capacity.",
+      "unknown": "Missing successors with other predecessor and tail values, and maximum route extent.",
       "why_it_matters": "The -1 pseudo-node can change penalty recovery and race completion. A full 900-node sequence can write sentinels beyond td3.",
       "evidence": [
-        "track-model.md#route-data-across-storage-extents",
-        "determinism.md#cross-object-reads-and-port-parity",
-        "../../build/workers/nr-divergence/REPORT.md"
+        "route-heap.md#missing-successor",
+        "route-heap.md#sequence-guards"
       ],
-      "investigations": "15 primary dead ends were found. Machine probes observed the mark[-1] alias. ZCT076 demonstrates the wrapped word at trakdata:FFFE is 0 for one AD15 layout. A synthetic counterexample changes the outcome. The 901-word td3 bound was audited.",
-      "resolution": "Capture predecessor bytes, the wrapped word and first recovery state near the other dead ends, with different drivers and heap histories. Exercise a maximum-size route with guarded cache spans.",
+      "investigations": "ZCT076 establishes the wrapped zero successor in the measured AD15 case. Wave 4 checked two searches per session and perturbed the wrapped word alone. The producer of a prior marker and live 899/900-node aero consumers remain open.",
+      "resolution": "Watch prior marker writes across pause/reload and try a full tape with a nonzero trailing byte plus guarded maximum-node course.",
       "native_impact": "A blanket terminal edge changes a measured finish. Capacity must include explicit sentinels.",
       "conservative_representation": "Safe to model a bounded classic pseudo-node and recorded words or use a named clean terminal-edge policy. Keep host indices checked.",
-      "milestone_block": "Blocks general dead-end and extreme-route equivalence.",
+      "milestone_block": "M1 arbitrary layout and M4 broader authoring parity.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
     {
       "id": "SC-03",
       "impact_class": "simulation correctness",
-      "unknown": "Opponent branch spill bytes outside captured allocation histories.",
+      "unknown": "Route costs for unmeasured allocation histories and the PMIN in-place discrepancy.",
       "why_it_matters": "A few incidental bytes choose different forks before car motion begins.",
       "evidence": [
-        "track-model.md#route-data-across-storage-extents",
-        "determinism.md#opponent-capture-bounds"
+        "route-heap.md#one-track-two-opponent-routes",
+        "data/route-heap.json"
       ],
-      "investigations": "Machine perturbation flipped a fork. The follow-up matched observed 256-entry route-cost tables by reconstructing archive suffix and surviving packed input, with observed fill 9.",
-      "resolution": "Capture archive allocation and selected td3 across alternate resource sets, cache histories and heap states.",
+      "investigations": "The JAGU replacement matches 256 costs and 650/650 drive states after projecting the prior car archive. PMIN in-place reload differs at 157 costs in both driver captures although measured routes and drives agree.",
+      "resolution": "Trace high-arena last writers and test different car pairs, cache hits and repeated menu cycles.",
       "native_impact": "Run a versioned classic profile. Keep route costs distinct from the 16 speed-class entries.",
-      "conservative_representation": "Safe to retain the archive with explicit captured tail values. Fill 9 is scoped to the observed starts.",
-      "milestone_block": "Blocks exact fork choice for arbitrary DOS histories.",
+      "conservative_representation": "Persist measured resolved costs or use the named bounded compatibility profile.",
+      "milestone_block": "M1 arbitrary historical layout parity.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
     {
       "id": "SC-04",
       "impact_class": "simulation correctness",
-      "unknown": "Driving effect of two-row auxiliary geometry on row 29.",
+      "unknown": "Live row-29 child collision with a nonzero CHHT FAR offset.",
       "why_it_matters": "An audio-resource offset can change body/obstacle collision geometry without changing wheel-plane geometry.",
       "evidence": [
-        "collision-model.md#remaining-unknowns",
-        "determinism.md#cross-object-reads-and-port-parity"
+        "route-heap.md#last-row-child",
+        "data/route-heap.json"
       ],
-      "investigations": "Original machine offset perturbation moved both Z points. Stock race and title audio states were sampled, and a native isolated check exercised the explicit offset.",
-      "resolution": "Drive a legal row-29 child in original replays with different audio-loading histories. Compare auxiliary transforms and collision events.",
+      "investigations": "Wave 4 exercised last-row child lookup and owned offset controls. No tested live race kept a nonzero CHHT offset through contact.",
+      "resolution": "Trace alternate mappings through first contact, including an FD child, and compare the selected obstacle and crash result.",
       "native_impact": "A deterministic classic session may need the CHHT offset as compatibility data.",
       "conservative_representation": "Safe to pass the word explicitly or reject the unsupported case. Reading an unrelated pointer is unsafe.",
-      "milestone_block": "Blocks exact parity on affected boundary layouts.",
+      "milestone_block": "M1 arbitrary-layout collision parity.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
@@ -108,23 +105,6 @@
       "native_impact": "Keep typed raw slots on the compatibility boundary and simplify only after observed-state checks.",
       "conservative_representation": "Safe to preserve full initialized byte extents and their established copy rules.",
       "milestone_block": "Blocks deletion of relevant spans from a fully faithful checkpoint, and features depending on still-unclassified sites.",
-      "status": "unknown",
-      "blocks_named_milestone": true
-    },
-    {
-      "id": "SC-06",
-      "impact_class": "simulation correctness",
-      "unknown": "Producer and reachability of game_inputmode 2.",
-      "why_it_matters": "Its special branches can alter handling. This is separate from outer replay play mode 2.",
-      "evidence": [
-        "simulation-boundary.md#remaining-unknowns",
-        "timestep-analysis.md#remaining-unknowns"
-      ],
-      "investigations": "Source and ordinary fixtures reveal readers and only 0/1 assignments for the inner mode. Transport demand tests establish a different replay clock path.",
-      "resolution": "Watch writes to the original field across less common modes and exercise special transport settings with a timeout.",
-      "native_impact": "Retain the typed raw state and known conditional branches in legacy mode.",
-      "conservative_representation": "Safe to round-trip the raw value with explicit dispatch.",
-      "milestone_block": "Blocks claims covering the special inner mode.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
@@ -217,54 +197,52 @@
     {
       "id": "PH-05",
       "impact_class": "physics",
-      "unknown": "Higher-rate coupled suspension, penetration, contact timing and feasible production rate.",
+      "unknown": "Enhanced contact/suspension policy and production frequency.",
       "why_it_matters": "More solves can repeat impulses, shift finish order and alter RNG draws even if free flight agrees.",
       "evidence": [
         "enhanced-physics-feasibility.md",
-        "timestep-analysis.md"
+        "data/enhanced-contacts.json"
       ],
-      "investigations": "Isolated shock, steering, quantization, flight and slab controls bracket some errors. Full-car coupled response, hardware cost and competitive equivalence are unvalidated.",
-      "resolution": "Collect per-wheel ramp, loop, landing, simultaneous contact and long-rest trajectories. Compare events and CPU across candidate rates and builds, then decide acceptable feel and scoring rules.",
+      "investigations": "Wave 4 measures original 10/20 Hz coupled landing and simultaneous impact, and compares 40/60/120/240 Hz candidate policies with 20 Hz control cadence. The fixtures expose order and RNG changes at a tie.",
+      "resolution": "Compare a wider suspension/rest/contact corpus and cross-platform runs with the selected event and iteration policies before choosing a frequency.",
       "native_impact": "Keep enhanced solver opt-in and version its arithmetic, input cadence, replay and scoring.",
       "conservative_representation": "Safe to retain canonical tick and contact decisions while testing fractional travel.",
-      "milestone_block": "Blocks free-running enhanced suspension and enhanced default selection.",
+      "milestone_block": "M5 production solver/rate choice.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
     {
       "id": "DE-01",
       "impact_class": "determinism",
-      "unknown": "Minimal checkpoint state, nonzero multi-seek restore and full live-session closure.",
+      "unknown": "Minimal checkpoint state and restore closure beyond the measured DEFAULT controller history.",
       "why_it_matters": "A snapshot can match vehicle motion while losing RNG, stage, score, modal controls or presentation continuity.",
       "evidence": [
-        "state-ownership.md#continuation-candidate",
-        "determinism.md#fresh-process-continuation",
-        "replay-model.md#remaining-unknowns",
-        "validation-coverage.md#remaining-unknowns"
+        "determinism.md#live-controller-and-fresh-process-replay-reconstruction",
+        "data/controller-closure.json",
+        "state-ownership.md"
       ],
-      "investigations": "Omission trials isolate live RNG, gate angle and elapsed history. Original pause/rewind and paired playback establish limited controls. Compaction, pending analog input, dynamic settings and fresh-process nonzero seeking remain.",
-      "resolution": "Compare uninterrupted and independently reinitialized runs at multiple nonzero checkpoints across a crash, staging, compaction, pause and terminal callbacks. Perturb controller, cache and indirect reads independently.",
+      "investigations": "The paired controller closes 678 live/seek commits including two nonzero seeks, a byte-identical save and all 637 fresh-process reconstructed steps. Stage counts and input sampling still differ at a measured transition. Earlier omission probes identify live Kevin and gate state.",
+      "resolution": "Repeat several saved checkpoints, rates, histories and stage-to-live cadence in fresh processes. Remove candidate fields one at a time against the sealed comparison.",
       "native_impact": "Persist a conservative upper-bound state and rebuild bindings with verified invalidation. Do not equate forward continuation with whole-session restoration.",
       "conservative_representation": "Safe to preserve full raw legacy checkpoint plus explicit live state, tape and ring.",
-      "milestone_block": "Blocks minimal-state deletion and arbitrary full-session restore claims.",
+      "milestone_block": "M2 general live/replay closure. The measured DEFAULT history is available.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
     {
       "id": "DE-02",
       "impact_class": "determinism",
-      "unknown": "Real long-10-Hz DOS overwrite effects and follow-on seeks.",
+      "unknown": "Downstream long-10-Hz restore and repeated tape compaction.",
       "why_it_matters": "Slot 20 can overwrite arena resources and later slots reach other allocations.",
       "evidence": [
-        "replay-model.md#remaining-unknowns",
-        "timestep-analysis.md#remaining-unknowns",
-        "determinism.md#cross-object-reads-and-port-parity"
+        "replay-model.md",
+        "data/checkpoint-window.json"
       ],
-      "investigations": "Source and synthetic slot-20 probes show the extent. Native allocation addresses were read before stepping and the bounded extension passed a long replay. The actual original overwrite consequences are unobserved.",
-      "resolution": "Watch original allocations and writes beyond frame 6000, including seeks/compaction and different drivers.",
+      "investigations": "Locked machine guards measure the historical overwrite past the original checkpoint allocation and one compaction through frame 12,001. Their bounded writes do not establish later seek outcomes.",
+      "resolution": "Capture a long original under write guards, seek after overwritten slots, and compare repeated compaction with explicit elapsed and RNG state.",
       "native_impact": "An explicit extended ring protects playback without speculating about corrupted guest state.",
       "conservative_representation": "Safe to preserve the tape and size owned storage. Replaying a raw write into host objects is unsafe.",
-      "milestone_block": "Blocks exact long 10 Hz original-session equivalence.",
+      "milestone_block": "M2 full long legacy session equivalence.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
@@ -288,38 +266,35 @@
     {
       "id": "DE-04",
       "impact_class": "determinism",
-      "unknown": "Original physical clocks, live transition ordering and device-sampling behavior.",
+      "unknown": "Physical controller/wheel calibration, multi-source sampling and original hardware clocks.",
       "why_it_matters": "A fixed tape avoids physical PIT/IRQ cadence, sampled controls and the live starting adjustment.",
       "evidence": [
-        "determinism.md#remaining-unknowns",
-        "audio-and-input.md#remaining-unknowns",
-        "physics-experiments.md#remaining-unknowns",
-        "../unresolved.md"
+        "audio-and-input.md#device-neutral-live-script",
+        "data/live-input-script.json",
+        "data/controller-closure.json"
       ],
-      "investigations": "Source pins callback order and timer divider. DOSBox-X measures bounded deadlines and 20 Hz in legacy runs. Analog conversion is machine-tested. Manual-clock replay matrices and legacy live/IRQ probes leave inherited PIT state, INT 8 chaining, IVT lifecycle/counts, physical joystick and overlapping producers open.",
-      "resolution": "Capture original live starts on generated courses with real PIT/divider and keyboard/mouse/joystick traces, including slow machines, input-mode changes and inactive-to-active controls. Compare latched bytes and first commits.",
+      "investigations": "Device-neutral fixtures compare pedal/key priority, reversal, ring wrap and pause/focus behavior. DEFAULT closes a real mouse script. Eligible callback opportunities and BIOS chaining were separated.",
+      "resolution": "Measure physical calibration and mixed-input timing while checking finalized bytes and pending flags in original and host. Measure original PIT/IRQ on hardware for that profile.",
       "native_impact": "Use a logical clock and finalized input contract. Treat live setup as its own test milestone.",
       "conservative_representation": "Safe to keep recorded inputs and explicit mode/start policy.",
-      "milestone_block": "Blocks historical real-time and physical device fidelity, and general replay-to-live equivalence.",
+      "milestone_block": "M2 broader input profiles and M4 hardware clock claims.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
     {
       "id": "DE-05",
       "impact_class": "determinism",
-      "unknown": "Audio request interleaving and real-device scheduling independence beyond the tested cases.",
+      "unknown": "Audio request interleaving, full driver state, PCM and physical device scheduling.",
       "why_it_matters": "Response timing differs even on state-exact tapes. Real host tune and callback order can change audio/UI observations.",
       "evidence": [
-        "validation-coverage.md#remaining-unknowns",
-        "audio-and-input.md#input",
-        "determinism.md#remaining-unknowns",
-        "../../build/workers/nr-divergence/REPORT.md"
+        "audio-and-input.md#callback-timing-on-the-shortest-opponent-tape",
+        "data/audio-sequence-agreement.json"
       ],
-      "investigations": "Null, dummy, disabled and scoped device runs separate gameplay from sound. Target elapsed words, raw request groups and driver sequences still differ. Later captures isolate snd_tick_clock on two tapes. Finite tests leave real display refresh and load open.",
-      "resolution": "Capture original callback and foreground timeline from entry, including voice states and completion. Pair controlled tapes with real refresh, device/buffer stress and UI boundary runs.",
+      "investigations": "The ninth target word is sampled elapsed callback time. On the short opponent fixture measured counts explain the first difference and callbacks can interleave with foreground engine binding. The wrapped E6 and PC15 crash checks expose selected start, return and completion boundaries.",
+      "resolution": "Compare interrupt/foreground order and logical driver state across wider UI, opponent and crash fixtures. Capture chip state/PCM and real output separately.",
       "native_impact": "Separate audio, display, raw schedule and gameplay verdicts. Include callbacks and RNG effects if migrating the original UI controller.",
       "conservative_representation": "Safe to keep ordered raw events and run active driver logic into a null sink.",
-      "milestone_block": "Blocks full sound parity and broad live async isolation signoff.",
+      "milestone_block": "M4 complete logical/driver/PCM equivalence.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
@@ -464,18 +439,18 @@
     {
       "id": "AS-04",
       "impact_class": "asset interpretation",
-      "unknown": "Unused or partially typed SIMD data and opponent path semantics.",
+      "unknown": "Unconsumed SIMD fields and broad opponent path/resource semantics.",
       "why_it_matters": "New vehicle or AI asset authoring needs meanings that stock decode alone cannot establish.",
       "evidence": [
-        "canonical-types.md#remaining-unknowns",
-        "asset-formats.md#remaining-unknowns",
-        "track-model.md#route-data-across-storage-extents"
+        "asset-formats.md",
+        "data/asset-dependency-graph.json",
+        "canonical-types.md#remaining-unknowns"
       ],
-      "investigations": "Complete tuning copies and variant extents are established. SIMD bytes 1, A3, A6..B3 and residual BE..C7 remain partly opaque, with BE..BF proven water grip. Opponent path span is known and audited route weighting uses sped.",
-      "resolution": "Trace remaining SIMD fields and path consumers with controlled asset perturbations or independent producers.",
+      "investigations": "The decoder exposes six signed grip words with water at 0xBE, and original update_grip yields 749 on mixed water. The dependency graph establishes bindings for DEFAULT and two cars, including original plane/wall selection.",
+      "resolution": "Trace remaining opaque fields and variant collision/resource binds on additional cars and alternate asset banks.",
       "native_impact": "Load known parameters and keep opaque data available for future tooling.",
-      "conservative_representation": "Safe to preserve every original byte, with six typed grip slots.",
-      "milestone_block": "Blocks full custom vehicle and opponent authoring semantics.",
+      "conservative_representation": "Keep 0xC0..0xC7 and remaining opaque bytes as raw fields alongside typed tuning.",
+      "milestone_block": "M1 broad asset extension or alternate bindings.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
@@ -571,17 +546,17 @@
     {
       "id": "RE-01",
       "impact_class": "rendering",
-      "unknown": "Ordering graph across coplanar faces, intersecting volumes and extended tile visibility.",
+      "unknown": "Ordering beyond measured layer witnesses, especially widened tile visibility.",
       "why_it_matters": "Simple depth tests can reverse the legacy winner at a seam, road, pipe or overlay.",
       "evidence": [
-        "rendering-semantics.md#stock-counterexamples-to-depth-only-drawing",
-        "scene-construction.md#remaining-unknowns"
+        "rendering-semantics.md#locked-ordering-and-coverage-samples",
+        "data/render-order-witnesses.json"
       ],
-      "investigations": "Static scene and stock coplanar witnesses show exact placement and precedence cases. The original 23-tile walk and lateral extension are known.",
-      "resolution": "Capture scene IDs and primitive winners around seams, tunnels, loops and long-distance overlaps over camera sweeps.",
+      "investigations": "Original primitive IDs, direction masks, queue keys and emission order establish DEFAULT hill/pavement/stripe, pipe and wheel witnesses. Pattern and concavity cases quantify coverage.",
+      "resolution": "Collect seam/overlap order over a widened-view corpus and compare prospective passes by pixel and primitive IDs.",
       "native_impact": "Use explicit layers, authored order and ordered compatibility composition.",
       "conservative_representation": "Safe to retain authored sequence and original view reference.",
-      "milestone_block": "Blocks unrestricted single-depth visual parity.",
+      "milestone_block": "M3 arbitrary-view GPU parity.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
@@ -640,34 +615,35 @@
     {
       "id": "CA-01",
       "impact_class": "cameras",
-      "unknown": "Classic camera placement across extreme terrain and view singularities.",
+      "unknown": "Camera clearance across extreme terrain and unmeasured singular caller residues.",
       "why_it_matters": "Cockpit, chase and external cameras can choose a different eye or orientation at jumps, banks and inverted/vertical poses.",
       "evidence": [
-        "cameras-and-interpolation.md#remaining-unknowns",
-        "determinism.md#cross-object-reads-and-port-parity"
+        "cameras-and-interpolation.md",
+        "data/camera-machine-samples.json"
       ],
-      "investigations": "Flat and elevated planes and one roll inversion were probed, with known polar-origin behavior. General footprints were not swept.",
-      "resolution": "Compare original camera inputs, runtime plane and final eye/matrix on ramps, high banks, loop inversions and F3 near vertical.",
+      "investigations": "Wave 4 captures original DEFAULT ramp/bank F2 and exactly vertical F3, including plane, unclamped/clamped eye, matrix and listener. The sampled vertical case has AX zero, and separate machine calls demonstrate preservation of distinct incoming AX.",
+      "resolution": "Capture alternate banks, inverted poses and real caller histories around the singularity.",
       "native_impact": "Carry exact endpoint poses and use a read-only query interface.",
       "conservative_representation": "Safe to keep raw endpoints and explicit cut epochs.",
-      "milestone_block": "Blocks arbitrary-terrain classic camera equivalence.",
+      "milestone_block": "M4 broader classic camera parity.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
     {
       "id": "CA-02",
       "impact_class": "cameras",
-      "unknown": "Camera scratch and listener impact under arbitrary publication schedules.",
+      "unknown": "Camera scratch and listener effects outside sampled publication schedules.",
       "why_it_matters": "Shared plane scratch and audio listener state can affect observables even where the next normal physics step overwrites scratch.",
       "evidence": [
-        "cameras-and-interpolation.md#remaining-unknowns",
-        "determinism.md#cross-object-reads-and-port-parity"
+        "cameras-and-interpolation.md",
+        "data/camera-machine-samples.json",
+        "data/render-presentation-golden.json"
       ],
-      "investigations": "Source ordering and a bounded presentation matrix establish separation for normal forward gameplay cases.",
-      "resolution": "Vary render cadence and camera changes on paired crash, seek and uncommon view scripts. Compare scratch uses, committed simulation and audio separately.",
+      "investigations": "Zero, one and three full draws give identical next original core hashes in each measured case. Separate listener samples and a proposed variable-refresh golden cover view cuts and identity reuse.",
+      "resolution": "Vary draw cadence across collision, interrupt, replay and camera transitions with original machine watches and logical audio comparisons.",
       "native_impact": "Keep private camera query workspace and an explicit listener policy.",
       "conservative_representation": "Safe to keep independent query outputs and the legacy tick history.",
-      "milestone_block": "Blocks a general all-schedules camera/audio equivalence claim.",
+      "milestone_block": "M4 broad cadence independence.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
@@ -691,36 +667,35 @@
     {
       "id": "CO-01",
       "impact_class": "content creation",
-      "unknown": "TRK terrain trailer use and malformed or extended editor/renderer semantics.",
+      "unknown": "Malformed and extended maps, and editor export outside the measured legacy operations.",
       "why_it_matters": "A new editor needs a defined feature boundary and safe import/export behavior.",
       "evidence": [
-        "track-model.md#remaining-unknowns",
-        "asset-formats.md#remaining-unknowns",
-        "../unresolved.md"
+        "track-model.md",
+        "data/track-editor-trace.json"
       ],
-      "investigations": "All local terrain trailers are zero. The editor saves the byte. Plane and footprint checks identify invalid codes/children. Terrain 19 admits a narrow original case via adjacency.",
-      "resolution": "Mutate the trailer through original load, edit, save and replay. Probe bounded invalid inputs only where compatibility is needed, and specify a versioned extended format.",
+      "investigations": "The original traces establish edit/check/save transactions, score file success/failure, overlap cleanup and syntax refusal. The measured terrain-19 compatibility alias and trailer retention are documented.",
+      "resolution": "Exercise structurally valid but adversarial footprints and rare corrupted layouts in a disposable original session. Compare raw planes, errors, score mutations and render outcomes.",
       "native_impact": "Preserve unchanged legacy bytes and reject unsupported extensions at legacy export.",
       "conservative_representation": "Safe to retain raw maps and use a checked typed grid.",
-      "milestone_block": "Blocks exact malformed map behavior and a legacy authoring contract for unclassified values.",
+      "milestone_block": "M4 full legacy editor behavior over unsupported content.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
     {
       "id": "CO-02",
       "impact_class": "content creation",
-      "unknown": "Full TRKOBJINFO union discriminator, TRACKOBJECT+0x0D and independent route compiler products across user maps.",
+      "unknown": "Independent track compiler parity for broader maps and remaining union/record selectors.",
       "why_it_matters": "New tracks need explicit reverse paths, guide signs and correctly placed checkpoints and gates.",
       "evidence": [
-        "canonical-types.md#remaining-unknowns",
-        "scene-construction.md#remaining-unknowns",
-        "track-model.md#descriptor-spaces-and-aliases"
+        "track-model.md",
+        "route-heap.md",
+        "data/world-scene-witnesses.json"
       ],
-      "investigations": "Path selectors and many actual spans are known. Scene placement fixtures and local exact route compiles provide corpus evidence, leaving unusual reverse links and unobserved sign crossings open.",
-      "resolution": "Enumerate relocated union entries and trace reversed paths, then compare end-to-end route compiler products across varied user tracks and replay maps.",
+      "investigations": "Wave 4 expands typed edit and scene observations, route arena cases and the DEFAULT dynamic scene. The world witness consumes original route products, so it leaves independent route compiler parity across user maps open.",
+      "resolution": "Compare route, camera, sign, owner and shape products from independent compilation on broader authored maps, including reverse paths and unusual selectors.",
       "native_impact": "Use verified catalog predicates and immutable compiled products during the migration.",
       "conservative_representation": "Safe to retain raw unions and known contextual decoding.",
-      "milestone_block": "Blocks unclassified variant authoring and broad replacement compiler signoff.",
+      "milestone_block": "M3/M4 independent compiler and broad authoring parity.",
       "status": "unknown",
       "blocks_named_milestone": true
     },
@@ -822,11 +797,11 @@
     {
       "id": "NR-01",
       "topic": "Jaguar wall-retry divergence at frame 899",
-      "result": "The four shock inputs inherit specific engine/handling scratch on the measured airborne player path. Signed low-word tripling is required before the shock shift. Both replay epochs matched in the isolated repaired build. Other producers and ZCT053's zero-speed angle remain SC-01.",
+      "result": "The four shock inputs inherit specific engine/handling scratch on the measured airborne player path. Signed low-word tripling is required before the shock shift. Both replay epochs matched in the isolated repaired build. SC-01 tracks remaining producers.",
       "evidence_class": "VERIFIED_MACHINE and VERIFIED_DIFFERENTIAL",
       "evidence": [
         "validation-coverage.md#difference-classification",
-        "../../build/workers/nr-divergence/REPORT.md",
+        "receipts/corpus.md",
         "../../tests/test_native_ready_divergence_gameplay.py"
       ],
       "status": "resolved_within_evidence_scope"
@@ -838,7 +813,7 @@
       "evidence_class": "VERIFIED_MACHINE and VERIFIED_DIFFERENTIAL",
       "evidence": [
         "track-model.md#route-data-across-storage-extents",
-        "../../build/workers/nr-divergence/REPORT.md",
+        "receipts/corpus.md",
         "../../tests/test_native_ready_divergence_gameplay.py"
       ],
       "status": "resolved_within_evidence_scope"
@@ -851,7 +826,7 @@
       "evidence": [
         "validation-coverage.md#difference-classification",
         "../../tests/test_native_ready_coverage_opponent.py",
-        "../../build/workers/nr-coverage/HANDOFF-NOTES.md"
+        "receipts/corpus.md"
       ],
       "status": "resolved_within_evidence_scope"
     },
@@ -863,20 +838,20 @@
       "evidence": [
         "../unresolved.md",
         "track-model.md#file-and-coordinate-spaces",
-        "../../build/workers/nr-track/HANDOFF-NOTES.md"
+        "receipts/model-and-portability.md"
       ],
       "status": "resolved_within_evidence_scope"
     },
     {
       "id": "NR-05",
       "topic": "State layout doubts settled for known fields",
-      "result": "The six named records have canonical native views with operational variants. GAMESTATE 0x3BE..0x3ED holds 24 signed vertical debris step words. GAMEINFO +0x16 is the rate byte and +0x17 is padding. Shared historical header publication and residual fields remain separate issues.",
+      "result": "The six named records have canonical native views with operational variants. GAMESTATE 0x3BE..0x3ED holds 24 signed vertical debris step words. GAMEINFO +0x16 is rate and +0x17 padding. The shared historical headers landed at fc7b280. Residual fields retain separate unknowns.",
       "evidence_class": "VERIFIED_SOURCE and VERIFIED_MACHINE",
       "evidence": [
         "canonical-types.md",
         "state-ownership.md",
         "replay-model.md#file-encoding",
-        "../../build/workers/nr-state/HANDOFF-NOTES.md"
+        "receipts/model-and-portability.md"
       ],
       "status": "resolved_within_evidence_scope"
     },
@@ -921,7 +896,7 @@
       "evidence": [
         "asset-formats.md",
         "determinism.md#cross-object-reads-and-port-parity",
-        "../../build/workers/nr-assets/HANDOFF-NOTES.md"
+        "receipts/model-and-portability.md"
       ],
       "status": "resolved_within_evidence_scope"
     },
@@ -956,7 +931,7 @@
       "evidence_class": "VERIFIED_SOURCE and VERIFIED_MACHINE",
       "evidence": [
         "track-model.md#descriptor-spaces-and-aliases",
-        "../../build/workers/nr-track/HANDOFF-NOTES.md"
+        "receipts/model-and-portability.md"
       ],
       "status": "resolved_within_evidence_scope"
     },
@@ -981,6 +956,145 @@
         "../porting/step-divergences.md"
       ],
       "status": "resolved_within_evidence_scope"
+    },
+    {
+      "id": "NR-15",
+      "topic": "Logo input latch",
+      "result": "initlogo sets game_inputmode to 2 before the logo mover. Attract and racing fixtures exercise latches 0 and 1.",
+      "evidence_class": "VERIFIED_MACHINE",
+      "evidence": [
+        "data/controller-closure.json"
+      ],
+      "status": "resolved_within_evidence_scope"
+    },
+    {
+      "id": "NR-16",
+      "topic": "Default replay and race initialization",
+      "result": "The four-byte DEFAULT replay and real DEFAULT.TRK staging establish pre-copy seed, start poses and first active commits. The native direct bootstrap matches the four replay core images.",
+      "evidence_class": "VERIFIED_MACHINE and VERIFIED_DIFFERENTIAL",
+      "evidence": [
+        "simulation-boundary.md#worked-first-commits-on-default",
+        "data/controller-closure.json"
+      ],
+      "status": "resolved_within_evidence_scope"
+    },
+    {
+      "id": "NR-17",
+      "topic": "Wheel scratch repair and interrupt limit",
+      "result": "Measured synchronous writers reproduce full ZCT053 and ZCT077 gameplay states. ZCT074 identifies an asynchronous INT 8 ES write that limits the standard comparison. SC-01 tracks further cases.",
+      "evidence_class": "VERIFIED_MACHINE and VERIFIED_DIFFERENTIAL",
+      "evidence": [
+        "determinism.md#wheel-stack-history"
+      ],
+      "status": "resolved_within_evidence_scope"
+    },
+    {
+      "id": "NR-18",
+      "topic": "Route heap correction and owned arena",
+      "result": "The measured full replacement JAGU history chooses successor 59 and matches 650/650 states. COUN load-dialog and one wrapped predecessor path and last-row auxiliary reads have bounded receipts. SC-02 through SC-04 retain unmeasured histories.",
+      "evidence_class": "VERIFIED_MACHINE and VERIFIED_DIFFERENTIAL",
+      "evidence": [
+        "data/route-heap.json",
+        "route-heap.md"
+      ],
+      "status": "resolved_within_evidence_scope"
+    },
+    {
+      "id": "NR-19",
+      "topic": "Coupled landing and simultaneous impact experiments",
+      "result": "Locked 10/20 Hz wheel and RNG samples anchor tested 40/60/120/240 Hz policies. PH-05 retains production selection and broader determinism.",
+      "evidence_class": "VERIFIED_MACHINE and DERIVED",
+      "evidence": [
+        "data/enhanced-contacts.json"
+      ],
+      "status": "resolved_within_evidence_scope"
+    },
+    {
+      "id": "NR-20",
+      "topic": "Ninth audio target word and sequence fixtures",
+      "result": "Elapsed eligible callbacks explain the ninth word. A short opponent and PC15 crash trace plus wrapped E6 fixture distinguish initial scan, event start, return and completion. DE-05 retains broader scheduling and output.",
+      "evidence_class": "VERIFIED_MACHINE and VERIFIED_DIFFERENTIAL",
+      "evidence": [
+        "data/audio-sequence-agreement.json",
+        "audio-and-input.md"
+      ],
+      "status": "resolved_within_evidence_scope"
+    },
+    {
+      "id": "NR-21",
+      "topic": "Device-neutral classic input script",
+      "result": "Original and SDL finalize the same scoped bytes for conflicting buttons, reversal, ring wrap and pause/focus transitions. DE-04 retains real controller calibration and physical sample timing.",
+      "evidence_class": "VERIFIED_DIFFERENTIAL",
+      "evidence": [
+        "data/live-input-script.json"
+      ],
+      "status": "resolved_within_evidence_scope"
+    },
+    {
+      "id": "NR-22",
+      "topic": "Editor transactions and legacy export",
+      "result": "Paired original trace and named policy cover same-cell swap, destructive overlap/check cleanup, status and save/score success and failure. CO-01/02 retain unsupported maps and broader compiler equivalence.",
+      "evidence_class": "VERIFIED_MACHINE and DERIVED",
+      "evidence": [
+        "data/track-editor-trace.json",
+        "track-model.md"
+      ],
+      "status": "resolved_within_evidence_scope"
+    },
+    {
+      "id": "NR-23",
+      "topic": "Replay/live controller and checkpoint window",
+      "result": "Two nonzero seeks, truncation and identical save are included in 678 matching live/seek commits. Fresh-load reconstructs all 637 commits. Separate guarded machine probes cover the 10 Hz overwrite and one compaction.",
+      "evidence_class": "VERIFIED_DIFFERENTIAL and VERIFIED_MACHINE",
+      "evidence": [
+        "data/controller-closure.json",
+        "data/checkpoint-window.json"
+      ],
+      "status": "resolved_within_evidence_scope"
+    },
+    {
+      "id": "NR-24",
+      "topic": "Six grip words and typed asset dependency graph",
+      "result": "The water coefficient at 0xBE is operational, with eight trailing raw bytes. The graph binds DEFAULT and two cars, and the original collision bind selects plane row 0 and wall row 0x92.",
+      "evidence_class": "VERIFIED_MACHINE and VERIFIED_FORMAT",
+      "evidence": [
+        "data/asset-dependency-graph.json",
+        "asset-formats.md"
+      ],
+      "status": "resolved_within_evidence_scope"
+    },
+    {
+      "id": "NR-25",
+      "topic": "Dynamic world scene export",
+      "result": "Independent preprojection snapshots cover measured car/wheel, gate, signs and breakage/debris draws. CO-02 retains independent route compilation coverage.",
+      "evidence_class": "VERIFIED_MACHINE and DERIVED",
+      "evidence": [
+        "data/world-scene-witnesses.json",
+        "scene-construction.md"
+      ],
+      "status": "resolved_within_evidence_scope"
+    },
+    {
+      "id": "NR-26",
+      "topic": "Primitive order witnesses",
+      "result": "Locked order, masks, indexed pattern holes and contour cases constrain explicit draw layers. RE-01 through RE-03 retain wider views and rare contours.",
+      "evidence_class": "VERIFIED_MACHINE and DERIVED",
+      "evidence": [
+        "data/render-order-witnesses.json"
+      ],
+      "status": "resolved_within_evidence_scope"
+    },
+    {
+      "id": "NR-27",
+      "topic": "Camera, listener and presentation samples",
+      "result": "Locked DEFAULT ramp/bank/vertical samples and next-commit cadence checks bound the classic camera. A proposed refresh sequence covers seek, camera cut, wrap and debris reuse. CA-01/02 retain wider evidence needs.",
+      "evidence_class": "VERIFIED_MACHINE and DERIVED",
+      "evidence": [
+        "data/camera-machine-samples.json",
+        "data/render-presentation-golden.json"
+      ],
+      "status": "resolved_within_evidence_scope"
     }
-  ]
+  ],
+  "resolved_count": 27
 }

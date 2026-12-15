@@ -1,4 +1,5 @@
 {
+  "tracked_receipt": "../receipts/corpus.md",
   "schema": "stunts-native-ready-validation-coverage-v2",
   "oracle_lock_sha256": "9f40e20b5a1855de03760df68d14ae5455e019172b81173ba76dd0fba4699804",
   "dosbox_observer_sha256": "f58567dae1e767f4c8dacadf6e3e711852339cf2511ac1dd0d5a05c96752f831",

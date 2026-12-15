@@ -96,22 +96,24 @@ This note identifies which values a classic race must retain when the original r
 
 ## Reproduction
 
-Run from the repository root with the pinned Python dependencies, original assets, local ZCT069 file, sealed observer, i686 build tools and GDB. The observer defaults to `build/workers/replaycorpus/observer/dosbox-x.exe`. Use `--dosbox` and `ROUTEHEAP_OBSERVER` for another sealed build. Each output directory must be new.
+Run from the repository root with the pinned Python dependencies, original assets, local ZCT069 file, sealed observer, i686 build tools and GDB. Set `$dosbox` to the sealed build. Pass it to capture and arena, and use `ROUTEHEAP_OBSERVER` for the production tests. The tracked utilities use worker-local output roots. [Corpus receipt](receipts/corpus.md). Each output directory must be new.
 
 ```powershell
 $w = "build/workers/nr-routefix"
 $t = "tools/native_ready/routeheap"
+$env:ROUTEHEAP_OBSERVER = (Resolve-Path $dosbox).Path
 python -B port/build.py build --build-dir "$w/sdl3"
-python -B "$t/native.py" --inspect --arena --out production
-python -B "$t/production.py" --captures "build/workers/nr-routeheap/evidence" --native "$w/production"
-python -B "$t/arena.py" --out arena-final
+$run = [guid]::NewGuid().ToString('N')
+python -B "$t/capture.py" --dosbox "$dosbox" --out $run
+$captures = "build/workers/nr-routeheap/$run"
+python -B "$t/native.py" --build-dir "$w/sdl3" --inspect --arena --out $run
+python -B "$t/production.py" --captures "$captures" --native "$w/$run"
+python -B "$t/arena.py" --dosbox "$dosbox" --out "arena-$run"
 python -B "$t/machine.py"
 $env:STUNTS_TEST_EXECUTABLE = (Resolve-Path "$w/sdl3/stunts.exe").Path
 python -B -m unittest tests.test_native_ready_routeheap_ownership tests.test_native_ready_routeheap_production -v
-$env:ROUTEFIX_CORPUS_OUT = "corpus-rerun"
-python -B "$w/corpus.py"
 ```
 
-**Evidence scope.** Historical runs used `evidence`, `native-evidence` and `control` under `nr-routeheap`. To regenerate the original series, run `python -B tools/native_ready/routeheap/capture.py --out run2` for a new output directory. Capture can be split by `--audio ad15` and `--audio pc15`. JSON counters are per target and exclude the eight-step prior session. Address pilots and repeated prefixes add no unique coverage. `production.py` uses `report.py` to verify receipt hashes, live pointers, packed and decoded spans, all cost bytes and ordered lap words, then compares complete state snapshots. The first-difference pair lists DOS first. The live tests use the sealed observer and skip unavailable local inputs.
+**Evidence scope.** Historical runs used `evidence`, `native-evidence` and `control` under `nr-routeheap`. The first command regenerates the original series. Capture can be split by `--audio ad15` and `--audio pc15`. JSON counters are per target and exclude the eight-step prior session. Address pilots and repeated prefixes add no unique coverage. `production.py` uses `report.py` to verify receipt hashes, live pointers, packed and decoded spans, all cost bytes and ordered lap words, then compares complete state snapshots. The first-difference pair lists DOS first. The live tests use the sealed observer and skip unavailable local inputs.
 
-The scratch corpus runner uses `tools/porting/replay_corpus.py:run_port,compare_reference` with the original input scripts and packed references in `build/workers/nr-determinism/corpus-round3`. Set `ROUTEFIX_CORPUS_OUT` to a new directory name for each rerun.
+The corpus control used `tools/porting/replay_corpus.py:run_port,compare_reference` with the original input scripts and packed references. Use the [tracked corpus batch](validation-coverage.md#reproduction) for new captures or recovery. [Result receipt](receipts/corpus.md).

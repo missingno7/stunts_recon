@@ -40,9 +40,9 @@ Define the DOS byte layouts and operation-specific field interpretations needed 
 
 **VERIFIED_SOURCE.** The SIMD reader in game/carsim.c:getsimdata uses the full copy and replaces the final far pointer at 0x304. The 64 signed drag words are recomputed from signed aero resistance as the low word of the long product coefficient × i × i shifted right nine. Doengine indexes the table with unsigned speed >> 10. The shared carsim view has unsigned mass, downshift/upshift/max RPM thresholds, idle torque and torque curve. Frontend, render and race declare those fields signed. Carsim controls the operative math. The zero-extension at 0x07E23 through 0x07E26 corresponds to the idle torque byte at SIMD+0x3A. The 104-byte curve starts at 0x3B. Signed and unsigned non-operating views have identical storage widths.
 
-**VERIFIED_SOURCE.** Carsim consumes five signed sliding words starting at 0xB4. Other views split the first word and four following words into sliding and surface_grip, with the same span. Dashboard coordinates at 0xEA, 0x12E and 0x204 are unsigned in race, where dodash indexes the paired coordinates. Frontend and render spell them signed. The point counts and center records determine what is addressed, and a zero center-y has a distinct digital/readout mode. Car mass calibration, RPM physical calibration and unconsumed coefficient spans remain open.
+**VERIFIED_SOURCE.** The historical declaration splits five signed words at 0xB4..0xBD into sliding and surface_grip. The locked consumer also reads the signed word at 0xBE..0xBF for water (surface 5). The canonical layout JSON records the original declaration extent. The machine-verified operational decoder exposes six words and preserves bytes 0xC0..0xC7. [Grip and binding evidence](asset-formats.md). Dashboard coordinates at 0xEA, 0x12E and 0x204 are unsigned in race, where dodash indexes the paired coordinates. Frontend and render spell them signed. The point counts and center records determine what is addressed, and a zero center-y has a distinct digital/readout mode. Car mass calibration, RPM physical calibration and unconsumed coefficient spans remain open.
 
-**VERIFIED_FORMAT.** Across eleven stock SIMD chunks, forward gear counts are 5 or 6, mass words range from 15 to 55, idle RPM words from 750 to 2,000, and torque curve bytes from 0 to 181. Byte 1, byte 0xA3 and the four bytes at 0x304 are zero in all eleven. Both opaque coefficient spans at 0xA6 and 0xBE are identical across the sample and contain nonzero bytes. Shared values establish useful fixture bounds. Their purpose stays open.
+**VERIFIED_FORMAT.** Across eleven stock SIMD chunks, forward gear counts are 5 or 6, mass words range from 15 to 55, idle RPM words from 750 to 2,000, and torque curve bytes from 0 to 181. Byte 1, byte 0xA3 and the four bytes at 0x304 are zero in all eleven. The opaque spans at 0xA6..0xB3 and 0xC0..0xC7 are identical across the sample and contain nonzero bytes. The operational water word is zero in all eleven stock records. Shared values establish useful fixture bounds. Their purpose stays open.
 
 **VERIFIED_SOURCE.** The GAMEINFO IDs have four bytes each. Track name consumes nine bytes. Zero opponent type omits the opponent, and the frontend cycles selections 1 through 6. The existing replay parser reads a 16-bit field at 0x16. The low byte contains the original C setting and the high byte is preservation padding. For RPL import retain the padding byte and interpret rate from the low byte. The count at 0x18 is a 16-bit wire value. Check it against actual byte extent before accepting a file.
 
@@ -82,8 +82,8 @@ Make RPL, SIMD, 2D and 3D assets explicit little-endian codecs with checked boun
 ## Reproduce
 
 ~~~powershell
-python -m tools.native_ready.datamodel.layouts --out docs/native-ready/data/canonical-types.json
-python -m tools.native_ready.datamodel.names --proof build/workers/nr-state/candidates/run-7kqmyv7z/worker.json --plan build/workers/nr-state/candidates/original-names-plan.json --out docs/native-ready/data/original-names.json
+python -m tools.native_ready.datamodel.layouts --out build/canonical-layouts.json
+# Published names and trial witnesses are in data/original-names.json and receipts/source-trials.md.
 python -m unittest tests.test_native_ready_datamodel_layouts -v
 python tools/context.py update_gamestate --asm
 python tools/context.py restore_gamestate --asm
@@ -94,4 +94,4 @@ python tools/porting/format_reference.py assets --report build/workers/nr-state/
 python -m tools.native_ready.datamodel.asset_ranges assets --out build/workers/nr-state/simd-ranges.json
 ~~~
 
-The asset run found zero parser errors and 83 byte-identical TRK/HIG/RPL round trips. The three synthetic machine fixtures used local originals and Unicorn. Expected bytes come from the reviewed record contracts.
+The earlier state-worker asset run found zero parser errors and 83 byte-identical TRK/HIG/RPL round trips on its scanned inputs. The later format scan distinguishes 42 standalone maps and the map embedded in DEFAULT.RPL. [Format receipt](receipts/model-and-portability.md). The three synthetic machine fixtures used local originals and Unicorn. Expected bytes come from the reviewed record contracts.

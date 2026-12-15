@@ -118,7 +118,7 @@ The following coordinates are raw tick and observer sequence within tick. The or
 **VERIFIED_MACHINE** for the saved-axis and replay-sampling vectors. `replay_axis_value` (`0x207e3`) clamps the subtraction to zero when signed sample compares below signed minimum, multiplies the remaining word by the unsigned scale, takes product bits 8 to 23, and subtracts 31. The race caller takes signed AL and maps its absolute value through the 34-entry `replay_axis_magnitude` curve, restoring the sign. Indices 0 through 5 give zero, 6 through 24 give 4 through 76 in steps of 4, and 25 through 33 give 84, 90, 98, 106, 114, 121, 127, 127 and 127. The source indexes directly and contains no second bound check.
 
 **VERIFIED_MACHINE**. Both device paths write a signed-byte target and mark a pending flag at `tmr2 & 63`. Before `movesim` in live mode, `game/race.c:mousesteer` (`0x13a98`) reads the pending slot at `core.game_frame & 63` and computes response from `table_lookup[((car_speed2 >> 10) & 0xfc) + 1]`. When moving right from angle below -1 or left from angle above 1 it shifts that signed-byte response left two bits. If angle is above the target and `angle-response >= target`, emit `0x08`. If angle is below the target and `angle+response <= target`, emit `0x04`. Otherwise emit zero. The routine ORs into the recorded control byte, clears the pending flag and leaves angle untouched. The comparison and integer widths matter at equality, near center and on a change of direction. `game/carsim.c:dosteering` (`0x087b2`) owns the actual angle update, limits and return toward center.
-**VERIFIED_DIFFERENTIAL baseline**. The isolated pre-fix 10 Hz observation for the final speed bucket (240 mph and above) gave responses `[0,+1,-1,0]` for neutral, right, left and both. The 62-element C initializer ended after the right entry. The locked table at load `0x2bdba` reads the last two values from the first little-endian word of the following object, `speed_recovery_divisors[0] = 255`. The pre-fix i686 executable had two zero padding bytes there, confirmed through `nm` and `objdump`. Its isolated Unicorn check at 240 mph gave `[0,+1,0,0]`, leaving the steering centered under left input. The analog quantizer itself uses the in-bounds positive entry. The current port adds the final `-1, 0` entries explicitly via [port/classic_parity.py](../../port/classic_parity.py). [Determinism parity item 1](determinism.md#cross-object-reads-and-port-parity). No live 10 Hz replay reaching this speed was run for the baseline.
+**VERIFIED_DIFFERENTIAL baseline**. The isolated pre-fix 10 Hz observation for the final speed bucket (240 mph and above) gave responses `[0,+1,-1,0]` for neutral, right, left and both. The 62-element C initializer ended after the right entry. The locked table at load `0x2bdba` reads the last two values from the first little-endian word of the following object, `speed_recovery_divisors[0] = 255`. The pre-fix i686 executable had two zero padding bytes there, confirmed through `nm` and `objdump`. Its isolated Unicorn check at 240 mph gave `[0,+1,0,0]`, leaving the steering centered under left input. The analog quantizer itself uses the in-bounds positive entry. The current port uses a 64-byte effective view and adds the final `-1, 0` entries explicitly via [port/classic_parity.py](../../port/classic_parity.py). [Determinism parity item 1](determinism.md#cross-object-reads-and-port-parity). No live 10 Hz replay reaching this speed was run for the baseline.
 
 ### Replay authority
 
@@ -183,19 +183,18 @@ The machine test needs Unicorn and local locked MCGA inputs, and skips when abse
 
 ### Reproducing the sequencing and live-input evidence
 
-Run from the repository root with the locked assets, the original observer and the pinned i686 SDL3 build dependencies. Use fresh output directories for the opponent sweep and crash scenario.
+Run from the repository root with the locked assets, the original observer and the pinned i686 SDL3 build dependencies. Use fresh output directories for the opponent sweep and crash scenario. Set `$dosbox` to the sealed observer and `$opponentReplay` to the local eight-byte opponent tape identified by SHA-256 in the sequence data. [Sequence data](data/audio-sequence-agreement.json), [observer setup](../porting/replay-corpus.md).
 
 ~~~powershell
 $work = 'build/workers/nr-audio2'
 $tool = "tools/native_ready/audio_input"
 $env:PYTHONDONTWRITEBYTECODE = '1'
+New-Item -ItemType Directory -Force $work | Out-Null
 $env:TEMP = (Resolve-Path $work).Path
 $env:TMP = $env:TEMP
 python -B port/build.py build --build-dir "$work/sdl3"
 $env:STUNTS_TEST_EXECUTABLE = (Resolve-Path "$work/sdl3/stunts.exe").Path
 $env:STUNTS_AUDIO_PROBE_BUILD = "$work/sdl3"
-$dosbox = 'build/workers/replaycorpus/observer/dosbox-x.exe'
-$opponentReplay = 'build/workers/nr-coverage/inputs/opp6-prefix8.rpl'
 python -B -m tools.native_ready.coverage.sweep --out "$work/opponent-recheck" --dosbox $dosbox --port-exe $env:STUNTS_TEST_EXECUTABLE --jobs 1 --timeout 90 $opponentReplay
 $env:STUNTS_AUDIO_OPPONENT_CAPTURE = "$work/opponent-recheck/opp6-prefix8"
 $env:STUNTS_AUDIO_CRASH_CAPTURE = "$work/crash"
@@ -208,4 +207,4 @@ python -B -m unittest tests.test_native_ready_audio_sequence_and_input -v
 python -B "$tool/verify_captures.py" -v
 ~~~
 
-The trace and routine commands produce JSON. The gate test module pins the synthetic cursor sequence and driver poll, the bank-derived crash note and completion, and every live input row (its native cases default to the production build in `build/sdl3`; `STUNTS_AUDIO_PROBE_BUILD` names another). `verify_captures.py` is the opt-in check of the paired request milestones in the two named DOSBox-X captures. The opponent sweep exits 1 on the known sound difference while writing a complete 16/16 state comparison. The sealed release pair at `build/workers/nr-determinism/corpus-round3-release/opp6-prefix8` also supplies the fixture when the local replay is unavailable. Absolute DOS ticks in a fresh capture can vary.
+The trace and routine commands produce JSON. The gate test module pins the synthetic cursor sequence and driver poll, the bank-derived crash note and completion, and every live input row (its native cases default to the production build in `build/sdl3`; `STUNTS_AUDIO_PROBE_BUILD` names another). `verify_captures.py` is the opt-in check of the paired request milestones in the two named DOSBox-X captures. The opponent sweep exits 1 on the known sound difference while writing a complete 16/16 state comparison. An existing sealed capture with matching receipt identities can supply the comparison instead of recapturing. [Corpus receipt](receipts/corpus.md). Absolute DOS ticks in a fresh capture can vary.

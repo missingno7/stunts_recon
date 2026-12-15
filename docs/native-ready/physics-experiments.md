@@ -4,14 +4,15 @@ Measure whole-game vehicle behavior at simulation-step boundaries and provide re
 
 ## Run the experiments
 
-Run these commands from the repository root in PowerShell. Use a fresh directory under the worker's scratch directory for each run. The matrix reads the installed CAR*.RES files and includes every four-character car ID it finds. It uses both transmissions and both rates for the generated experiment families.
+Run these commands from the repository root in PowerShell. Use a fresh output directory under `build/` for each run. The matrix reads the installed CAR*.RES files and includes every four-character car ID it finds. It uses both transmissions and both rates for the generated experiment families.
 
 ```powershell
-python port/build.py build --build-dir build/workers/nr-experiments/sdl3
-$lab = 'build/workers/nr-experiments'
+$lab = 'build/physics-experiment-check'
+python port/build.py build --build-dir "$lab/sdl3"
+$exe = "$lab/sdl3/stunts.exe"
 $runner = 'tools.native_ready.physics_experiments.runner'
-python -m $runner --out "$lab/example" --case 'longitudinal-*-p962-*-20'
-python -m $runner --out "$lab/check-list" --list
+python -m $runner --exe "$exe" --out "$lab/example" --case 'longitudinal-*-p962-*-20'
+python -m $runner --list
 ```
 
 The following regenerates the data deliverable. A sealed DOSBox-X observer already built under a different scratch directory can be passed directly to `--dosbox`. For a fresh observer, build it with the first command and use that output path. Each `--original` glob names a case to run on both engines. The command uses the locked executable and the repository assets for the original comparison.
@@ -20,10 +21,10 @@ The following regenerates the data deliverable. A sealed DOSBox-X observer alrea
 python tools/porting/dosbox_observer/build.py --out "$lab/observer"
 $dos = "$lab/observer/dosbox-x.exe"
 $defs = 'docs/native-ready/data/physics-experiments.json'
-python -m $runner --definitions $defs --out "$lab/matrix-new" --jobs 7 --timeout 150 --dosbox $dos --case 'longitudinal-*' --case 'surface-*' --case 'steer-*' --case 'steer_surface-*' --case 'jump-*' --case 'powergear-*' --case 'loop-loop-*' --case 'impact-*' --case 'opponent-*' --case 'vmax-*' --case 'radius-*' --case 'pipe_impact-*' --case 'default-*' --original 'longitudinal-pavement-coun-manual-10' --original 'longitudinal-pavement-p962-automatic-20' --original 'opponent-pavement-coun-automatic-20' --original 'steer_surface-ice-p962-automatic-20' --original 'pipe_impact-pipe-p962-automatic-20' --original 'jump-ramp-17-pmin-automatic-10' --original 'powergear-ramp-6-pmin-automatic-10' --original 'loop-loop-23-pmin-automatic-10'
-python -m $runner --definitions $defs --out "$lab/supplement-new" --jobs 4 --dosbox $dos --case 'loop-guided-*' --case 'long_brake-*' --case 'power_lift-*' --original 'loop-guided-p962-8350-250-450-20' --original 'loop-guided-p962-8300-300-500-10' --original 'power_lift-ramp-9-pmin-automatic-10' --timeout 120
-python -m $runner --definitions $defs --out "$lab/recorded-loop-new" --case 'recorded-*' --dosbox $dos --original 'recorded-*' --timeout 230
-python -m $runner --definitions $defs --out "$lab/thresholds-new" --case 'loop_threshold-*' --dosbox $dos --original 'loop_threshold-p962-3100-*' --original 'loop_threshold-p962-3400-*' --timeout 120 --jobs 4
+python -m $runner --exe "$exe" --definitions $defs --out "$lab/matrix-new" --jobs 7 --timeout 150 --dosbox $dos --case 'longitudinal-*' --case 'surface-*' --case 'steer-*' --case 'steer_surface-*' --case 'jump-*' --case 'powergear-*' --case 'loop-loop-*' --case 'impact-*' --case 'opponent-*' --case 'vmax-*' --case 'radius-*' --case 'pipe_impact-*' --case 'default-*' --original 'longitudinal-pavement-coun-manual-10' --original 'longitudinal-pavement-p962-automatic-20' --original 'opponent-pavement-coun-automatic-20' --original 'steer_surface-ice-p962-automatic-20' --original 'pipe_impact-pipe-p962-automatic-20' --original 'jump-ramp-17-pmin-automatic-10' --original 'powergear-ramp-6-pmin-automatic-10' --original 'loop-loop-23-pmin-automatic-10'
+python -m $runner --exe "$exe" --definitions $defs --out "$lab/supplement-new" --jobs 4 --dosbox $dos --case 'loop-guided-*' --case 'long_brake-*' --case 'power_lift-*' --original 'loop-guided-p962-8350-250-450-20' --original 'loop-guided-p962-8300-300-500-10' --original 'power_lift-ramp-9-pmin-automatic-10' --timeout 120
+python -m $runner --exe "$exe" --definitions $defs --out "$lab/recorded-loop-new" --case 'recorded-*' --dosbox $dos --original 'recorded-*' --timeout 230
+python -m $runner --exe "$exe" --definitions $defs --out "$lab/thresholds-new" --case 'loop_threshold-*' --dosbox $dos --original 'loop_threshold-p962-3100-*' --original 'loop_threshold-p962-3400-*' --timeout 120 --jobs 4
 python -m tools.native_ready.physics_experiments.report --run "$lab/matrix-new" --run "$lab/supplement-new" --run "$lab/recorded-loop-new" --run "$lab/thresholds-new" --out "$lab/physics-experiments.json"
 python -m unittest tests.test_native_ready_physics_experiments_schema tests.test_native_ready_physics_experiments_metrics tests.test_native_ready_physics_experiments_smoke -v
 ```

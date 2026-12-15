@@ -1,0 +1,14 @@
+# Historical source trials
+
+**VERIFIED_SOURCE and DERIVED.** These are pre-publication trials and lexical counts tied to the source batches below. Site-level outcomes and first changed OMF/data offsets are retained in the [residual inventory](../data/residual-steering.json), [names audit](../data/original-names.json) and [source narrative](../source-quality.md). The common input lock is the 200,000-byte load image with SHA-256 `4fc3340e2dc5d139a95a9a92278ef09902003d2c6857e5d9cdf0112870f3789e` and the ownership, recipes and compiler profiles of the batch revision.
+
+| Source published | Evidence scoped to the batch |
+|---|---|
+| `7499d7d` | Lexical metrics and `promote.py --cosmetic --verify-only` screens compare complete raw objects. Removed nine labels and 13 register qualifiers. |
+| `fc7b280` | Screened 69 starting category-6 sites. Published shared records and seven public names with the staged declaration/rename proof. Retained local views went from 83 to 61. The residual inventory retained 31 category-6 entries after 22 resolutions across the full inventory. The standalone `move_explode` trial also passed HYBRID_EXACT, PLACED and BUILT_EXACT. Rejected peers preserve their first changed communal or object byte in the inventories. |
+| `33c4d91` | Compiled 73 distinct control-flow candidates, including the 25 multi-entry dispatch experiments. Published 15 goto removals and role-based names, with 117 automated scalar/temporary trials. |
+| `6425164` | The targeted `--declarations` promotion published nine UI extern moves and `include/resloc.h`. Five additional consumers kept their raw objects. The renderer control reproduced the first UNIT_TEXT difference at offset 7161. The updated census has 137 gotos, 55 local views, 31 block externs and 382 casts. |
+
+To reproduce the lexical totals, run `python -B -m tools.native_ready.source.metrics --output build/native-ready-metrics.json` on the named source state. The [tracked candidate screen](../../../tools/native_ready/source/candidates.py) and [record-order screen](../../../tools/native_ready/source/record_order.py) rerun the documented families. For an inventory row with a described one-edit trial, stage that edit against the batch's parent with `tools/promote.py` in the stated cosmetic or declarations mode and add `--verify-only`. The table records the published outcomes of the historical directed trials.
+
+**VERIFIED_SOURCE, earlier diagnostics.** The isolated source-only validation run reported 951 tests passed and the proof/backend passed. Source-round live runs had stale SDL/integration failures. The round-three pre-declaration live run reported HYBRID_EXACT and 973 passed, 20 failed, zero skipped. Its separate histbuild reported BUILT_EXACT with 2,588 ordered relocations. The [earlier integration receipt](integration.md) and [final gate entry](../STATUS.md) are distinct snapshots.

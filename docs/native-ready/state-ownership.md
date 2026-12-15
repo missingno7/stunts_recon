@@ -22,7 +22,7 @@ Map DOS storage to the lifetime and responsibility it needs in the native game.
 
 ### Continuation candidate
 
-The initial handoff is [closure-candidate.json](../../build/workers/nr-state/closure-candidate.json). It targets the boundary immediately before movesim and assumes the same next legacy input byte. It is an upper-bound starting set for restoration tests. Cases for a live input loop, rewind history, and exact renderer/audio output add observables and therefore have wider boundaries.
+The initial closure scan targets the state immediately before movesim. [Model receipt](receipts/model-and-portability.md). It assumes the same next legacy input byte. It is an upper-bound starting set for restoration tests. Cases for a live input loop, rewind history, and exact renderer/audio output add observables and therefore have wider boundaries.
 
 - **VERIFIED_MACHINE.** Movesim copies the full 0x460-byte core, including both cars, camera history and opaque bytes, on a checkpoint tick before incrementing its frame. Gotosim restores the copied aggregate and restores the live seed. Between ring copies core.kevinseed can lag the live randomseeds. Use the actual six-byte RNG at arbitrary checkpoint boundaries. Original 0x07008 and 0x06F3A. Reproduce with the checkpoint unit test.
 - **VERIFIED_SOURCE.** Core omits stage variables g_rpl_init and g_sgateopn, mode gm_playmode and completion latch sigframe. Movesim can feed acceleration, coasting or braking into moveplayer with game_inputmode still clear. Rate affects tick arithmetic. Elaptm1 adds compacted-out frames to finish times. Outer replay cursor tmr2, cadence and slots govern seek/record history. Pin the race config and resources, and rebind all replay and track buffers.
@@ -66,7 +66,6 @@ Use a tick API that takes one normalized recorded input, race configuration, imm
 ~~~powershell
 python -m tools.native_ready.datamodel.census
 python -m tools.native_ready.datamodel.machine_refs --out build/workers/nr-state/machine-refs.json
-python -m tools.native_ready.datamodel.ownership build/workers/nr-state/state-model.json --machine build/workers/nr-state/machine-refs.json --out docs/native-ready/data/state-ownership.json
 python -m tools.native_ready.datamodel.closure_scan --out build/workers/nr-state/closure-scan.json
 python -m unittest tests.test_native_ready_datamodel_layouts tests.test_data_alias_bounds -v
 ~~~

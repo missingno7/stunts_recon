@@ -26,7 +26,7 @@ receipt over C, headers, Python and JSON in game/lib/port/tools/porting hashes t
 This is an experiment identity, not an acceptance hash. Other workers have since
 edited shared sources. Saved compiler/replay numbers below refer to that snapshot;
 the separately rerun semantic audit and focused tests use the current checkout.
-The snapshot and bulky outputs are local, ignored evidence, not clean-clone inputs.
+The [snapshot receipt](receipts/model-and-portability.md) identifies the local compiler inputs and reproducible tracked probes.
 
 Run the new maintained tests from the repository root:
 
@@ -40,16 +40,16 @@ Repeat build experiments against either the current tree (omit `--source-root`)
 or the preserved local snapshot:
 
 ```powershell
-python tools/native_ready/portability/probe.py baseline --source-root build/workers/nr-portability/source
-python tools/native_ready/portability/probe.py warnings --source-root build/workers/nr-portability/source
-python tools/native_ready/portability/probe.py x64 --source-root build/workers/nr-portability/source
-python tools/native_ready/portability/probe.py perturbed --source-root build/workers/nr-portability/source
+python tools/native_ready/portability/probe.py baseline
+python tools/native_ready/portability/probe.py warnings
+python tools/native_ready/portability/probe.py x64
+python tools/native_ready/portability/probe.py perturbed
 python tools/native_ready/portability/probe.py replay --drawing-path dirty_rects
 python tools/native_ready/portability/probe.py replay --drawing-path full
 python tools/native_ready/portability/probe.py compat
 python tools/native_ready/portability/probe.py strict-central
 python tools/native_ready/portability/probe.py sanitizer-smoke
-python tools/native_ready/portability/probe.py undefined-trap --source-root build/workers/nr-portability/source
+python tools/native_ready/portability/probe.py undefined-trap
 python tools/native_ready/portability/msvc_probe.py
 python tools/native_ready/portability/msvc_probe.py --atomics
 python tools/native_ready/portability/msvc_probe.py --arithmetic-only
@@ -80,7 +80,7 @@ actually works. No complete reconstruction gate was run by this worker.
 | New arithmetic/layout tests | Five tests pass, no skips | direct unittest command above |
 | Existing word/preview/renderer/engine tests | Seven tests pass, no skips | focused unittest command above |
 
-All evidence paths in this table are relative to `build/workers/nr-portability/`.
+The filenames in this table identify the generated artifacts. [Portability receipt](receipts/model-and-portability.md).
 `host_probe` uses diagnostic declaration views: its success does not override the
 effective executable's i686 ABI requirement. The x64 failures include
 `sizeof(void *) == 4`, AudioPayload/AudioTimer strides, and other pointer-bearing
@@ -272,7 +272,7 @@ pointer-relocation assumptions, and the dirty renderer's layout sensitivity;
 then unify cross-TU declarations before widening
 the executable ABI. Do not remove i686 assertions to obtain a superficial x64
 compile. Integration details and concrete follow-ups are in
-`build/workers/nr-portability/HANDOFF-NOTES.md`.
+[model and portability receipt](receipts/model-and-portability.md).
 
 ## Remaining unknowns
 

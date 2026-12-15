@@ -26,16 +26,17 @@ Implementation anchors are port/build.py:build_game_objects and compile_port_sou
 
 ## Reproduce the handoff
 
-The export uses the local verified Nuked OPL3 cache. Set `NUKED_OPL3_ROOT` for an offline pinned copy with `opl3.c`, `opl3.h` and `LICENSE`. The default destination is ignored `build/native-source/`. The commands below use the default i686 MinGW GCC and SDL3 development SDK. `materialize.py` also accepts `--gcc` and `--sdl-root`. Use a separate directory for each build and replay.
+The export uses the local verified Nuked OPL3 cache. Set `NUKED_OPL3_ROOT` for an offline pinned copy with `opl3.c`, `opl3.h` and `LICENSE`. The default destination is ignored `build/native-source/`. The commands below use the default i686 MinGW GCC and SDL3 development SDK. `materialize.py` also accepts `--gcc` and `--sdl-root`. Use a separate directory for each build and replay. An asset-free source replay can point `--assets-source` at an empty directory.
 
 ~~~powershell
-$work = 'build/workers/nr-handoff2'
-python -B tools/native_ready/source_handoff/materialize.py --out "$work/native-source"
+$work = 'build/native-source-check'
+New-Item -ItemType Directory -Force "$work/no-assets" | Out-Null
 python -B port/build.py build --build-dir "$work/sdl3" --assets-source "$work/no-assets"
+python -B tools/native_ready/source_handoff/materialize.py --out "$work/native-source"
 python -B tools/native_ready/source_handoff/verify.py --source "$work/native-source" --baseline "$work/sdl3" --out "$work/replay-objects"
 python -B tools/native_ready/source_handoff/materialize.py --dependencies-from "$work/native-source/manifest.json" --out "$work/native-source-repeat"
 python -B tools/porting/semantic_audit.py --work "$work/semantic-audit" --inventory-only
-python -B tools/native_ready/source_handoff/inventory.py --source "$work/native-source" --semantic-audit "$work/semantic-audit/report.json" --out docs/native-ready/data/reuse-inventory.json --details "$work/inventory-details.json"
+python -B tools/native_ready/source_handoff/inventory.py --source "$work/native-source" --semantic-audit "$work/semantic-audit/report.json" --out "$work/reuse-inventory.json" --details "$work/inventory-details.json"
 python -B -m unittest tests.test_native_ready_source_handoff_dependencies tests.test_native_ready_source_handoff_materialize tests.test_native_ready_source_handoff_inventory -v
 ~~~
 
@@ -45,7 +46,7 @@ python -B -m unittest tests.test_native_ready_source_handoff_dependencies tests.
 
 **VERIFIED_SOURCE.** The compile argument tokens resolve `@TREE@` to `tree/`, `@OBJECTS@` to a scratch output directory, `@GCC@` to the selected compiler and `@SDL@` to the native SDK. The verifier compiles with `tree/` as the working directory and checks GCC `-MD` output against the recorded project closure for every object. The check rejects an include outside the export, selected SDK or MinGW installation. The compiler's file prefix maps preserve the baseline debug paths and `__FILE__` values. `--coverage` captures the production coverage flags. The byte comparison exercises the standard profile. [Verifier](../../tools/native_ready/source_handoff/verify.py)
 
-**DERIVED.** The standard i686 export contained 84 translation units, 76 active project include files and the pinned OPL3 license. GCC 16.2.0 and SDL3 3.4.16 built the baseline with zero function or data stubs. The isolated replay checked all 84 include closures and produced **84/84 byte-identical complete COFF objects**, including debug data. The compiler-free repeat matched all 161 files and the manifest byte for byte. The replay receipt and tracked reuse inventory share the input fingerprint, and that fingerprint was checked against the live checkout. [Replay receipt](../../build/workers/nr-handoff2/snapshot-receipt/build/replay/comparison.json) [Reuse inventory](data/reuse-inventory.json)
+**DERIVED.** The standard i686 export contained 84 translation units, 76 active project include files and the pinned OPL3 license. GCC 16.2.0 and SDL3 3.4.16 built the baseline with zero function or data stubs. The isolated replay checked all 84 include closures and produced **84/84 byte-identical complete COFF objects**, including debug data. The compiler-free repeat matched all 161 files and the manifest byte for byte. The replay receipt and tracked reuse inventory share the recorded `40a0a76` input fingerprint. Later overlays require a fresh export and replay. [Replay receipt](receipts/native-source.md) [Reuse inventory](data/reuse-inventory.json)
 
 ## Original-machine lookups
 
@@ -66,7 +67,7 @@ python -B -m unittest tests.test_native_ready_source_handoff_dependencies tests.
 
 **INFERRED.** The reuse policies apply to stunts_definitive. The tracked JSON records ownership, rationale, risks, evidence and removal conditions by subsystem. The detailed inventory joins lexical C definitions, indexed ASM and pinned CRT entries with address-grounded identity candidates, caller and global-touch candidates, and scoped coverage evidence. ASM dependency text and call confidence come from the historical indexes. [Reuse inventory](data/reuse-inventory.json)
 
-**DERIVED.** The regenerated detail has 1,895 routine rows. It records 318 accepted C definitions, 1,217 effective C definitions in translation-unit files, 27 lexical definitions in files opened as includes, 241 reconstructed ASM entries and 92 pinned runtime entries. Three included definitions belong to the game audio sequencer, including the current `audio_map_song_tracks` body. The other 24 are catalogued as unreviewed. Five historical function-index rows lack an exact accepted-address join. The detail records three containing CRT members and the registry's separately grounded sprite public-label candidate. [Detailed inventory](../../build/workers/nr-handoff2/snapshot-receipt/build/inventory-details.json)
+**DERIVED.** The regenerated detail has 1,895 routine rows. It records 318 accepted C definitions, 1,217 effective C definitions in translation-unit files, 27 lexical definitions in files opened as includes, 241 reconstructed ASM entries and 92 pinned runtime entries. Three included definitions belong to the game audio sequencer, including the current `audio_map_song_tracks` body. The other 24 are catalogued as unreviewed. Five historical function-index rows lack an exact accepted-address join. The detail records three containing CRT members and the registry's separately grounded sprite public-label candidate. [Inventory receipt](receipts/native-source.md)
 
 | Classification | Subsystems | Starting point | Gate before retirement or reuse |
 | --- | ---: | --- | --- |

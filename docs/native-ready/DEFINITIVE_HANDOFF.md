@@ -1,146 +1,134 @@
-# Starting stunts_definitive
+# native-ready-v1 handoff
 
-Use this repository as a behavioral reference for a separate, 64-bit C++ engine. Start with an independently testable classic 20 Hz simulation. Keep the executable oracle, decoded data and replay inputs traceable to their sources. Add presentation and enhanced rules after the new core can explain its first disagreement with the original. [Architecture proposal](definitive-architecture.md), [native-ready index](README.md).
+## Supported behavior and acceptance
 
-## What this repository establishes
+Start stunts_definitive with the classic **20 Hz** step and explicit initial state, asset bindings and compatibility inputs. Support **10 Hz legacy** where the rate-specific fixtures establish behavior. Preserve the measured rate-specific floors, tables and event cadence in both profiles. For any claimed classic profile, compare the consumed byte, frame and typed state on every committed step, with a separate comparison of all 1,120 GAMESTATE bytes. Seal original expectations independently of the native executable. Historical reconstruction acceptance is the locked image and its 2,588 ordered relocations, with separate accounting for C, ASM, pinned runtime and zero raw bytes. The wave-4 validation verdict is tracked separately. [Time-step evidence](timestep-analysis.md), [comparison profiles](determinism.md#observation-profiles), [gate status](STATUS.md).
 
-- **VERIFIED_SOURCE.** The accepted C, assembly and pinned runtime reproduce the Stunts 1.1 MCGA executable and ordered relocations. The reconstruction reports 154,618 C code/data bytes, 36,552 assembly code/data bytes, 8,768 pinned runtime bytes and zero original bytes copied directly into sources. Filenames, many names and declaration layout are reconstruction choices. The locked executable is the behavioral authority. [Reconstruction statement](../reconstruction.md).
-- **VERIFIED_SOURCE / VERIFIED_MACHINE.** **GAMESTATE** is the original 1,120-byte checkpoint aggregate. Each **CARSTATE** is a 208-byte car record with motion, wheel, engine and route data. **SIMD** is the legacy vehicle tuning and dashboard record. **rate_frame** selects the historical number of simulation steps per second, 20 or 10. The **replay tape** is one finalized control byte per step. The **checkpoint ring** is the in-memory rolling store of periodic state copies used to seek. The 1.1 replay file contains a 26-byte header, two 901-byte map planes and the tape. Its rate is one byte at 0x16, followed by padding. The file carries neither checkpoints nor the six live Kevin random generator bytes. [Canonical records](canonical-types.md), [replay model](replay-model.md).
-- **VERIFIED_MACHINE.** **diffharness** is the repository's Unicorn-based runner for a locked original routine with controlled registers, memory and call context. A **DOSBox-X observer** is a locally built, instrumented emulator that records whole-program steps, call boundaries, audio requests and optional framebuffer observations. A sealed capture binds the original executable, input and observation configuration to its receipts. [Portability machine checks](portability.md#portable-arithmetic-and-bytes), [replay corpus procedure](../porting/replay-corpus.md).
-- **VERIFIED_DIFFERENTIAL within the cited cases.** The **faithful renderer** is the indexed 320×200 reference with a 4:3 presentation. The current **modern renderer** produces native world polygons and extra horizontal visibility while reusing port adapters. Source and probes recover world placement, camera matrices, authored visibility, primitive ordering and composition. The fixed-tape forward comparisons support decoupling presentation cadence from gameplay under tested conditions. Audio has separate observations and can disagree on state-exact tapes. [Rendering semantics](rendering-semantics.md), [scene construction](scene-construction.md), [determinism](determinism.md), [coverage differences](validation-coverage.md#difference-classification).
+| Evidence axis | Measured result and scope |
+|---|---|
+| Classic simulation, VERIFIED_DIFFERENTIAL | At `65fafb2`, 191,289 of 212,520 committed states matched byte for byte across 52 distinct workloads, 48 exact throughout. The earlier cohort went from 55,921 to 72,487 exact out of 93,192 across the same 25 workloads, 22 exact throughout in the recheck. Pause-load reconstruction and playback are separate observation epochs of each workload. [Corpus](validation-coverage.md#representative-corpus). |
+| Later classic reruns, VERIFIED_DIFFERENTIAL | Wheel scratch at `3ae73b7` gives ZCT053 23,978/23,978, ZCT077 2,202/2,202 and ZCT074 2,766/3,686 at 30,000 cycles. ZCT074 playback first differs at 924 after INT 8 leaves ES in the wheel scratch. ZCT013 has the same zero-step signature in the corpus and lacks a documented complete post-fix rerun. Route history at `d66c931` gives 650/650 on the AD15 JAGU replacement drive. PMIN in-place reload still differs on 157 costs in each measured capture despite matching routes and short drives. These are scoped reruns with their own denominators. [Wheel evidence](determinism.md#wheel-stack-history), [route history](route-heap.md), [corpus receipt](receipts/corpus.md). |
+| Transport, VERIFIED_DIFFERENTIAL | `c14f3c3` compares 678 live/seek commits with two nonzero seeks, a byte-identical save and all 637 fresh-process reconstructed commits. Arbitrary historical entry RNG, broader live histories and downstream long-10-Hz seek behavior remain open. [Controller receipt](data/controller-closure.json), [checkpoint window](data/checkpoint-window.json). |
+| Sound, VERIFIED_DIFFERENTIAL | In the Round 3 29-run diagnostic population, the combined sound verdict differs on all runs. The ninth word is elapsed eligible callbacks and the first raw request difference is often a poll. Scoped start, cursor, return and completion fixtures establish event behavior. PCM, full driver state and physical timing have independent limits. [Audio evidence](audio-and-input.md), [sequence receipt](data/audio-sequence-agreement.json). |
+| Rendering, VERIFIED_MACHINE and DERIVED | Keep the faithful indexed 320×200 path for pixel assertions. Independent world export, integer camera samples, primitive order and indexed coverage witnesses constrain a new GPU backend. The corpus compares core records only. [Scene](scene-construction.md), [ordering](rendering-semantics.md), [camera samples](data/camera-machine-samples.json). |
 
-## Transfer first
+Port **`longitudinal-pavement-p962-automatic-20`** first. Its 0–60 time is 3.25 s, peak before coast is 168.42 mph and stop after brake is 4.80 s. Then port **`longitudinal-pavement-coun-manual-10`**. Expect 0–60 in 5.20 s and shifts at steps 41, 75, 117 and 152 on the recorded controls. Require raw equality throughout each original window. The metrics are DERIVED and the paired windows are VERIFIED_DIFFERENTIAL. The 14 independently compared experiment windows total 11,964 exact steps and have their own population. [Experiment procedures and results](physics-experiments.md), [case data](data/physics-experiments.json).
 
-1. **Independent checks and identities.** Transfer the comparison schemas and harnesses from `tools/porting/diffharness/`, `tools/porting/replay_corpus.py`, `tools/porting/compare_step_streams.py`, `tools/porting/step_oracle.py`, `tools/native_ready/coverage/` and `tools/native_ready/determinism/`. Keep the corresponding tests and sealed evidence in this reference checkout. Port the observation interface to the new executable with the same semantics and version it. Copy fixture definitions, input manifests and hash-identified local replays, including DEFAULT and the community regressions named in the coverage data. Obtain original assets, community replay files and any pinned proprietary tools locally. [Coverage inventory](data/validation-coverage.json), [corpus receipts](../porting/replay-corpus.md), [headless harness](determinism.md#running-the-reference).
-2. **Asset and state schemas.** Transfer `data/canonical-types.json`, `data/state-ownership.json`, `data/asset-formats.json`, `data/track-elements.json` and the format/track tests. The standard-library format modules are useful as reference decoders. Start with `formats/archive.py:decode_archive,encode_archive`, `compression.py:decompress,decode_rle,decode_vle`, `records.py:decode_car,decode_track,decode_replay,decode_opponent,decode_highscores`, and `track/model.py` for footprints and checked legacy import. Add `graphics.py:decode_shape3d,decode_shape2d,decode_font` and `audio.py:decode_events,decode_audio_bank,decode_mt32_plb` when binding presentation. Keep untouched bytes for round trips and use native runtime types beyond the decode boundary. [Asset loading](asset-formats.md), [track model](track-model.md), [reuse inventory](data/reuse-inventory.json).
-3. **Reference models and experiment definitions.** Transfer `tools/native_ready/portability/include/word_arithmetic.h`, `tools/native_ready/physics/{model,contact,powergear}.py`, `data/physics-constants.json`, `data/timestep-inventory.json` and `data/physics-experiments.json`. The latter embeds definitions, timed controls, track recipes, measurement rules and distinct original/native result identities. Keep `physics_experiments/{schema,fixtures,trajectory,metrics,runner,report}.py` and their tests. Reuse models such as `model.engine`, `steer`, `shock`, `flight` and `contact.collision` for independent bounded tests. Treat measured results according to their authority and particular setup. [Physics equations](physics-model.md#validation-and-reproduction), [experiments](physics-experiments.md#definitions-and-result-schema), [word arithmetic](portability.md#portable-arithmetic-and-bytes).
-4. **Scene and event contracts.** Transfer `data/render-snapshot-contract.json`, `data/interpolation.json`, `data/audio-events.json`, `data/input-controls.json`, the static scene exporter and their machine checks. Reuse identity, primitive and event contracts while moving platform I/O behind SDL services. [Scene exporter](scene-construction.md#executable-evidence), [camera channels](cameras-and-interpolation.md#interpolation-classification), [input and audio](audio-and-input.md).
+## Clean-checkout quick start
 
-## Source import order
-
-Materialize the actual pre-GCC input before reading the port as a template. The export includes injected code, native providers, macros/flags, source origins and command operands. The published i686 verification recompiled 84/84 byte-identical COFF objects for its recorded profile. Go to the accepted source and machine window whenever a rewrite's semantics are unclear. Absolute sound observer includes described in the materializer report reflect its earlier snapshot. The port switched to build-path header lookup as of 2026-12-15 / `c2f18cb`. [Compiler inputs](native-source-handoff.md#the-compiler-input-boundary), [reuse data](data/reuse-inventory.json), [port parity](determinism.md#cross-object-reads-and-port-parity).
-
-| Import or extract in this order | What to keep and how to prove it |
-| --- | --- |
-| 1. Fixed math and RNG. Start with the portable word header, `port/{matrix,polang,sincos,random}.c`, `lib/{fontmat,mathres,gfxres}.ASM` and `game/rpmrand.ASM`. | Reuse with explicit arithmetic. Recover exact trig tables, per-product shifts, ordered overlap and Kevin byte state. Test `mat_vec`, `intatan` and `myrandom` against original windows. Import `lib/heapsort.c:shellsort` directly where paired descending word sort and its equal-key behavior are needed. |
-| 2. Data and world. Use `port/resource.c`, `lib/fileio.ASM`, `game/trkconst.c`, `game/trkscene.c:compiletrack,getpinfo,getwpinfo`, `lib/{wheel,whlhelp,whlhelp2,whlhelp3}.c` and the portable decoders. | Extract bounded directories and collision queries. Compare decoded extents and route products, including reversed paths, signs, speed classes, sentinels and asymmetric terrain. The route compiler and physics queries have distinct placement rules. |
-| 3. Core. Start from `game/carsim.c:getsimdata,initcar,initsim,movesim,moveplayer,moveopponent,doengine,dosteering,dohandling,movecar,doshock,findcar,gettlistpoint,finishgame`, the native replacements in `port/vehicle.c` and the applied compatibility contracts in the generated source. | Reuse semantics with explicit arithmetic and owned state. Preserve both speeds, timer and gear state, contact/surface sampling, update order and terminating effects. Implement and measure each boundary before composing the step. |
-| 4. Replay and live control. Extract `game/race.c:gameint,moveeverything,mousesteer,run_game,loadreplay,savereplay,doreplay` and `game/carsim.c:gotosim`. | Separate transport, scheduler, input sampling and persistence. Use `port/tick_clock.c`, `port/input.c`, `port/input_script.c` and trace/seed hooks as reference adapters or test tools. Test rewind semantics, compaction, live gating and staged resume separately. |
-| 5. Presentation and sound. Extract instance placement from `game/render.c:drawworld` and chase/trackside state from `game/race.c:movehelicopters`. Use `port/render/{tile_expansion,triangulate2d,edge_chain_tessellator,modern_wheel,renderer_camera_scene,renderer_sky,renderer_ui}.c` as cleanup candidates. | Keep camera and renderer capture glue as reference. Carry named material contexts, palette, masks and ordering into native draw data. Extract engine-event and sequencer logic from `game/audioeng.c`, `lib/{audiochk,audiofn,audioply,audiores}.c`. Evaluate `port/{ad15_driver,pc_speaker,port_opl3,audio_sdl}.c` and pinned Nuked OPL3 after checking spans, lifetime and clocks. |
-| 6. UI/editor. Recover track and score behavior from `game/{trackedt,frontend,uires}.c` and the validated track model. | Build native UI and checked legacy export from domain operations. Retain the proven setup and score adjudication functions as tests. |
-
-This order follows the subsystem inventory. Its dependency lists include lexical and indexed leads with bounded evidence. [Reuse and discard inventory](native-source-handoff.md#reuse-and-discard-inventory), [canonical data](canonical-types.md), [architecture](definitive-architecture.md#modules-and-dependency-direction).
-
-Replace DOS/BIOS, near/far storage, CRT call bridges, generated declaration views, startup calibration, VGA memory and page flips with native services. The generated inputs and reconstructing compiler/linker remain in the reference repository. Leave the indexed raster, legacy sprites and font paths as visual oracles. New presentation may use full redraw, larger GPU queues, arbitrary aspect/resolution and independent repaint cadence immediately, with classic framing available for comparisons. Legacy draw limits can influence the reference image. Keep the classic 24-slot debris lifetime, because occupancy affects events and RNG. Keep legacy file dimensions and code validation at export while allowing a separate editor format to grow. [Reuse and discard inventory](native-source-handoff.md#reuse-and-discard-inventory), [render limits](rendering-semantics.md#projection-selection-and-facing), [track recommendation](track-model.md#native-recommendation).
-
-## Preserve these semantics through each transformation
-
-- Use the exact operand width and signedness at each step. Explicitly narrow/wrap byte, word and long operations. Keep arithmetic shifts separate from signed division, which truncates toward zero. Keep signed and unsigned comparisons after the original truncation, explicit LE loads, MSC helper count/overflow behavior, and original alias/write order where observable. Preserve Q8 speeds, the 64:1 fine/coarse position scale and 0x400 angles, with Q14 trig/product rounding per call site. Examples include unsigned long division in `doengine`, unsigned word thresholds in `moveopponent`, and wrapped low-word tripling before `doshock` shifts. [Arithmetic](portability.md#portable-arithmetic-and-bytes), [physics units](physics-units.md), [first-difference regressions](../../tests/test_native_ready_divergence_gameplay.py).
-- Keep distinct engine and movement speeds, old-speed synchronization, gear and RPM thresholds, steering reversal and quantization, six grip classes, ordered wheel queries, gravity/penetration retries, collision latch ordering, termination, penalties and finish timing. Preserve powergear and inversion behavior through their equations. Keep only independently established scratch/adjacency values in the compatibility layer and make unsupported cases visible. The [compatibility table](definitive-architecture.md#compatibility-policy) maps each known artifact to an explicit profile rule. [Physics model](physics-model.md), [collision model](collision-model.md), [track model](track-model.md).
-- Match the original init variant, input latch, pre-increment checkpoint, player-before-opponent order, debris and RNG chronology, gate/elapsed/end state and replay cursor policy. A saved aggregate can contain old RNG bytes. Native whole-session persistence also needs phase, pending signal/analog controls, history and controller state, with cache pairs restored or invalidated. [Ordered execution](simulation-boundary.md#ordered-execution), [continuation](determinism.md#fresh-process-continuation).
-
-## Stand up and validate the core
-
-1. **Create an observation schema first.** A sample identifies profile/version, original asset/replay/track hashes, entry seed, mode, rate, absolute step/epoch, consumed byte, and typed post-step fields. Expose gameplay, continuation and diagnostic state streams. Pack full legacy records separately when claiming raw parity. Exclude host addresses and implicit padding from semantic hashes. Use a raw comparer with unchanged expectations for a raw claim. [Observation profiles](determinism.md#observation-profiles), [original capture files](../porting/replay-corpus.md#reference-and-diagnostic-files).
-2. **Prove initialization and routine boundaries.** Decode an original track and both tuning records. Compile the route and place the cars. Match initial route results, track/vehicle identities and seed before stepping. Run fixed math, engine, contact and route machine cases. Begin with stationary/neutral and throttle on DEFAULT, then add manual shifts, analog finalization, an opponent, a crash and a finish. Include the raised unsigned AI limit and last 10 Hz steering bucket as routine discriminators. [Physics model](physics-model.md#initialization-and-precise-step-order), [track probes](track-model.md#validation-profiles), [coverage differences](validation-coverage.md#difference-classification).
-3. **Compare at committed step boundaries.** First run the SDL port headlessly with known seed and steps as a native control. Use sealed DOSBox-X data for claims about the original. In the normal replay scenario compare initial paused reconstruction and replay playback separately. Align by observed epoch/frame, consumed byte and number of committed updates. A full N-byte tape gives two N-step epochs in that scenario. Abort a full-coverage claim if an epoch times out, is short or fails identity checks. Report sound, pixels and game state separately. The coverage snapshot at `8b036f4` reported 93,192 paired steps and 55,921 raw matches across 25 completed workloads including pilots. This predates the two isolated divergence repairs and the round 3 rerun. The repaired cases repeat earlier inputs and add no independent workload credit. [Coverage](validation-coverage.md#representative-corpus), [corpus](../porting/replay-corpus.md), [later receipts](../../build/workers/nr-divergence/REPORT.md).
-4. **Explain the first difference.** Compare typed values and raw offsets at first divergence and nearby input steps. Compare ordered call operands for the preceding input. Equal operands with unequal outputs point toward the callee. Unequal operands require tracing producers. Re-execute a bounded original window with the same register/memory context and add a reduced regression on both the original and new implementation. Recompare the entire tape and both epochs. Do not repair a mismatch by discarding states, injecting a later pose or changing original expectations. [First-difference workflow](../porting/replay-corpus.md#original-grounded-port-fix), [checked divergence cases](../../tools/native_ready/divergence/probe.py).
-5. **Validate each subsequent transformation.** Change one owner or arithmetic boundary at a time. Compare the same initialization, committed states, ordered events, and applicable raw, graphics or sound outputs on the unchanged reference. Exercise negative, overflow, singular and overlapping-span cases, and run independent compiler/64-bit/sanitizer checks as available. Compare uninterrupted and fresh-process restored execution after meaningful nonzero cuts. Add a new fixture for new semantics and keep original comparisons visible across any profile split. [Portability](portability.md), [restore evidence](determinism.md#fresh-process-continuation), [coverage scope](validation-coverage.md#authority-and-scope).
-
-## Staged migration
-
-| Milestone | Work and acceptance |
-| --- | --- |
-| M0. Reproducible reference | Provision local assets and dependencies. Materialize the source, verify export and asset decoding, identify all fixtures by hashes and obtain sealed DOS captures. Run locked-routine and corpus tool tests. Record which optional local fixtures are missing. |
-| M1. Headless classic 20 Hz | Implement value-based step and data bindings. Compare initialization and arithmetic windows, DEFAULT and staged crash/finish/opponent controls, then the corpus. Accept a documented supported profile only after required tapes agree per step with the original. Report remaining counterexamples and compare raw diagnostics independently. |
-| M2. Replay and live transport | Add legacy file round trip, rated 10 Hz ingestion, pause, multiple nonzero seeks, live analog finalization, staging and compaction. Test fresh-process restores and repeated continuations with live RNG, gate and elapsed history. Check long 10 Hz memory bounds separately from original overwrite behavior. Run same-tape tests with rendering disabled, repeated or changing and with active audio into a null sink. |
-| M3. Scene and GPU | Export world-space scene IDs, origins, overlays, yaw and car/wheel states before projection. Compare static placement and dynamic snapshots. Introduce persistent meshes, explicit culling groups, palette materials and backdrop, ordinary depth, ordered/cutout and compositor passes. Check the DEFAULT hill/road/stripe tie at tile (7,16), pipe faces 4–5 at (22,11..13), wheels, near-clipped and concave contours and cockpit masks against the indexed reference. Require faithful reference images and unchanged gameplay, plus explicit GPU expectations for intentional presentation differences. [Ordering witnesses](rendering-semantics.md#stock-counterexamples-to-depth-only-drawing). |
-| M4. Interpolation, audio and editor | Buffer immutable snapshots and sample one coherent time for car and camera. Slerp verified body rotations, interpolate translation, signed steering and suspension, and step gear/contact/UI events. Cut on seek, restart, camera sample/mode changes and affected identity generations. Check angle wrap, inverted roll, jumps, crash and seek at variable refresh. Verify null/dummy/real PCM timing independently and legacy editor round trips. [Camera contract](cameras-and-interpolation.md#interpolation-classification), [audio boundary](audio-and-input.md#native-recommendation). |
-| M5. Enhanced research | Keep 20 Hz decisions and test fractional transport and gravity at 120 Hz, with 40/60/240 controls. Compare common endpoints and first differing event. Add sweep/contact entry, bounded iteration and stable tie tests. Measure suspension, slopes, long rests, landings, wall and simultaneous two-car impacts, RNG draws, penalties, finish order, replay portability and CPU cost. Keep enhanced replay and scoring versioned until calibration and design acceptance. [Feasibility](enhanced-physics-feasibility.md#native-recommendation). |
-
-## Reproduce the reference evidence
-
-Run these commands from the reconstruction root in PowerShell with fresh scratch output directories. Local prerequisites include original assets under `assets/`, the pinned Python dependencies, i686 compiler and SDL3 for native comparison, and the sealed observer's platform inputs for fresh whole-game captures. Additional community cases expect files under `build/replays/zak/`. The reconstruction README details setup and independent exactness checks. [Setup](../../README.md#setup).
-
-**Compiler inputs and machine-checked contracts.**
+From the repository root on Windows, use Python 3.10+ and local original assets under `assets/`. The asset-only checks need the game resources and replay. Locked windows also need the locked executable inputs and Capstone 5.0.3 and Unicorn 2.1.4 in `build/python`. For the SDL comparison, the recorded i686 export used MinGW GCC 16.2.0, SDL3 3.4.16 and hash-pinned Nuked OPL3. Use a fresh scratch root per run. [Repository setup](../../README.md#setup), [dependency lock](../../requirements-build.txt), [native source receipt](receipts/native-source.md).
 
 ```powershell
-python tools/native_ready/source_handoff/materialize.py --out build/workers/nr-handoff/native-source
-python port/build.py build --build-dir build/workers/nr-handoff/sdl3
-python tools/native_ready/source_handoff/verify.py --source build/workers/nr-handoff/native-source --baseline build/workers/nr-handoff/sdl3 --out build/workers/nr-handoff/replay-objects
-python -m unittest tests.test_native_ready_source_handoff_materialize tests.test_native_ready_source_handoff_inventory -v
-python -m tools.native_ready.formats.audit
-python -m tools.native_ready.formats.machine
-python -m tools.native_ready.formats.native
-python -m unittest tests.test_native_ready_formats_core tests.test_native_ready_formats_assets -v
-python -m tools.native_ready.track assets --editor
-python -m tools.native_ready.track.catalog --check
-python -m tools.native_ready.track.machine --assets assets
-python -m unittest tests.test_native_ready_track_model tests.test_native_ready_track_machine -v
-python -m unittest tests.test_native_ready_datamodel_layouts tests.test_data_alias_bounds -v
-python -m unittest tests.test_native_ready_portability_arithmetic tests.test_native_ready_portability_layout -v
-python tools/context.py movecar --asm
-python -m unittest tests.test_native_ready_physics_machine -v
-python -m unittest tests.test_diffharness_anchor tests.test_sdl3_engine_arithmetic -v
-python -m tools.native_ready.physics.powergear
+$work = Join-Path 'build' ('handoff-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $work | Out-Null
+python -B tools/porting/replay_corpus.py --inventory
+python -B -m tools.native_ready.formats.dependencies --assets assets --skip-machine --report "$work/assets.json"
+python -B tools/context.py movecar --asm --callers
+python -B -m tools.native_ready.physics_experiments.runner --list --case 'longitudinal-pavement-*-*-20'
+python -B port/build.py build --build-dir "$work/sdl3"
+$exe = Join-Path $work 'sdl3/stunts.exe'
+python -B tools/native_ready/source_handoff/materialize.py --out "$work/source"
+python -B tools/native_ready/source_handoff/verify.py --source "$work/source" --baseline "$work/sdl3" --out "$work/objects"
+python -B -m tools.native_ready.determinism run assets/DEFAULT.RPL "$work/native" --exe "$exe" --steps 4
 ```
 
-These are the workstream commands for [source export](native-source-handoff.md#reproduce-the-handoff), [formats](asset-formats.md#reproduce), [track](track-model.md#validation-profiles), [state](state-ownership.md#reproduce), [portability](portability.md#scope-and-reproducibility) and [physics](physics-model.md#validation-and-reproduction).
+Check for an asset dependency report, the locked `load_04da2` window, a list of matching experiment IDs, four direct native commits and complete COFF equality against the isolated build. The 84/84 receipt includes `classic_song_tracks.inc` and is bound to its fingerprint. A fresh export records its own fingerprint. The native direct run is a smoke test of the boundary. [Export commands](native-source-handoff.md#reproduce-the-handoff), [direct harness](determinism.md#running-the-reference).
 
-**Headless continuation, then original-backed comparison.**
+## Step order
 
-```powershell
-$work = 'build/workers/nr-determinism'
-python port/build.py build --build-dir "$work/sdl3"
-python -m tools.native_ready.determinism run assets/DEFAULT.RPL "$work/example" --steps 620 --save-at 580
-python -m tools.native_ready.determinism run assets/DEFAULT.RPL "$work/resume" --steps 620 --load "$work/example/snapshot.bin" --restore race
-python -m tools.native_ready.determinism compare "$work/example/steps.jsonl" "$work/resume/steps.jsonl" --start 581 --profile continuation
-python -m tools.native_ready.determinism hashes "$work/example/steps.jsonl"
-python -m tools.native_ready.determinism batch assets/DEFAULT.RPL "$work/default-matrix" tools/native_ready/determinism/presentation-plan.json --steps 420
-python -m tools.native_ready.determinism.experiments "$work/closure"
-python -m unittest tests.test_native_ready_determinism_harness tests.test_native_ready_determinism_rng_machine -v
-python tools/porting/replay_corpus.py --inventory --replay-dir build/replays/zak
-python port/build.py build
-python tools/porting/dosbox_observer/build.py --out build/workers/replaycorpus/observer
-python tools/porting/replay_corpus.py assets/DEFAULT.RPL --out build/workers/replaycorpus/default-new --dosbox build/workers/replaycorpus/observer/dosbox-x.exe
-python -m unittest tests.test_native_ready_coverage_tools tests.test_native_ready_coverage_opponent tests.test_sdl3_replay_corpus_tools -v
+**VERIFIED_SOURCE**, with observed transitions in the controller receipt. A display refresh can present the last committed sample at any time.
+
+```text
+Raw / eligible callback lane   INT 8 → guards → callback slots; separate divide-by-five BIOS chain
+                                               │ gameint: service queued audio first
+Frame opportunity lane         stop / pause / buffer / end-delay gates; frmcs_time = 100 / rate_frame
+                                               │ eligible expiry; replay requests ½, 1 or 2 steps
+Replay deadline lane           moveeverything → tmr2 (demand)
+                               live: latch pending ring slot and tape byte; advance recorded extent
+                               replay: advance within tape; seek restores core + Kevin via gotosim
+                                               │ run_game catches up until game_frame == tmr2
+Committed step lane            old game_frame → finalize live analog using pre-engine speed2
+                               → read tape[old frame] → latch game_inputmode → checkpoint + Kevin
+                               → increment game_frame → update end-delay (game_end_reason)
+                                       ├─ waiting: staged audio → gate motion → approach if needed
+                                       └─ active: player → opponent → chase → debris → staged audio
+                                                  │          │                    │
+                                                  └─ contact/finish events + RNG  └─ later callback
+                               stage-to-live → initsim(-1), clear recorded extent and restart cursor
+                               continue-driving → truncate tape at selected frame
 ```
 
-For the scoped long and community controls, use the full [coverage commands](validation-coverage.md#reproduction), which select exact replay IDs and output directories. Run the parity checks on the rebuilt port. The divergence module includes two locked-machine tests and native tests that require the executable selected below. Earlier isolated builds and boundary receipts remain useful for diagnosing changes. State and sound verdicts can differ on the same tape. [Headless procedure](determinism.md#running-the-reference), [paired corpus](../porting/replay-corpus.md#capture-and-compare-one-replay), [divergence reproduction](../../build/workers/nr-divergence/REPORT.md#reproduction).
+`gm_playmode` is outer transport (1 stage, 0 live, 2 replay), with `inrepflg` holding replay pause. Core +0x3F5 `game_inputmode` gates stepping (0 waiting, 1 latched on nonzero input, 2 set by `initlogo`). Core +0x3F6 `game_end_reason` is also spelled `game_3F6autoLoadEvalFlag` in the shared race view. Crash and finish enter end branches, and Escape can call `finishgame(4,0)` from the outer loop. Replay seek restores the saved latch and rewind state before replaying to demand. Player contacts see the old opponent and the opponent sees the updated player. Contact can emit audio and initialize debris using Kevin before the later debris integration. [Ordered calls](simulation-boundary.md#ordered-execution), [shared fields](../../include/gamestat.h), [transport](replay-model.md).
 
-```powershell
-python port/build.py build --build-dir "$work/parity-sdl3-accept"
-$env:STUNTS_TEST_EXECUTABLE = (Resolve-Path "$work/parity-sdl3-accept/stunts.exe").Path
-python -m unittest tests.test_native_ready_determinism_parity tests.test_native_ready_determinism_resource_parity -v
-python -m unittest tests.test_native_ready_divergence_gameplay -v
-```
+## Module ownership and value flow
 
-**Physics measurements and presentation.**
+**HYPOTHESIS** for the clean-engine boundaries. The linked source and evidence define the current producers. Publish immutable values after a committed step and identify simulation, view and entity generations independently.
 
-```powershell
-python port/build.py build --build-dir build/workers/nr-experiments/sdl3
-$lab = 'build/workers/nr-experiments'
-$runner = 'tools.native_ready.physics_experiments.runner'
-python -m $runner --out "$lab/example" --case 'longitudinal-*-p962-*-20'
-python -m $runner --out "$lab/check-list" --list
-python -m unittest tests.test_native_ready_physics_experiments_schema tests.test_native_ready_physics_experiments_metrics tests.test_native_ready_physics_experiments_smoke -v
-python -B -m tools.native_ready.timestep.audit
-python -B -m tools.native_ready.timestep.model --csv build/workers/nr-timestep/traces.csv
-python -B -m tools.native_ready.timestep.quantization
-python -B -m tools.native_ready.timestep.verify
-python -B -m unittest tests.test_native_ready_timestep_models tests.test_diffharness_anchor -v
-python -m tools.native_ready.render.scene_dump assets/DEFAULT.TRK --out build/workers/nr-render/default-scene.json
-python -m unittest tests.test_native_ready_render_machine tests.test_native_ready_render_scene -v
-python -m unittest tests.test_sdl3_shape_pipeline tests.test_sdl3_modern_wheel_oracle -v
-python -m unittest tests.test_native_ready_audio_input_machine -v
-```
+| Owner and current path | Outgoing interface | Smallest useful check |
+|---|---|---|
+| Decode and bind, [formats/dependencies.py](../../tools/native_ready/formats/dependencies.py), [race.c](../../game/race.c) | Raw header, map and tape byte spans plus typed mesh, SIMD tuning and plane/wall handles → track, session, scene and audio | [Dependency graph](data/asset-dependency-graph.json), [binding tests](../../tests/test_native_ready_formats_dependencies.py). |
+| Track and routes, [trkscene.c](../../game/trkscene.c), [track/model.py](../../tools/native_ready/track/model.py) | Cell owners, plane/wall records, route node and camera IDs → sim and scene. Explicit arena inputs include wrapped predecessor, `td3` sentinels, prior archive cost bytes and CHHT offset. | [Route heap data](data/route-heap.json), [production route tests](../../tests/test_native_ready_routeheap_production.py). |
+| Classic step, [carsim.c](../../game/carsim.c), [classic_wheel.h](../../port/classic_wheel.h) | Typed poses, wheel contacts, route and RNG state, effect events → camera, scene and audio. Raw 0x460-byte core and frame/input → oracle comparator. Keep the compatibility scratch state explicit. | [Physics windows](../../tests/test_native_ready_physics_machine.py), [wheel tests](../../tests/test_native_ready_stack_wheel.py). |
+| Transport, [race.c](../../game/race.c), [determinism/controller.py](../../tools/native_ready/determinism/controller.py) | Final command u8 and committed demand → sim. Checkpoint bytes, tape, elapsed offset, RNG and pending ring → restore. Epoch/frame/input and raw digest → comparator. | [Controller test](../../tests/test_native_ready_determinism_controller.py). |
+| Input, [input.c](../../port/input.c), [race.c](../../game/race.c) | Held controls, signed target and validity bits → transport ring. UI keys and focus transitions → menu controller. | [Live input script](data/live-input-script.json). |
+| Camera, [render.c](../../game/render.c), [camera_experiment.py](../../tools/native_ready/render/camera_experiment.py) | Eye and Q14 view matrix → scene. Current/previous listener vectors → logical audio. Sample ID and camera epoch → interpolation. | [Machine samples](data/camera-machine-samples.json), [camera tests](../../tests/test_native_ready_render_camera_samples.py). |
+| Scene, [scene_dump.py](../../tools/native_ready/render/scene_dump.py), [renderer_modern.c](../../port/render/renderer_modern.c) | Mesh, pose, paint, identity, mask and layer → GPU. Indexed frame and ordered primitive IDs → visual comparator. | [Dynamic witnesses](data/world-scene-witnesses.json), [ordering witnesses](data/render-order-witnesses.json). |
+| Audio, [audioply.c](../../lib/audioply.c), [audio.c](../../port/audio.c) | Target words, logical events and driver requests → audio comparator. Queued PCM → host sink. | [Sequence agreement](data/audio-sequence-agreement.json). |
+| Editor, [trackedt.c](../../game/trackedt.c), [editor_trace.py](../../tools/native_ready/track/editor_trace.py) | Typed edit/check transactions and diagnostics → UI, raw TRK planes → legacy export, new track generation → compiler. | [Editor trace](data/track-editor-trace.json). |
+| Host, [sdl_host.c](../../port/sdl_host.c), [tick_clock.c](../../port/tick_clock.c) | Monotonic time, sampled input and device status → adapters. Presentation and PCM consumption use published buffers. | [Presentation controls](determinism.md#presentation-matrix). |
 
-The full experiment matrix includes original-backed selected cases and distinct native-only results. Use the exact definitions and selected original globs from the experiment doc. [Matrix commands](physics-experiments.md#run-the-experiments), [rate experiments](enhanced-physics-feasibility.md#reproduction), [render checks](rendering-semantics.md#executable-evidence), [audio checks](audio-and-input.md#reproducing-the-checks).
+### Units and names at the classic boundary
 
-## Remaining unknowns
+**VERIFIED_SOURCE and DERIVED.** Q8 speed divides by 256 for mph. One W is an integer world unit and one P is a Q6 position count (64 P = 1 W). Q14 matrix coefficients have unity 16,384. Angles wrap at 1,024 counts per turn. `spd` is the integer mover displacement after rate-specific truncation. Kevin is the six-byte deterministic race stream and is copied into checkpoints. FAR is a DOS segment:offset pair and DGROUP is near data/stack storage. CHHT is the audio sample named by `chhtsample` whose FAR low word aliases the row-29 auxiliary lookup. `td3` is the opponent route sequence word span with sentinel positions. Route costs are a separate byte input. The −1 pseudo-node uses observed wrapped/predecessor data. An observer epoch names a traversal of the tape, while the old frame indexes its byte and post-commit frame identifies the resulting state. [Unit ledger](physics-units.md), [route extents](track-model.md#route-data-across-storage-extents), [projection types](canonical-types.md).
 
-The immediate investigations are the zero-speed Countach stack history, remaining fifth-retry collision scratch producers, different arena histories for missing links and opponent costs, row-29 collision effects with live audio resource state, long original 10 Hz sessions and real multi-seek/live restore closure. Keep raw and semantic observations independently and resample the current port after the determinism and source rounds. Audio IRQ/foreground attribution, arbitrary camera clearance, GPU contour/order cases and high-rate coupled solver behavior each have their own acceptance. The [unknown register](remaining-unknowns.md) gives impact, evidence, safe representations and blocked claims.
+Use either the current name or the stable load ID with `python -B tools/context.py NAME --asm --callers`. The output can still display the evidence alias. The signed 16-bit `isPlayer` argument to `dohandling` is 1 for the player and 0 for the opponent. [Public names](../../layout/names-registry.json), [machine windows](native-source-handoff.md#original-machine-lookups).
 
-## Native recommendation
+| Source | Current name | Stable ID | Evidence alias |
+|---|---|---|---|
+| [game/carsim.c](../../game/carsim.c) | movecar | load_04da2 | update_player_state |
+| game/carsim.c | movesim | load_07008 | update_gamestate |
+| game/carsim.c | moveopponent | load_04712 | opponent_op |
+| game/carsim.c | dosteering | load_087b2 | upd_statef20_from_steer_input |
+| game/carsim.c | getsimdata | load_09ca2 | setup_aero_trackdata |
+| game/carsim.c | move_explode | load_09ba0 | sub_19BA0, formerly update_crash_debris in source |
+| [game/race.c](../../game/race.c) | moveeverything | load_12698 | replay_unk2 |
 
-Begin with M0 and M1, retain the classic profile as the default criterion across transformations, and report the first failing step and operand. Once initialization, routine checks and paired recordings are reproducible, changes to rendering and platform ownership can move independently of the 20 Hz rules.
+## Worked fixture on DEFAULT
+
+1. **VERIFIED_FORMAT and VERIFIED_SOURCE.** Parse DEFAULT.RPL as a 26-byte header, 1,802-byte embedded track and byte tape. Use the replay's car and transmission settings. Resolve `CAR{id}.RES` then PRE fallback and the exact `simd` entry. Bind all six signed grip words, including water at 0xBE, and preserve 0xC0..0xC7. Resolve `GAME.PRE` plane and wall records, compile cell owners, route, sign and camera products from the embedded track, and resolve ST-car meshes and dashboard sprites by their archive order. DEFAULT.TRK is a separate live fixture with different start geometry. [Asset binding](asset-formats.md), [initialization](simulation-boundary.md#worked-first-commits-on-default).
+2. **VERIFIED_MACHINE.** For the four-byte tape `[0,0,1,1]`, playback starts at cell (29,25), heading 512. The frame-zero core has player position (1931008,512,308352) in P, 2,000 rpm and zero Q8 mph. The 20 Hz checkpoint interval is 600, and slot zero copies Kevin `522fa92b974f` before advancing the frame. The first neutral commits leave the latch clear. At old frame 2, byte 1 sets the latch. From commit 2 to 3, Q8 speed goes 0→429, Z goes 308352→308313 P, and chase Y/Z goes (960,8192)→(930,8072). The typed view exposes those changes. The raw comparison includes route/camera history and opaque spans. The separate SDL direct bootstrap matches all four full raw images. [Worked commits](simulation-boundary.md#worked-first-commits-on-default), [recorded witnesses](data/controller-closure.json).
+3. **VERIFIED_DIFFERENTIAL.** For a full replay comparison, capture paused reconstruction and replay playback after rewind from the locked original. Seal the executable, observer, script, replay and capture identities before matching native output by epoch, frame and consumed byte. One N-byte replay yields N commits per completed epoch. Report incomplete epochs and sound separately. The live DEFAULT.TRK controller fixture verifies stage-to-live first input 5, recorded extent 1 and Q8 speed 156, followed by two nonzero seeks. [Sealing procedure](../porting/replay-corpus.md), [live boundaries and hashes](data/controller-closure.json).
+
+## Scene transfer
+
+The producers and witnesses are **VERIFIED_SOURCE** or **VERIFIED_MACHINE** as linked. GPU pass choices are **HYPOTHESIS** constrained by the measured order and coverage.
+
+| Producer | Instance and space | Pass and exceptional rule | Smallest witness |
+|---|---|---|---|
+| Track compiler and `drawworld` | Owner tile, model/LOD, paint, integer world origin and yaw | Opaque depth for volumes. Apply explicit authored tie order for pavement and terrain. Keep alias IDs and footprint. | DEFAULT static dump and hill at (7,16). [Scene](scene-construction.md). |
+| Tile overlays and route signs | Parent tile/route ID, mesh and paint, world pose | Markings depend on ordered support visibility. Cutouts write only covered samples. Continuation masks can suppress faces. | (7,16) stripe and pipe faces 4–5. [Order data](data/render-order-witnesses.json). |
+| `settires` / `solidtire` | Wheel index, six car-local anchors, steering and signed suspension | Keep ordered edge coverage for exact fallback, including collapsed subfaces. Legacy zero-steer anchors depend on cache history. | Six indexed wheel fixtures. [Wheel order](rendering-semantics.md). |
+| Staging in `movesim` / gate in `drawworld` | Start pose and phase, local arm vertices and paint | Update the phase-derived mesh before projection, remove on input latch. | Gate before/after. [World witnesses](data/world-scene-witnesses.json). |
+| Contact / `init_explode` and scene emitter | Broken sign flag, debris slot/generation, parent and mesh, Q6 offset | Car-relative and sign-relative debris shift at different points. Cut interpolation on slot reuse. | Broken sign and active debris. [World witnesses](data/world-scene-witnesses.json). |
+| F1–F4 in `drawworld` | Target, sample ID, integer world eye and Q14 matrix, previous/current listener | Apply clearance before projection. Cut on target/view/sample switches. F3 vertical bearing uses measured AX and F4 audio can use the unclamped eye. | Bank/ramp, vertical F3, cadence runs. [Camera samples](data/camera-machine-samples.json). |
+| Race UI and dashboard | Indexed sprites, masks and screen rectangles | Composite after world with viewport/dashboard bands. Roof mask is distinct from optical center. | [Presentation golden](data/render-presentation-golden.json), [modern renderer tests](../../tests/test_sdl3_modern_renderer.py). |
+
+**VERIFIED_MACHINE.** For DEFAULT (7,16), the recorded eye is (7680,620,13000). Subtract the eye from the posed signed-word vertex and apply the captured Q14 view matrix using original signed-word transform rules. Its Y row is (0,16369,−704) and its Z row is (0,704,16369). The integer pipeline emits hill, pavement and stripe in that order. The first two share queue depth 829 and the stripe has key 360. At pixel (159,159) strict depth keeps index 99 and original order gives 14. **HYPOTHESIS.** Keep that order in equal-depth layers and evaluate pattern holes before depth/color writes. Use the indexed reference for exact edge coverage. [Transform and primitives](data/render-order-witnesses.json), [projection and pass contract](rendering-semantics.md).
+
+## stunts_definitive milestones
+
+| Milestone | Acceptance and blockers |
+|---|---|
+| M0. Reproducible reference | Run the smoke steps and verify export-only complete objects; record local asset and sealed observer identities. The project include closure is fixed in `40a0a76`. Final reconstruction proof remains the separate [gate entry](STATUS.md). [Export receipt](receipts/native-source.md). |
+| M1. Classic headless | Pass DEFAULT initialization and both starter experiments, then compare the required corpus per step. Keep ZCT074, unverified post-fix ZCT013 and unfamiliar route/arena histories outside any unqualified parity claim. [Contact and arena blockers](remaining-unknowns.md#simulation-correctness), [physics blockers](remaining-unknowns.md#physics). |
+| M2. Replay and live | Reproduce multi-seek, the saved tape and fresh-process closure. Exercise 10 Hz checkpoint bounds and compaction separately. Support wider historical sessions when entry RNG and downstream restore evidence permit. [Determinism blockers](remaining-unknowns.md#determinism). |
+| M3. Scene and GPU | Compare dynamic world identities, transforms and authored order before projection. Require the fixed-camera indexed witnesses and stable classic gameplay across presentation settings. Wider visibility, masks and tyre geometry need their own evidence. [Rendering blockers](remaining-unknowns.md#rendering). |
+| M4. Presentation, audio and editor | Verify camera cuts and immutable interpolation at variable refresh, logical audio separately from device PCM, and typed editor transactions with legacy export. Run independent dynamic, audio and UI fixtures. [Camera blockers](remaining-unknowns.md#cameras), [audio/asset blockers](remaining-unknowns.md#asset-interpretation), [editor blockers](remaining-unknowns.md#content-creation). |
+| M5. Enhanced physics experiment | Keep 20 Hz control/event cadence and compare original-rate anchors and candidate solver invariants. Begin with the measured 40 Hz candidate and 20 Hz shock/event decisions. Require repeatable landing, rest, collision order and RNG traces before choosing a production policy or rate. Give changed behavior its own replay/scoring profile. [Coupled fixtures](data/enhanced-contacts.json), [solver blockers](remaining-unknowns.md#physics). |
+
+## Evidence appendix
+
+- **Asset-only and locked windows.** The dependency report can also run the original collision bind. The timestep verifier exercises ten original routine families with 972 cases. [Asset reproduction](asset-formats.md), [timestep verifier](../../tools/native_ready/timestep/verify.py).
+- **SDL build and source replay.** Use an isolated executable for the harness and experiment runner. The manifest-driven verifier checks all project includes and full COFF bytes. [Source export](native-source-handoff.md#reproduce-the-handoff), [experiment commands](physics-experiments.md).
+- **Sealed observer.** Build or provision the locked observer described in the corpus procedure. Use `python -B tools/porting/replay_corpus.py assets/DEFAULT.RPL --out "$work/paired" --dosbox "$dosbox" --port-exe "$exe"` with its explicit sealed executable. Batch recovery and original comparison retain their separate state and sound verdicts. [Observer prerequisites](../porting/replay-corpus.md), [batch reproduction](validation-coverage.md#reproduction).
+- **Receipts.** The index ties historical run scope to commands and available fingerprints. [Receipt index](receipts/README.md).
