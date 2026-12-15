@@ -1,0 +1,23 @@
+{
+  "schema": "stunts-semantic-input-probe-v1",
+  "clock": "ordered operations at controlled race boundaries",
+  "start_frame": 62,
+  "observation_columns": ["tape_byte_at_frame", "tmr2", "shift_up_held", "mouse_x", "mouse_buttons", "pending_slot_indices..."],
+  "operations": [
+    {"op": "sample", "frame": 62, "device": "mouse", "steering": 2, "mouse_position_buttons": [180, 3], "throttle": true, "brake": true, "shift": 1, "expected": 18, "pending": [62]},
+    {"op": "sample", "frame": 63, "device": "mouse", "steering": 1, "mouse_position_buttons": [179, 2], "throttle": true, "brake": false, "shift": 1, "expected": 17, "pending": [62, 63]},
+    {"op": "pause", "frame": 64, "expected": 255, "pending": [62, 63]},
+    {"op": "focus_lost", "frame": 64, "expected": 255, "pending": [62, 63]},
+    {"op": "focus_gained", "frame": 64, "expected": 255, "pending": [62, 63]},
+    {"op": "finalize", "frame": 62, "angle": -30, "speed_q8": 0, "expected": 22, "pending": [63]},
+    {"op": "finalize", "frame": 63, "angle": -30, "speed_q8": 0, "expected": 17, "pending": []},
+    {"op": "sample", "frame": 64, "device": "mouse", "steering": -2, "mouse_position_buttons": [140, 0], "expected": 0, "pending": [0]},
+    {"op": "finalize", "frame": 64, "angle": 30, "speed_q8": 0, "expected": 8, "pending": []},
+    {"op": "sample", "frame": 65, "device": "joystick_keyboard_priority", "steering": -127, "throttle": true, "brake": true, "digital_steering": 1, "expected": 3, "pending": [1]},
+    {"op": "finalize", "frame": 65, "angle": 0, "speed_q8": 0, "expected": 11, "pending": []},
+    {"op": "sample", "frame": 66, "device": "keyboard", "throttle": true, "brake": true, "digital_steering": -1, "shift": -1, "expected": 43, "pending": []},
+    {"op": "finalize", "frame": 66, "angle": 30, "speed_q8": 0, "expected": 43, "pending": []}
+  ]
+}
+
+

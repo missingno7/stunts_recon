@@ -1,0 +1,58 @@
+{
+  "schema": "stunts-native-ready-audio-order-v1",
+  "clock_tuple": ["dispatched_raw_tick", "observer_sequence_within_tick"],
+  "opponent": {
+    "case": "opp6-prefix8",
+    "evidence": "VERIFIED_DIFFERENTIAL",
+    "replay_sha256": "e45d6b641c97fca4ddba1515ab4f16a8679a34c44057be0bb4ab4ae54dd33f25",
+    "original_capture_sha256": "6feac49d10a452249322ceaf94817cbbce28cd0ef500e82c3c16848569c1d185",
+    "recheck_original_capture_sha256": "0ea1a226cadda2abc9219abd316718fdfb65cd8c332b7757407812f0e452469b",
+    "classification": "callback_irq_timing",
+    "target_argument_order": ["engine_slot", "rpm", "old_x", "old_y", "old_z", "new_x", "new_y", "new_z", "elapsed_race_callbacks"],
+    "original": {
+      "first_race_callback": [323, 3],
+      "target_ticks": [379, 384, 389, 394, 399, 404, 409],
+      "first_targets": [[379, 7], [379, 8]],
+      "elapsed_words_per_pair": [57, 5, 5, 5, 5, 5, 5],
+      "starts": [[377, 9], [378, 9]],
+      "first_voice_updates": [[378, 1], [379, 2]]
+    },
+    "port": {
+      "target_ticks": [364, 369, 374, 379, 384, 389, 394],
+      "first_targets": [[364, 10], [364, 11]],
+      "elapsed_words_per_pair": [63, 5, 5, 5, 5, 5, 5],
+      "starts": [[363, 5], [363, 10]],
+      "first_voice_updates": [[364, 1], [364, 3]]
+    }
+  },
+  "pc15_crash": {
+    "case": "manual-crash",
+    "evidence": ["VERIFIED_DIFFERENTIAL", "VERIFIED_MACHINE", "VERIFIED_FORMAT"],
+    "original_capture_sha256": "9f50fa080ce2030326da4c1d3fba290dc9394ad4364a5629b5e285e64f274dc1",
+    "port_sound_sha256": "6cad8c478511697479d61a819fe6b6de06e9eb8771d87d826839a1c500015d47",
+    "track_events": [
+      {"offset": 1738, "command": 220, "delta": 0, "instrument_index": 0},
+      {"offset": 1741, "command": 60, "delta": 0, "duration": 130},
+      {"offset": 1745, "command": 217, "delta": 130}
+    ],
+    "preset": {"bank": "PCENG1.VCE", "name": "CRAS", "offset": 458, "voice_mask": 96},
+    "chunk": 19,
+    "voice": 5,
+    "note": 60,
+    "velocity": 127,
+    "poll_count": 130,
+    "release_elapsed_ticks": 130,
+    "original": {"bind": [2108, 3], "start": [2108, 4], "first_poll": [2109, 4], "release": [2238, 1], "clear": [2238, 2]},
+    "port": {"bind": [2098, 7], "start": [2098, 8], "first_poll": [2099, 6], "release": [2228, 1], "clear": [2228, 3], "chunk_return": [2228, 8]}
+  },
+  "wrapped_reference": {
+    "evidence": "VERIFIED_DIFFERENTIAL",
+    "root_relative_offset": 30,
+    "call_delta_relative_offset": 123,
+    "child_relative_offset": 144,
+    "non_wrapped": {"allocation_offset": 64, "far_end": 188, "call_resolved": true, "header_resolved": true},
+    "wrapped": {"allocation_offset": 32752, "far_end": 28, "call_resolved": false, "header_resolved": true},
+    "steps_columns": ["poll_cursor", "next_cursor", "call_depth", "delay", "chunk_marker"],
+    "steps": [[34, 148, 1, 0, 0], [148, 130, 0, 1, 23], [130, 130, 0, 0, 23], [130, null, 0, 4294967295, 23]]
+  }
+}
