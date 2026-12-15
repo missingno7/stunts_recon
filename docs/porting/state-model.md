@@ -1,6 +1,6 @@
 # Deterministic state and data layouts
 
-This is the porting summary of the accepted global-state inventory. Names in `layout/names-registry.json` are reconstruction aliases constrained by address and bindings; they are not claimed to be original identifiers. The generated model covers 547 registered symbols and separately records four accepted-source camera arrays that have target addresses but no names-registry entries. The 52 accepted aggregate tags / 130 translation-unit layouts are generated under `build/porting/state-model.json` and `build/porting/state-model.md`. The size measurements use isolated probes with the canonical MSC 5.10 medium-model profile (`/AM /O /Gs`). See the P2b report at `build/workers/P2b/REPORT.md` for the source audit and probe method.
+This is the porting summary of the accepted global-state inventory. Names in `layout/names-registry.json` are reconstruction aliases constrained by address and bindings; they are not claimed to be original identifiers. The generated model covers 547 registered symbols and separately records four accepted-source camera arrays that have target addresses but no names-registry entries. The 52 accepted aggregate tags / 130 translation-unit layouts are generated under `build/porting/state-model.json` and `build/porting/state-model.md`. The size measurements use isolated probes with the canonical MSC 5.10 medium-model profile (`/AM /O /Gs`). Canonical layouts now live in [native-ready/canonical-types.md](../native-ready/canonical-types.md). See the P2b report at `build/workers/P2b/REPORT.md` for the source audit and probe method.
 
 ## Replay checkpoint: `GAMESTATE`
 
@@ -14,10 +14,10 @@ The live replay checkpoint `core` is **0x460 bytes (1,120 bytes)**. `movesim` co
 | `0x152?0x221` | Player `CARSTATE` (0xD0 bytes) | Embedded simulation state. |
 | `0x222?0x2F1` | Opponent `CARSTATE` (0xD0 bytes) | Embedded simulation state. |
 | `0x2F2?0x2FD` | Start row/column and paired start positions | Six `short` values. |
-| `0x2FE?0x3BD` | Four 24-element `short` arrays | Preserve the full spans while some entries remain opaque. |
-| `0x3BE?0x3ED` | 48 opaque bytes | Retain in snapshots. |
+| `0x2FE?0x3BD` | Four 24-element signed-short arrays | Debris rotations at `0x2FE`, `0x32E`, `0x35E`; planar movement steps at `0x38E`. |
+| `0x3BE?0x3ED` | 24 signed vertical movement-step words | Preserve the full span. |
 | `0x3EE?0x3F3` | `kevinseed[6]` | Mutable six-byte PRNG seed. |
-| `0x3F4?0x45F` | Input/replay flags and opaque fields/arrays | Retain the complete tail. |
+| `0x3F4?0x45F` | Input/replay state, camera path indices, opponent speed target, broken-object flags and debris-active byte | Preserve the complete tail, including remaining unclassified bytes. |
 
 The accepted `GAMESTATE` tag has a **separate 1,014-byte view** in `game/trkscene.c`; do not substitute that translation-unit view for the 1,120-byte replay object. The full model keeps same-named tags per translation unit.
 
@@ -32,7 +32,7 @@ Evidence-backed units are narrow: `car_speed` and `car_speed2` are unsigned Q8 m
 | Record | Layout | Porting interpretation |
 |---|---|---|
 | `SIMD` | **776 bytes (0x308)**: gear/torque data, RPM thresholds, grip/sliding, collision and wheel coordinates, dashboard tables, aero data pointer | Selected car setup affects deterministic simulation. Preserve source table values and rebuild process-local pointers to their tables. Some fields and signedness differ by accepted TU declaration while measured size remains 776. |
-| `GAMEINFO` | **26 bytes (0x1A)**: player/opponent car IDs, materials and transmissions, track name, frame rate and recorded-frame count | Race/replay setup. The first 26 bytes of an `.RPL` are loaded as this header. Backup/menu instances have a different replay role from active settings. |
+| `GAMEINFO` | **26 bytes (0x1A)**: player/opponent car IDs, materials and transmissions, track name, frame-rate byte at `0x16`, padding at `0x17`, and recorded-frame count | Race/replay setup. The first 26 bytes of an `.RPL` are loaded as this header. Backup/menu instances have a different replay role from active settings. |
 | `VECTOR` / `VECTORLONG` | **6 / 12 bytes**: signed short or long `x,y,z` | Coordinate frame depends on the instance. Car world-position conversion uses the ?64 relationship; screen-space vectors are integer pixel coordinates. |
 | `POINT2D` | **4 bytes**: two `int`s | Instance-dependent: projected points are screen pixels; collision/dashboard points use their owning setup or simulation frame. |
 | `AUDIO_CAR_FRAME` | **34 bytes** ? 40 records in the 1,360-byte `audio_frmarr` | Derived audio presentation data (spatial offsets and copied RPM), not part of the authoritative replay snapshot. |
@@ -85,7 +85,9 @@ and 8. The old 8/8/7/7 dimensions came from interior word labels and are not
 allocation sizes. These arrays are presentation/menu state, outside the replay
 checkpoint.
 
-Preserve as the simulation/replay state set:
+The 0x460-byte core is the exact copied checkpoint extent, but it is not by itself a proven sufficient continuation snapshot. Live RNG, race/staging flags, elapsed compaction state, replay cursor/history, initialization and relevant caches also contribute; see [native-ready state ownership](../native-ready/state-ownership.md) and [replay model](../native-ready/replay-model.md).
+
+The identified simulation/replay inputs include:
 
 - The **entire 0x460-byte `GAMESTATE`**, both embedded cars, opaque bytes and six-byte Kevin seed.
 - The ordered per-frame event bytes addressed through `g_tdreplay16buf` and indexed by `core.game_frame`.
@@ -126,7 +128,7 @@ Of the 341 unit-unknown globals, 84 are assigned to or shared with simulation (6
 5. Race timing and summary metrics: rate_frame is 10 or 20 frames/s. game_frame, player/opponent end frames, game_penalty, game_total_finish, field_144 and elapsed offsets are frame counts; maketime converts them to minutes/seconds by dividing by rate_frame. game_penalty adds rate_frame*3*penalty_ctr frame ticks per penalty. game_travDist adds car_speed2 once per player frame, and the average-speed display divides by frame count then shifts Q8, so it is a Q8-mph-frame accumulator rather than spatial distance. game_impactSpeed and game_topSpeed copy car_speed2 and display as Q8 mph (game/carsim.c:1915,1950-1952,2358-2359,3161-3202; game/frontend.c:2229-2238,2287-2288; game/uires.c:1461-1480).
 6. speed_recovery_divisors[5]: values {255,256,192,128,64} are divisors in a speed-recovery ratio, not a physical unit (game/carsim.c:729,2390).
 
-The row/column tables are grounded: lnoffsets[i]=30*(29-i) and gterrtrk[i]=30*i are row byte offsets; postable[i]=i*1024, z_ctr_pos[i]=i*1024+512, xcols[i]=i*1024, and trackctrpos2[i]=i*1024+512. idxtrk/tagtrk hold start column/row. st_hdg is a heading angle where 0x400 is one turn (game/frontend.c:464-474; start markers in game/trkscene.c:1289-1324; sine/cosine use in game/carsim.c:1654-1734). Note the accepted build_obj table-use discrepancy recorded in formats.md; do not infer table direction from reconstructed alias names alone.
+The row/column tables are grounded: lnoffsets[i]=30*(29-i) and gterrtrk[i]=30*i are row byte offsets; postable[i]=i*1024, z_ctr_pos[i]=i*1024+512, xcols[i]=i*1024, and trackctrpos2[i]=i*1024+512. idxtrk/tagtrk hold start column/row. st_hdg is a heading angle where 0x400 is one turn (game/frontend.c:464-474; start markers in game/trkscene.c:1289-1324; sine/cosine use in game/carsim.c:1654-1734). The apparent build_obj table-pairing difference is resolved by its world-Z row convention; see [the track model](../native-ready/track-model.md).
 
 Use the full generated model for the exact rows, compiler evidence, alias views, readers/writers and address_escapes. Resolve an unknown only when a concrete port consumer needs it, using the accepted declarations and call/access evidence; keep it unclassified until that evidence exists.
 

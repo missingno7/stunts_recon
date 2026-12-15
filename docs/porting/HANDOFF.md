@@ -1,4 +1,6 @@
-# portable-sdl3 handoff (2026-10-01)
+# SDL3 handoff (2026-10-01 snapshot)
+
+The port lives on `main`. For current semantics, determinism and the native handoff, see [`docs/native-ready/`](../native-ready/README.md).
 
 The SDL3 port is in `port/` on `main` (the `portable-sdl3` branch was merged on 2026-11-12).
 Historical sources, recipes, assets and the locked oracle stay separate from
@@ -95,8 +97,10 @@ framebuffer being drawn. Repeated held-key events do not create extra captures.
 For a driving issue, also save the game's `.RPL` and the `.TRK` used, and note
 the car, camera/view and replay frame. Pause the replay at the problematic frame
 before capturing if possible. ZIP these with the diagnostics session. The input
-trace alone is not a complete deterministic machine snapshot; the in-game replay
-provides the recorded simulation states, while the capture identifies the view.
+trace alone is not a complete deterministic machine snapshot. An `.RPL` stores
+setup, track data and per-frame input bytes, not simulation states or the live
+RNG seed; its checkpoints exist only in memory. See the [native-ready replay
+model](../native-ready/replay-model.md). The capture identifies the view.
 
 ## Idle CPU use
 
@@ -148,7 +152,8 @@ or data stubs. Host overlays preserve 16-bit scalar fields while translating
 pointer-bearing runtime views. Frozen C and ASM are not rewritten for SDL3.
 
 Live probes reach a race, sustain acceleration, steer both ways, brake, enter
-paused replay and seek through recorded GAMESTATE frames. Additional probes
+paused replay and seek through in-memory GAMESTATE checkpoints. See the
+[native-ready replay model](../native-ready/replay-model.md). Additional probes
 exercise replay playback, the track editor's save/reload flow in a separate
 save directory, car selection, and a crash followed by the DNF results screen.
 The live regressions reject stale builds and require clean bounded shutdown.

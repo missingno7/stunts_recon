@@ -40,21 +40,20 @@ The packed stream uses a four-byte per-pass header: `type:u8`, `output_size:u24 
 |---:|---:|---|
 | `0x00` | 1 | type = 1 |
 | `0x01` | 3 | decoded byte count, `u24 LE` |
-| `0x04` | 3 | sequence-stage source byte count, `u24 LE` |
-| `0x07` | 1 | reserved; source says always zero |
+| `0x04` | 4 | encoded input byte count, `u32 LE`; sequence-stage input, or run-stage input when sequence expansion is skipped |
 | `0x08` | 1 | escape count `E`; bit 7 skips sequence expansion; low 7 bits are `E` |
 | `0x09` | `E` | ordered escape-byte table |
 | `0x09+E` | rest | sequence-stage source, then byte-run stage input |
 
-When the skip bit is clear, only the next `src_count` bytes enter sequence expansion. Escape-table entry 1 is the sequence marker. An ordinary byte copies once. Marker, literal bytes, marker, `count` expands the literal sequence to exactly `count` copies (the source writes the first copy while scanning and repeats it `count-1` more times). The resulting sequence then enters byte-run decoding. When the skip bit is set, sequence expansion is bypassed and byte-run decoding starts at the post-table byte. The reserved byte is not interpreted.
+When the skip bit is clear, only the next `src_count` bytes enter sequence expansion. Escape-table entry 1 is the sequence marker. An ordinary byte copies once. Marker, literal bytes, marker, `count` expands the literal sequence: counts 2–255 produce that many total copies, 0 produces 256, and 1 produces 257 because the original writes the first copy while scanning before its byte countdown. The resulting sequence then enters byte-run decoding. When the skip bit is set, sequence expansion is bypassed and byte-run decoding starts at the post-table byte. See [native asset formats](../native-ready/asset-formats.md) for the locked-machine edge cases.
 
-For byte runs, an ordinary non-escape byte copies literally. Escape table entry number `k` (one-based) encodes: `k=1`: following `u8 count, u8 value`; `k=3`: following `u16 LE count, u8 value`; all other `k`: following `u8 value` repeated `k-1` times. Decoding stops after the declared output count. Source: `c/fileio.c:35-41,539-680`. The scratch decoder caps a decoded pass at 32 MiB and rejects truncated runs, impossible chunk bounds, and output overruns.
+For byte runs, an ordinary non-escape byte copies literally. Escape table entry number `k` (one-based) encodes: `k=1`: following `u8 count, u8 value`; `k=3`: following `u16 LE count, u8 value`; all other `k`: following `u8 value` repeated `k-1` times. The original run stage stops when the encoded input count is consumed; the declared output count is not its stop condition. Source: `c/fileio.c:35-41,539-680`. The scratch decoder caps a decoded pass at 32 MiB and rejects truncated runs, impossible chunk bounds, and output overruns. See [native asset formats](../native-ready/asset-formats.md).
 
 ### VLE pass (`type=2`)
 
 After the 4-byte common pass header: byte 4 contains `W` in low seven bits and additive flag in bit 7; then `W` bytes give symbol counts for code widths 1 through `W`; then the alphabet bytes in width order; then the code bitstream. `W` is at most 16 and the alphabet has the sum of those counts (up to 256) entries. Bits are consumed most-significant first. At each code width `w`, the canonical next code range has `count[w]` entries; after assigning them, the next range base is `(base + count) * 2`. For decoded alphabet byte `a`, non-additive output is `a`; additive output is a running 8-bit sum modulo 256. This is equivalent to the short-width lookup tables and long-width escape recurrence in `c/fileio.c:21-24,683-822`; specifically source state is `esc1[i]=alphabet_count_before-j`, `esc2[i]=j+count[i]`, then `j=2*(j+count[i])`.
 
-The parser decodes every packed original in the sample set, including 62 multi-pass files and all 71 VLE passes whose tables include widths above 8 bits. Three RLE passes set the skip-sequence flag; every observed RLE reserved byte is zero. No supplied VLE pass sets the additive flag, so additive decoding is source-derived but not sample-exercised. The parser consumes only enough bits to produce the declared output length; unused end padding is not format data. Exact encoder/canonical padding policy is not specified because the game only needs a decoder here.
+The parser decodes every packed original in the sample set, including 62 multi-pass files and all 71 VLE passes whose tables include widths above 8 bits. Three RLE passes set the skip-sequence flag. No supplied VLE pass sets the additive flag, so additive decoding is source-derived but not sample-exercised. The parser consumes only enough bits to produce the declared output length; unused end padding is not format data. Exact encoder/canonical padding policy is not specified because the game only needs a decoder here.
 
 ## 2D shape archives, flips, palette expansion
 
@@ -64,10 +63,10 @@ A resource whose payload is a `SHAPE2D` begins with a 16-byte packed header:
 |---:|---:|---|
 | `0x00` | 2 | width, `u16 LE` |
 | `0x02` | 2 | height, `u16 LE` |
-| `0x04` | 2 | unknown word 1 |
-| `0x06` | 2 | unknown word 2 |
-| `0x08` | 2 | x origin/position |
-| `0x0A` | 2 | y origin/position |
+| `0x04` | 2 | signed X hotspot |
+| `0x06` | 2 | signed Y hotspot |
+| `0x08` | 2 | signed X placement |
+| `0x0A` | 2 | signed Y placement |
 | `0x0C` | 1 | attribute/plane color 0 (`unk3`) |
 | `0x0D` | 1 | attribute/plane color 1 (`unk4`) |
 | `0x0E` | 1 | flip/plane mask (`unk5`) |
@@ -75,7 +74,7 @@ A resource whose payload is a `SHAPE2D` begins with a 16-byte packed header:
 
 This packed declaration is `c/shape2d.h:4-16`; resource entries are addressed by the common archive directory. Ordinary PVS bitmap data is `width*height` bytes. PES and ESH paths can carry four contiguous `width*height` planes; those are not to be mistaken for one flat displayed image.
 
-**PVS unflip:** if `unk6 & 0xF0` is nonzero, the original loader skips unflip. Otherwise `f=(unk5>>4)`: 0 means unchanged; 1 transposes from source index `x*height+y` into row-major target `y*width+x`; 2 reconstructs alternating row halves as implemented at `c/shape2d.c:244-303`; 3 calls the unhandled/fatal path; 4–15 are left as-is by that C branch. The validator reproduces the in-range copy for mode 2; the C scratch routine can write one discarded row past the target for odd heights, but its final copy-back only covers `height` rows. All 46 PVS originals pass parsing/unflip length checks.
+**PVS unflip:** if `unk6 & 0xF0` is nonzero, the original loader skips unflip. Otherwise `f=(unk5>>4)`: 0 means unchanged; 1 transposes from source index `x*height+y` into row-major target `y*width+x`; 2 reconstructs alternating row halves as implemented at `c/shape2d.c:244-303`; 3 uses `E=ceil(height/2)` and `O=floor(height/2)`, reading source `x*E+floor(y/2)` on even rows and `width*E+x*O+floor(y/2)` on odd rows; 4–15 return `AX=1` from the archive dispatcher after earlier work rather than passing through. See [native asset formats](../native-ready/asset-formats.md) for machine fixtures. The validator reproduces the in-range copy for mode 2; the C scratch routine can write one discarded row past the target for odd heights, but its final copy-back only covers `height` rows. All 46 PVS originals pass parsing/unflip length checks.
 
 **PES planar unflip:** with the same `unk6` suppression test, the upper nibble `unk5>>4` selects planes 0–3. Selected planes are transposed independently; each plane's address advances by `width*height`, including unselected planes (`c/shape2d.c:345-385`). **ESH expansion:** output width is source width times 8. The packed source byte is expanded MSB-first to eight horizontal output pixels. The initial output pixel is `unk4>>4`; in plane order, the low nibbles of `unk3..unk6` are ORed into each set source bit until the first zero plane color (`c/shape2d.c:387-457`). If the archive contains `!MGA`, its 16 bytes immediately after its 16-byte shape header are a 16-entry pixel-index remap. The loader expands first, then applies `pixel=map[pixel]` to every expanded pixel (`c/shape2d.c:491-540`). The `!MGA` source path is proven, but no sample PES/ESH asset here contains the map chunk; mapping content and real-file coverage remain unproven.
 
@@ -93,8 +92,8 @@ A `!pal` resource is a shape chunk: skip its first 16 bytes, then there are 256 
 |---|---:|---|
 | Header | 4 | `numverts:u8, numprimitives:u8, numpaints:u8, reserved:u8` |
 | Vertex records | `6*numverts` | Three signed 16-bit LE coordinates per vertex (`VECTOR {short x,y,z}`) |
-| Cull table 1 | `4*numprimitives` | opaque per-primitive culling record |
-| Cull table 2 | `4*numprimitives` | opaque per-primitive culling record |
+| Cull table 1 | `4*numprimitives` | one `u32` per primitive; view-zone filter |
+| Cull table 2 | `4*numprimitives` | one `u32` per primitive; selected-zone front-face bypass |
 | Primitive stream | variable | one record per primitive, as below |
 
 Offsets and record strides are used by `c/shape3d.c:82-90`; header fields by `c/shape3d.h:18-23`; vertex type by `c/math.h:13-15`. Primitive record = `type:u8, flags:u8, numpaints material-index bytes, vertex-index bytes`. The number of vertex indices depends on `type`; exact 16-entry table from `asmorig/dseg.asm:14230-14261`:
@@ -104,7 +103,7 @@ Offsets and record strides are used by `c/shape3d.c:82-90`; header fields by `c/
 | Vertex-index count | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 2 | 6 | 3 | 0 | 0 |
 | Renderer primitive class | 0 | 5 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 3 | 4 | 0 | 0 |
 
-The renderer reads type, flags, materials, then skips/reads the index list from these tables (`c/shape3d.c:723-775`). The meaning of all flag bits, cull-table bytes, and coordinate units is not specified here. All 14 sampled `.P3S` files and every shape record in them pass bounds and vertex-index checks; there are no `.3SH` samples.
+The renderer reads type, flags, materials, then skips/reads the index list from these tables (`c/shape3d.c:723-775`). Primitive flag `0x01` is double-sided; `0x02` links continuation records and can suppress following continuations when the lead record misses. The first cull word filters by selected view zone; for polygons, the second can bypass front-face testing in that zone. Other flag/cull values and coordinate units remain unspecified. See [native asset formats](../native-ready/asset-formats.md) for the resolved renderer semantics. All 14 sampled `.P3S` files and every shape record in them pass bounds and vertex-index checks; there are no `.3SH` samples.
 
 ### Car tuning `simd` resource
 
@@ -151,15 +150,17 @@ Exact file length is `0x70A` (1802) bytes: element plane `[0x000,0x385)` and ter
 
 The file planes are row-major, with x as the fast index. For gameplay row y, the element plane uses element[30*(29-y)+x], while terrain uses terrain[30*y+x] (c/restunts.c:236-247, c/frame.c:357-381,657; element/terrain fetches in asmorig/seg004.asm:4303-4338). Thus element rows are reversed and terrain rows forward in the gameplay grid; these are unsigned byte codes, not packed bits. The simulation grid pitch is 1024 short-coordinate units per cell, with centers at +512 (accepted game/frontend.c:466-474; see state-model.md). Treat file-row lookup and world-coordinate lookup as separate transforms.
 
-The accepted reconstruction source has a local access inconsistency to keep visible while porting: game/trkscene.c:171-202 indexes td15p_9 with reversed lnoffsets and td14tb with forward gterrtrk in build_obj, while track_setup and other map consumers use the expected terrain-forward/element-reversed pair (game/trkscene.c:1237-1271,1385-1386). The global file layout and reference-source row tables are established; check that one accepted-function access against its object/context before treating it as a semantic override.
+The apparent `build_obj` table-pairing discrepancy is a row-coordinate difference: `getpinfo` indexes world-Z rows, while `compiletrack` indexes editor rows increasing south, so their element/terrain table directions reverse accordingly. See [the track model](../native-ready/track-model.md) for the resolved machine evidence.
 
-Terrain code is an index into four 20-byte edge-connection tables: E→W `(0,0,0,0,0,0,1,2,1,3,0,2,3,0,0,1,1,3,2,0)`; W→E `(0,0,0,0,0,0,1,2,0,3,1,0,0,3,2,2,3,1,1,0)`; N→S `(0,0,0,0,0,0,1,1,5,0,4,5,0,0,4,1,5,4,1,0)`; S→N `(0,0,0,0,0,0,1,0,5,1,4,0,5,4,0,5,1,1,4)`. The track checker requires adjoining edges to match; source tables and checker are `asmorig/dseg.asm:13506-13584` and `asmorig/seg004.asm:4077-4258`. Code 6 is explicitly called hilltop (`seg004.asm:4311-4316`). Other terrain names/physics meaning are not asserted. Across 41 originals, parser checks 71,340 internal horizontal/vertical adjacency pairs with zero mismatch; it does not claim edge-boundary sentinel checks.
+Terrain code indexes four edge arrays at 20-byte strides, each with 19 terrain entries for codes 0–18: E→W `(0,0,0,0,0,0,1,2,1,3,0,2,3,0,0,1,1,3,2,0)`; W→E `(0,0,0,0,0,0,1,2,0,3,1,0,0,3,2,2,3,1,1,0)`; N→S `(0,0,0,0,0,0,1,1,5,0,4,5,0,0,4,1,5,4,1,0)`; S→N `(0,0,0,0,0,0,1,0,5,1,4,0,5,4,0,5,1,1,4)`. Terrain 19 therefore has no defined edge signature. See [the track model](../native-ready/track-model.md) for the array extents and machine cases. The track checker requires adjoining edges to match; source tables and checker are `asmorig/dseg.asm:13506-13584` and `asmorig/seg004.asm:4077-4258`. Code 6 is explicitly called hilltop (`seg004.asm:4311-4316`). Other terrain names/physics meaning are not asserted. Across 41 originals, parser checks 71,340 internal horizontal/vertical adjacency pairs with zero mismatch; it does not claim edge-boundary sentinel checks.
 
 Element bytes below `0xB6` index the track-object catalog (the rendered element can comprise several shapes; `c/externs.h:173-199`, `c/frame.c:36`); runtime normalizes values `0xB6..0xFC` to code 4 and `0xFD..0xFF` to 0 (`asmorig/seg004.asm:4339-4356`). Exact special start/orientation markers observed by the track setup routine: `01,86,93` → angle `0x000`; `87,94,B3` → `0x200`; `88,95,B4` → `0x100`; `89,96,B5` → `0x300` (`asmorig/seg004.asm:4264-4295,4358-4384`). Other element-byte semantics are catalog driven and are not exhaustively renamed here. All 41 originals meet exact file size and serialize back identically.
 
 ## Replays `.RPL`
 
 A replay is `GAMEINFO[0x1A] + track-map[0x70A] + input[N]`, hence exact length `0x724 + N`. The 26-byte packed header is:
+
+See [canonical types](../native-ready/canonical-types.md) for the current `GAMEINFO` layout.
 
 | Offset | Width | Meaning |
 |---:|---:|---|
@@ -171,7 +172,8 @@ A replay is `GAMEINFO[0x1A] + track-map[0x70A] + input[N]`, hence exact length `
 | `0x0B` | 1 | opponent material |
 | `0x0C` | 1 | opponent transmission |
 | `0x0D` | 9 | track name bytes |
-| `0x16` | 2 | frames per second, `u16 LE` |
+| `0x16` | 1 | frame rate byte |
+| `0x17` | 1 | C padding/alignment byte |
 | `0x18` | 2 | recorded input/frame count, `u16 LE` |
 
 Fields/packed size are in `c/externs.h:11-24`. Then at `0x1A`, 901 element bytes plus 901 terrain bytes in `.TRK` plane order; at `0x724`, one input byte per recorded frame. The assembly writer adds `0x724` to `game_recordedframes` and writes that many bytes (`asmorig/seg005.asm:1967-1998`); the reader copies the first 13 words into `GAMEINFO` (`seg005.asm:1925-1965`). The sample is 12,474 bytes with 10,646 frame bytes. All map/event boundaries and `0x724+N` length are validated by the parser, and the sample round-trips byte-identically. The separate semantic C writer is not used as evidence for this layout because its implementation does not include the embedded map consistently.
