@@ -33,7 +33,7 @@ void far audio_add_driver_timer(void)
 /* Stops active audio handles, clears timer slots, and unregisters the callback. */
 void far audio_remove_driver_timer(void)
 {
-    register struct AudioTimer *timer;
+    struct AudioTimer *timer;
 
     for (timer = audio_timer_table; timer < audio_timer_table + AUDIO_ENGINE_TIMER_COUNT; timer++) {
         if (timer->active == 1)
@@ -45,7 +45,7 @@ void far audio_remove_driver_timer(void)
 /* Converts a four-byte resource id to a space-padded lookup string. */
 char * far pad_id(u32 far *id)
 {
-    register int i;
+    int i;
 
     *(u32 *)id_buffer = *id;
     id_buffer[RESOURCE_NAME_BYTES] = 0;
@@ -109,7 +109,7 @@ int far audio_init_engine(int unused, u8 huge *blob, void far *lookup, void far 
 /* Starts the sample and channel state for an active audio timer slot. */
 void far audio_op_unk(int index)
 {
-    register struct AudioTimer *timer;
+    struct AudioTimer *timer;
     register struct AudioPayload *payload;
 
     timer = &audio_timer_table[index];
@@ -125,7 +125,7 @@ void far audio_op_unk(int index)
 /* Stops the current playback channel and returns the slot to its idle state. */
 void far audio_function2(int index)
 {
-    register struct AudioTimer *timer;
+    struct AudioTimer *timer;
 
     timer = &audio_timer_table[index];
     if (timer->active == 1 && timer->state == 1) {
@@ -141,8 +141,8 @@ int audio_tick_divider = 0;
 #pragma optimize("tl", on)
 void far audio_driver_timer(void)
 {
-    register struct AudioTimer *timer;
-    register int value;
+    struct AudioTimer *timer;
+    int value;
     int i;
     u8 pitch;
 
@@ -244,7 +244,7 @@ void far audio_op_unk2(int index, u16 sample_word, int x2, int y2, int z2, int x
 /* Starts the first engine sample and marks its timer slot dirty. */
 void far nopsub_27220(int index)
 {
-    register struct AudioTimer *timer;
+    struct AudioTimer *timer;
 
     timer = &audio_timer_table[index];
     timer->channels[AUDIO_ENGINE_SLOT_PRIMARY_EFFECT] = audio_check_flag(timer->payload.resources[AUDIO_ENGINE_RESOURCE_0], AUDIO_INVALID_HANDLE, AUDIO_PRIORITY_EFFECT_DEFAULT, timer->pitch_avg >> AUDIO_ENGINE_SMOOTH_FRACTION_BITS);
@@ -254,7 +254,7 @@ void far nopsub_27220(int index)
 /* Starts the second engine sample and stops its previous channel. */
 void far nopsub_2726C(int index)
 {
-    register struct AudioTimer *timer;
+    struct AudioTimer *timer;
 
     timer = &audio_timer_table[index];
     timer->channels[AUDIO_ENGINE_SLOT_PRIMARY_EFFECT] = audio_check_flag(timer->payload.resources[AUDIO_ENGINE_RESOURCE_1], AUDIO_INVALID_HANDLE, AUDIO_PRIORITY_EFFECT_DEFAULT, timer->pitch_avg >> AUDIO_ENGINE_SMOOTH_FRACTION_BITS);
@@ -264,7 +264,7 @@ void far nopsub_2726C(int index)
 /* Starts the third engine sample and stops its previous channel. */
 void far nopsub_272B0(int index)
 {
-    register struct AudioTimer *timer;
+    struct AudioTimer *timer;
 
     timer = &audio_timer_table[index];
     timer->channels[AUDIO_ENGINE_SLOT_PRIMARY_EFFECT] = audio_check_flag(timer->payload.resources[AUDIO_ENGINE_RESOURCE_2], AUDIO_INVALID_HANDLE, AUDIO_PRIORITY_EFFECT_DEFAULT, timer->pitch_avg >> AUDIO_ENGINE_SMOOTH_FRACTION_BITS);
@@ -274,7 +274,7 @@ void far nopsub_272B0(int index)
 /* Starts the fourth engine sample and stops its previous channel. */
 void far audio_function2_wrap(int index)
 {
-    register struct AudioTimer *timer;
+    struct AudioTimer *timer;
 
     timer = &audio_timer_table[index];
     timer->channels[AUDIO_ENGINE_SLOT_PRIMARY_EFFECT] = audio_check_flag(timer->payload.resources[AUDIO_ENGINE_RESOURCE_3], AUDIO_INVALID_HANDLE, AUDIO_PRIORITY_ENGINE_FOURTH_RESOURCE, timer->pitch_avg >> AUDIO_ENGINE_SMOOTH_FRACTION_BITS);
@@ -302,7 +302,7 @@ void far audio_op_unk4(int index)
 /* Replaces the fifth engine channel with its new sample. */
 void far audio_op_unk5(int index)
 {
-    register struct AudioTimer *timer;
+    struct AudioTimer *timer;
     struct AudioPayload far *payload;
 
     timer = &audio_timer_table[index];
@@ -315,7 +315,7 @@ void far audio_op_unk5(int index)
 /* Replaces the sixth engine channel with its new sample. */
 void far audio_op_unk6(int index)
 {
-    register struct AudioTimer *timer;
+    struct AudioTimer *timer;
     struct AudioPayload far *payload;
 
     timer = &audio_timer_table[index];
@@ -334,7 +334,7 @@ void far audio_op_unk7(int index)
 /* Reports whether the secondary channel has finished playing. */
 int far nopsub_27489(int index)
 {
-    register int channel;
+    int channel;
 
     channel = audio_timer_table[index].channels[AUDIO_ENGINE_SLOT_PRIMARY_EFFECT];
     if (channel > AUDIO_INVALID_HANDLE)

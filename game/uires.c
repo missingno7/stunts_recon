@@ -1675,8 +1675,6 @@ void far msetrender(void)
         }
         break;
     }
-/* MSC 5.10: removing this unused label changes the complete object. */
-after_menu:
     if (saved_rate != frm_rate2)
         messagebox(1, 1, getresl(main_data_file_addr, "mrs"),
                     UI_DIALOG_CENTER, UI_DIALOG_CENTER, dialog_frame_color, 0, 0);

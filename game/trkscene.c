@@ -84,10 +84,6 @@ short buf_obase[5];
 char g_road_piece_id;
 char trk_sample_count;
 
-/* Unused OMF-order alias; accesses use g_shapes3d[127].shape3d_verts. */
-
-/* Unused OMF-order alias; accesses use g_shapes3d[126].shape3d_verts. */
-
 short far *g_td01_track_filecpy;
 
 unsigned char far *td19hdl;
@@ -823,8 +819,6 @@ select_plan:
 	else
 		hgthgt += 2;
 
-/* MSC 5.10 changes code generation if this unreferenced label is removed. */
-position_wall:
 	if (road_num < 0) return;
 	wall_facingang = (-wallrecrecord[road_num].orientation + elementAngle + wallOrientationState) & FAST_TRIG_ANGLE_MASK;
 	switch (elementAngle) {
@@ -1508,11 +1502,7 @@ I16 compiletrack(void)
           }
 
         }
-        if (conn < 0)
-        {
-          /* Keep the empty arm: inverting this test changes MSC branch layout. */
-        }
-        else
+        if (conn >= 0)
         {
           if (matches == 0)
           {

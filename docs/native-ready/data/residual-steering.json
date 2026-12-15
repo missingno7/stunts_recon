@@ -1,0 +1,2606 @@
+{
+  "schema": 1,
+  "classification": {
+    "1": "Removable while retaining matching",
+    "2": "Required by historical compiler behavior in the tested formulation",
+    "3": "Required by original arithmetic semantics",
+    "4": "Required by original memory layout",
+    "5": "Likely genuine source idiom",
+    "6": "Unresolved"
+  },
+  "scope": "Reviewed source sites and the remaining Local view markers. Lexical counts and unclassified scan leads are in the scratch census.",
+  "entries": [
+    {
+      "file": "game/audioeng.c",
+      "function": "audio_op_unk2",
+      "stable_reference": {
+        "source_anchor": "int temp;",
+        "load_address": "0x1712E"
+      },
+      "construct": "Unused local int temp",
+      "classification": 2,
+      "reason": "The named simplification failed complete pinned-tool OBJ equality on a stable proof snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/audioeng.c::audio_op_unk2; rescreen/audioeng-0194-9729-unused-local.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Delete the unused declaration",
+          "result": "Complete OBJ identity differed",
+          "evidence": "rescreen/audioeng-0194-9729-unused-local.log"
+        }
+      ],
+      "recommended_native_replacement": "Omit the unused local in the native Doppler/attenuation routine.",
+      "semantic_risk": "No direct read or write of temp occurs. Inline assembly operands and integer widths remain independently significant."
+    },
+    {
+      "file": "game/polygon.c",
+      "function": "front_facing",
+      "stable_reference": {
+        "source_anchor": "return (I8)(dx1 * dy0 - dx0 * dy1 > 0);",
+        "load_address": "0x15F2E"
+      },
+      "construct": "Explicit narrowing of a boolean result already returned as I8",
+      "classification": 2,
+      "reason": "The named simplification failed complete pinned-tool OBJ equality on a stable proof snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/polygon.c::front_facing; rescreen/polygon-0561-23943-cast.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Use the comparison directly",
+          "result": "Complete OBJ identity differed",
+          "evidence": "rescreen/polygon-0561-23943-cast.log"
+        }
+      ],
+      "recommended_native_replacement": "Return the winding comparison as bool.",
+      "semantic_risk": "Retain the width of the product and signed comparison. This trial changes only conversion of the comparison result."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": "main",
+      "stable_reference": {
+        "source_anchor": "trackBlock += 0x30;"
+      },
+      "construct": "Final arena-cursor advance",
+      "classification": 2,
+      "reason": "The named simplification failed complete pinned-tool OBJ equality on a stable proof snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c::main; main-arena-advance.c-2.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Delete the final local pointer increment",
+          "result": "Complete OBJ identity differed",
+          "evidence": "main-arena-advance.c-2.log"
+        }
+      ],
+      "recommended_native_replacement": "Construct named arena spans with a size-checked layout and stop advancing after the last assigned span.",
+      "semantic_risk": "Verify that all previously established relative spans and reserved tail bytes are preserved."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": "main",
+      "stable_reference": {
+        "source_anchor": "index = 0; before hurrykey"
+      },
+      "construct": "Overwritten local initialization",
+      "classification": 2,
+      "reason": "The named simplification failed complete pinned-tool OBJ equality on a stable proof snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c::main; main-overwritten-index.c-1.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Delete the first local store",
+          "result": "Complete OBJ identity differed",
+          "evidence": "main-overwritten-index.c-1.log"
+        }
+      ],
+      "recommended_native_replacement": "Initialize each loop index at its first live use.",
+      "semantic_risk": "Keep the timing and order of all startup calls."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": "evaluation",
+      "stable_reference": {
+        "source_anchor": "currentMenuSelection = UI_RESULTS_BUTTON_REPLAY; inside the redraw arm"
+      },
+      "construct": "Repeated menu selection assignment",
+      "classification": 2,
+      "reason": "The named simplification failed complete pinned-tool OBJ equality on a stable proof snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c::evaluation; results-repeated-selection.c-2.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Delete the arm-local assignment",
+          "result": "Complete OBJ identity differed",
+          "evidence": "results-repeated-selection.c-2.log"
+        }
+      ],
+      "recommended_native_replacement": "Select the replay button at the common UI join.",
+      "semantic_risk": "Review callback visibility before deleting any native state write."
+    },
+    {
+      "file": "game/trkscene.c",
+      "function": "getpinfo",
+      "stable_reference": {
+        "source_anchor": "angAngle = 0; before surfType",
+        "load_address": "0x0E1A0"
+      },
+      "construct": "Unused angle initialization",
+      "classification": 2,
+      "reason": "The named simplification failed complete pinned-tool OBJ equality on a stable proof snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trkscene.c::getpinfo; track-angle-initialization.c-1.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Remove the initialization",
+          "result": "Complete OBJ identity differed",
+          "evidence": "track-angle-initialization.c-1.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare and initialize each angle in the branch that consumes it.",
+      "semantic_risk": "Cover all physical model branches before changing native lifetime."
+    },
+    {
+      "file": "game/carsim.c",
+      "function": "movecar",
+      "stable_reference": {
+        "source_anchor": "for (i = 0; i < tiltFlag; nextVec++, i++)",
+        "load_address": "0x04DA2"
+      },
+      "construct": "Unused pointer advance during final collision loop",
+      "classification": 2,
+      "reason": "The named simplification failed complete pinned-tool OBJ equality on a stable proof snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/carsim.c::movecar; car-dead-vector-cursor.c-2.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Advance i alone",
+          "result": "Complete OBJ identity differed",
+          "evidence": "car-dead-vector-cursor.c-2.log"
+        }
+      ],
+      "recommended_native_replacement": "Iterate over the bounded collision point span by index.",
+      "semantic_risk": "Retain point order and the early finishgame exit."
+    },
+    {
+      "file": "game/render.c",
+      "function": "update_frame",
+      "stable_reference": {
+        "source_anchor": "goto draw_done; adjacent to draw_done"
+      },
+      "construct": "Explicit branch into adjacent polygon-draw join",
+      "classification": 2,
+      "reason": "The named simplification failed complete pinned-tool OBJ equality on a stable proof snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/render.c::update_frame; rescreen/render-1311-40498-adjacent-goto.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Substitute an empty statement for the branch",
+          "result": "Complete OBJ identity differed",
+          "evidence": "rescreen/render-1311-40498-adjacent-goto.log"
+        }
+      ],
+      "recommended_native_replacement": "Represent the selected draw path as an explicit branch and common completion block.",
+      "semantic_risk": "Preserve draw-call order, list consumption and per-frame state."
+    },
+    {
+      "file": "game/trkscene.c",
+      "function": "getpinfo",
+      "stable_reference": {
+        "source_anchor": "goto select_plan;",
+        "load_address": "0x0E1A0"
+      },
+      "construct": "Explicit jump to the plan dispatch",
+      "classification": 2,
+      "reason": "The named simplification failed complete pinned-tool OBJ equality on a stable proof snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trkscene.c::getpinfo; rescreen/trkscene-0148-4016-adjacent-goto.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Fall through to the adjacent label with an empty statement",
+          "result": "Complete OBJ identity differed",
+          "evidence": "rescreen/trkscene-0148-4016-adjacent-goto.log"
+        }
+      ],
+      "recommended_native_replacement": "Use a bounded selection phase followed by surface and collision dispatch.",
+      "semantic_risk": "Preserve the visible writes and all ways of reaching plan selection."
+    },
+    {
+      "file": "game/uires.c",
+      "function": "mousecursor",
+      "stable_reference": {
+        "source_anchor": "return (I8S )index;",
+        "load_address": "0x18E90"
+      },
+      "construct": "Narrow candidate index to signed byte before returning a word",
+      "classification": 3,
+      "reason": "The returned value is the low eight bits interpreted as signed, widened to the I16 return type.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/uires.c::mousecursor; python tools/context.py load_18e90 --asm"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Use an explicit low-byte conversion and sign extension in the compatibility return path.",
+      "semantic_risk": "Index 128 returns -128 and index 255 returns -1, the same word as the miss sentinel. Preserve first-hit order."
+    },
+    {
+      "file": "game/race.c",
+      "function": "savereplay",
+      "stable_reference": {
+        "source_anchor": "return (I8)ret;"
+      },
+      "construct": "Signed-byte return value in a signed word",
+      "classification": 3,
+      "reason": "The executable narrows the write status to a byte and widens it to the caller's word representation.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/race.c::savereplay; include/types.h maps I8 to plain historical char"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Record the original save-status encoding at the legacy API boundary.",
+      "semantic_risk": "Preserve which statuses map to negative values, including sentinels."
+    },
+    {
+      "file": "game/carsim.c",
+      "function": "gettlistpoint",
+      "stable_reference": {
+        "source_anchor": "objectInfo->link.dataPointer"
+      },
+      "construct": "Two opponent flags share a word with the alternate track-data link",
+      "classification": 4,
+      "reason": "The accepted record address is used both as a word-sized presence test and as an effective data address.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/carsim.c::gettlistpoint; include/trkinfo.h::TRKOBJINFO; tests/test_sdl3_track_info_layout.py"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Decode the serialized little-endian word once and represent the alternate route data and flag-byte interpretation explicitly.",
+      "semantic_risk": "Choosing independent values changes the tested link presence and may reverse the order of edge points."
+    },
+    {
+      "file": "lib/project.ASM",
+      "function": "_vector_to_point",
+      "stable_reference": {
+        "source_anchor": "MOV [DI], AX before load of input y"
+      },
+      "construct": "Input/output overlap can change the y value read",
+      "classification": 4,
+      "reason": "The accepted instruction sequence captures z and x before storing output x and reads y afterward.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "lib/project.ASM::_vector_to_point and its overlap comments"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Use a value-based projection API with an explicit load/store sequence in the alias-compatible boundary.",
+      "semantic_risk": "Copying the full input vector before the first write changes overlapping caller behavior."
+    },
+    {
+      "file": "include/types.h",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "#ifndef I16"
+      },
+      "construct": "Primitive spellings exported as target-width macros",
+      "classification": 2,
+      "reason": "Declaring equivalent widths with typedefs changes OMF symbol processing in historical probes.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "include/types.h; docs/msc510-codegen.md Q2/Q3/Q4"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Replace primitive spelling macros with typedefs",
+          "result": "Recorded EXTDEF/COMDEF ordering difference",
+          "evidence": "docs/msc510-codegen.md"
+        }
+      ],
+      "recommended_native_replacement": "Use fixed-width integer types in the native core and explicit operations for DOS widths.",
+      "semantic_risk": "Integer promotions and int versus short affect historical arithmetic and overloads need separate review in C++."
+    },
+    {
+      "file": "game/render.c",
+      "function": "update_frame",
+      "stable_reference": {
+        "source_anchor": "function-scope externs in draw_clip/init_rect_arrays"
+      },
+      "construct": "K&R block-scope externs and identifier spellings affected by C2 memory limits",
+      "classification": 2,
+      "reason": "The reconstruction records that C2 reuse depends on live symbol-table pressure. Later functions see fewer earlier block externs.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/render.c file header; docs/msc510-codegen.md section 2"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Widen earlier extern scope or rename pressure-sensitive identifiers",
+          "result": "CSE threshold and generated code move",
+          "evidence": "docs/msc510-codegen.md"
+        }
+      ],
+      "recommended_native_replacement": "Use centrally declared interfaces and explicit state passed across renderer calls.",
+      "semantic_risk": "Preserve the timing of loads of state which a call or aliased output might change."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": "run_option_menu",
+      "stable_reference": {
+        "source_anchor": "goto cleanup; after loadreplay"
+      },
+      "construct": "Shared GUI teardown after the load-replay action",
+      "classification": 5,
+      "reason": "A branch to one cleanup exit is an ordinary C pattern for paired graphics and audio state operations.",
+      "evidence": [
+        {
+          "class": "INFERRED",
+          "reference": "game/frontend.c source around the UI_OPTION_MENU_LOAD_REPLAY arm and cleanup label"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Use one explicit teardown path, or RAII where the same operations occur in the same order.",
+      "semantic_risk": "Preserve mouse, graphics and audio restoration on the selected exit."
+    },
+    {
+      "file": "include/gamestat.h",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "field_45F"
+      },
+      "construct": "Offset-based name of the final byte in canonical GAMESTATE",
+      "classification": 6,
+      "reason": "The accepted representation establishes a byte at the end of the checkpoint layout. Its meaning was not established by this source audit.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "include/gamestat.h::GAMESTATE; docs/porting/state-model.md"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Keep an opaque byte in the legacy checkpoint until readers and writers establish its meaning.",
+      "semantic_risk": "Discarding it would change the exact checkpoint payload even when its native simulation use remains unknown."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "struct SIMD / prospective include carstate.h"
+      },
+      "construct": "Per-file SIMD view retained because the tested shared declaration moved c_common storage",
+      "classification": 2,
+      "reason": "The named object comparison passed. The staged real link swapped yrotrotveh and element_min_wall and moved other communals.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/sharedhdr/proof-g5ac32r9/proof.log; whole-image/BSS-link refusal"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Replace frontend's local SIMD with carstate.h at its former slot",
+          "result": "_yrotrotveh 215430 to 215432; _element_min_wall 215432 to 215430; _plncurrptr 216420 to 216514; _buf_g_path 216424 to 216420",
+          "evidence": "build/workers/sharedhdr/proof-g5ac32r9/proof.log"
+        }
+      ],
+      "recommended_native_replacement": "Use one explicit car-setup data model and its own native storage.",
+      "semantic_risk": "Retain the typed consumption of each field and the original packed file offsets."
+    },
+    {
+      "file": "game/audioeng.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: locate_shape_fatal",
+        "source_line": 13
+      },
+      "construct": "Per-file declaration of locate_shape_fatal",
+      "classification": 2,
+      "reason": "locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/audioeng.c:13; historical proof reason recorded beside the declaration"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "game/audioeng.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: abortmessage",
+        "source_line": 15
+      },
+      "construct": "Per-file declaration of abortmessage",
+      "classification": 2,
+      "reason": "abortmessage; ui.h changes _audio_add_driver_timer PUBLIC type index 552 to 645.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/audioeng.c:15; historical proof reason recorded beside the declaration"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "game/audioeng.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: set_audio_voice_value",
+        "source_line": 19
+      },
+      "construct": "Per-file declaration of set_audio_voice_value",
+      "classification": 2,
+      "reason": "set_audio_voice_value; MSC 6 /Zi requires the original ordinary far entry type; the shared entry uses _loadds.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/audioeng.c:19; historical proof reason recorded beside the declaration"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "game/audioeng.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: debug_printf_text",
+        "source_line": 21
+      },
+      "construct": "Per-file declaration of debug_printf_text",
+      "classification": 2,
+      "reason": "debug_printf_text; ui.h changes _audio_add_driver_timer PUBLIC type index 552 to 645.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/audioeng.c:21; historical proof reason recorded beside the declaration"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "game/audioeng.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: audio_init_engine",
+        "source_line": 58
+      },
+      "construct": "Per-file declaration of audio_init_engine",
+      "classification": 6,
+      "reason": "audio_init_engine; parameters[1].pointer is unsigned byte; another unit uses void.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/audioeng.c:58; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/carsim.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: GAMESTATE",
+        "source_line": 19
+      },
+      "construct": "Per-file declaration of GAMESTATE",
+      "classification": 6,
+      "reason": "Span and signedness vary by unit. Trkscene observes game_inputmode through a 0x3F5 prefix.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/carsim.c:19; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Use one named state model and exact 0x460-byte checkpoint serialization. Keep signedness at each consumer.",
+      "semantic_risk": "A short observation view does not establish a second complete checkpoint size."
+    },
+    {
+      "file": "game/carsim.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: material_clrlist_ptr",
+        "source_line": 92
+      },
+      "construct": "Per-file declaration of material_clrlist_ptr",
+      "classification": 6,
+      "reason": "material_clrlist_ptr; pointer is signed word; another unit uses struct MATERIALCLRLIST.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/carsim.c:92; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/carsim.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: messagebox",
+        "source_line": 94
+      },
+      "construct": "Per-file declaration of messagebox",
+      "classification": 6,
+      "reason": "messagebox; renderer retains its excluded unsigned return prototype.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/carsim.c:94; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/carsim.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: g_cursurfacekindvalue",
+        "source_line": 117
+      },
+      "construct": "Per-file declaration of g_cursurfacekindvalue",
+      "classification": 6,
+      "reason": "g_cursurfacekindvalue; frontend owns unsigned char; trkscene owns char.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/carsim.c:117; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/carsim.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: test_pln",
+        "source_line": 119
+      },
+      "construct": "Per-file declaration of test_pln",
+      "classification": 6,
+      "reason": "test_pln; frontend owns unsigned char; trkscene owns char.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/carsim.c:119; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/carsim.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: ADD_OBJECT_TO_BUFFER",
+        "source_line": 121
+      },
+      "construct": "Per-file declaration of ADD_OBJECT_TO_BUFFER",
+      "classification": 6,
+      "reason": "ADD_OBJECT_TO_BUFFER; return is void; another unit uses unsigned word.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/carsim.c:121; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SPRITE",
+        "source_line": 13
+      },
+      "construct": "Per-file declaration of SPRITE",
+      "classification": 6,
+      "reason": "Compatible operational prefixes coexist with fuller views of the far bitmap and DOS line-offset fields.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c:13; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Represent the bitmap and line data with owned native references and write a separate codec if a packed view is needed.",
+      "semantic_risk": "A host pointer's width or alignment changes the offsets of later fields."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: GAMESTATE",
+        "source_line": 17
+      },
+      "construct": "Per-file declaration of GAMESTATE",
+      "classification": 6,
+      "reason": "Span and signedness vary by unit. Trkscene observes game_inputmode through a 0x3F5 prefix.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c:17; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Move the existing shared definition through the tested declaration anchors",
+          "result": "11 trials, 10 compiled, 10 named object matches",
+          "evidence": "build/workers/nr-source/record-order/results.jsonl and record-order-followup/results.jsonl"
+        }
+      ],
+      "recommended_native_replacement": "Use one named state model and exact 0x460-byte checkpoint serialization. Keep signedness at each consumer.",
+      "semantic_risk": "A short observation view does not establish a second complete checkpoint size."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SIMD",
+        "source_line": 36
+      },
+      "construct": "Per-file declaration of SIMD",
+      "classification": 6,
+      "reason": "The dashboard uses unsigned read views of packed point bytes. Other units retain signed spellings.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c:36; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Move the existing shared definition through the tested declaration anchors",
+          "result": "11 trials, 11 compiled, 11 named object matches",
+          "evidence": "build/workers/nr-source/record-order/results.jsonl and record-order-followup/results.jsonl"
+        }
+      ],
+      "recommended_native_replacement": "Decode the car setup data into a typed record with explicit point-byte signedness at the dashboard interface.",
+      "semantic_risk": "An implicit sign change can change the instrument point position for bytes at least 0x80."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SHAPE3D",
+        "source_line": 58
+      },
+      "construct": "Per-file declaration of SHAPE3D",
+      "classification": 6,
+      "reason": "The data-only stride is 22 bytes, while active consumers interpret vertices and cull pointers.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c:58; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Use typed geometry resources with independent binary decoding and native spans.",
+      "semantic_risk": "Keep resource header widths, original array stride and near/far address arithmetic while loading legacy data."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: do_fileselect_dialog",
+        "source_line": 72
+      },
+      "construct": "Per-file declaration of do_fileselect_dialog",
+      "classification": 6,
+      "reason": "do_fileselect_dialog; parameters[3].pointer is signed byte; another unit uses void.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c:72; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: openresource",
+        "source_line": 76
+      },
+      "construct": "Per-file declaration of openresource",
+      "classification": 6,
+      "reason": "openresource; renderer retains its byte-pointer resource prototype.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c:76; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: hiscore_draw_text",
+        "source_line": 79
+      },
+      "construct": "Per-file declaration of hiscore_draw_text",
+      "classification": 6,
+      "reason": "hiscore_draw_text; return is void; another unit uses near pointer.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c:79; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: locate_shape_fatal",
+        "source_line": 82
+      },
+      "construct": "Per-file declaration of locate_shape_fatal",
+      "classification": 6,
+      "reason": "locate_shape_fatal; return.pointer is struct SHAPE2D; another unit uses signed byte.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c:82; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: selectcar",
+        "source_line": 89
+      },
+      "construct": "Per-file declaration of selectcar",
+      "classification": 6,
+      "reason": "selectcar; parameters[0].pointer is signed byte; another unit uses struct GAMEINFO.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c:89; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: messagebox",
+        "source_line": 92
+      },
+      "construct": "Per-file declaration of messagebox",
+      "classification": 6,
+      "reason": "messagebox; renderer retains its excluded unsigned return prototype.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c:92; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: ADD_OBJECT_TO_BUFFER",
+        "source_line": 97
+      },
+      "construct": "Per-file declaration of ADD_OBJECT_TO_BUFFER",
+      "classification": 6,
+      "reason": "ADD_OBJECT_TO_BUFFER; return is unsigned word; another unit uses void.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c:97; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: update_car_speed",
+        "source_line": 100
+      },
+      "construct": "Per-file declaration of update_car_speed",
+      "classification": 6,
+      "reason": "update_car_speed; parameters[0] is signed word; another unit uses signed byte.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c:100; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SHAPE2D",
+        "source_line": 143
+      },
+      "construct": "Per-file declaration of SHAPE2D",
+      "classification": 6,
+      "reason": "Views use different signed coordinate spellings and 12-, 14- or 16-byte scopes.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c:143; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Decode the full shape header with signedness at the consuming operation and preserve the shorter prefix contracts.",
+      "semantic_risk": "Changing signed multiplication or using the host aggregate size for an old displacement changes results."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: selectcar",
+        "source_line": 1087
+      },
+      "construct": "Per-file declaration of selectcar",
+      "classification": 6,
+      "reason": "selectcar; parameters[0].pointer is signed byte; another unit uses struct GAMEINFO.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/frontend.c:1087; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/polygon.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: ADD_OBJECT_TO_BUFFER",
+        "source_line": 107
+      },
+      "construct": "Per-file declaration of ADD_OBJECT_TO_BUFFER",
+      "classification": 6,
+      "reason": "ADD_OBJECT_TO_BUFFER; return is unsigned word; another unit uses void.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/polygon.c:107; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/race.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SIMD",
+        "source_line": 15
+      },
+      "construct": "Per-file declaration of SIMD",
+      "classification": 6,
+      "reason": "The dashboard uses unsigned read views of packed point bytes. Other units retain signed spellings.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/race.c:15; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Move the existing shared definition through the tested declaration anchors",
+          "result": "28 trials, 28 compiled, 0 named object matches",
+          "evidence": "build/workers/nr-source/record-order/results.jsonl and record-order-followup/results.jsonl"
+        }
+      ],
+      "recommended_native_replacement": "Decode the car setup data into a typed record with explicit point-byte signedness at the dashboard interface.",
+      "semantic_risk": "An implicit sign change can change the instrument point position for bytes at least 0x80."
+    },
+    {
+      "file": "game/race.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: TRKOBJINFO",
+        "source_line": 49
+      },
+      "construct": "Per-file declaration of TRKOBJINFO",
+      "classification": 4,
+      "reason": "The same two-byte slot may be read as two flags or a near offset.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/race.c:49; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Move the existing shared definition through the tested declaration anchors",
+          "result": "44 trials, 39 compiled, 39 named object matches",
+          "evidence": "build/workers/nr-source/record-order/results.jsonl and record-order-followup/results.jsonl"
+        }
+      ],
+      "recommended_native_replacement": "Decode the flags and alternate route interpretation from the same raw word.",
+      "semantic_risk": "A native pointer in the serialized view changes the stride and loses the byte interpretation."
+    },
+    {
+      "file": "game/race.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: material_clrlist_ptr",
+        "source_line": 159
+      },
+      "construct": "Per-file declaration of material_clrlist_ptr",
+      "classification": 6,
+      "reason": "material_clrlist_ptr; renderer retains its excluded MATERIALCLRLIST pointer.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/race.c:159; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/race.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: messagebox",
+        "source_line": 161
+      },
+      "construct": "Per-file declaration of messagebox",
+      "classification": 6,
+      "reason": "messagebox; renderer retains its excluded unsigned return prototype.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/race.c:161; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/race.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: locate_shape_fatal",
+        "source_line": 886
+      },
+      "construct": "Per-file declaration of locate_shape_fatal",
+      "classification": 2,
+      "reason": "locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/race.c:886; historical proof reason recorded beside the declaration"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "game/race.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: openresource",
+        "source_line": 1153
+      },
+      "construct": "Per-file declaration of openresource",
+      "classification": 6,
+      "reason": "openresource; renderer retains its byte-pointer resource prototype.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/race.c:1153; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/race.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: audio_init_engine",
+        "source_line": 1156
+      },
+      "construct": "Per-file declaration of audio_init_engine",
+      "classification": 6,
+      "reason": "audio_init_engine; parameters[1].pointer is void; another unit uses unsigned byte.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/race.c:1156; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/race.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: do_fileselect_dialog",
+        "source_line": 1338
+      },
+      "construct": "Per-file declaration of do_fileselect_dialog",
+      "classification": 6,
+      "reason": "do_fileselect_dialog; parameters[3].pointer is void; another unit uses signed byte.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/race.c:1338; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/race.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: fsavereq",
+        "source_line": 1340
+      },
+      "construct": "Per-file declaration of fsavereq",
+      "classification": 6,
+      "reason": "fsavereq; return is signed byte; another unit uses signed word.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/race.c:1340; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/render.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: GAMESTATE",
+        "source_line": 23
+      },
+      "construct": "Per-file declaration of GAMESTATE",
+      "classification": 6,
+      "reason": "Span and signedness vary by unit. Trkscene observes game_inputmode through a 0x3F5 prefix.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/render.c:23; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Use one named state model and exact 0x460-byte checkpoint serialization. Keep signedness at each consumer.",
+      "semantic_risk": "A short observation view does not establish a second complete checkpoint size."
+    },
+    {
+      "file": "game/render.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SIMD",
+        "source_line": 73
+      },
+      "construct": "Per-file declaration of SIMD",
+      "classification": 6,
+      "reason": "The dashboard uses unsigned read views of packed point bytes. Other units retain signed spellings.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/render.c:73; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Decode the car setup data into a typed record with explicit point-byte signedness at the dashboard interface.",
+      "semantic_risk": "An implicit sign change can change the instrument point position for bytes at least 0x80."
+    },
+    {
+      "file": "game/render.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: TRKOBJINFO",
+        "source_line": 107
+      },
+      "construct": "Per-file declaration of TRKOBJINFO",
+      "classification": 4,
+      "reason": "The same two-byte slot may be read as two flags or a near offset.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/render.c:107; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Decode the flags and alternate route interpretation from the same raw word.",
+      "semantic_risk": "A native pointer in the serialized view changes the stride and loses the byte interpretation."
+    },
+    {
+      "file": "game/render.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: material_clrlist_ptr",
+        "source_line": 170
+      },
+      "construct": "Per-file declaration of material_clrlist_ptr",
+      "classification": 6,
+      "reason": "material_clrlist_ptr; pointer is struct MATERIALCLRLIST; another unit uses signed word.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/render.c:170; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/render.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: messagebox",
+        "source_line": 173
+      },
+      "construct": "Per-file declaration of messagebox",
+      "classification": 6,
+      "reason": "messagebox; return is unsigned word; another unit uses signed word.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/render.c:173; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/render.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SHAPE3D",
+        "source_line": 176
+      },
+      "construct": "Per-file declaration of SHAPE3D",
+      "classification": 6,
+      "reason": "The data-only stride is 22 bytes, while active consumers interpret vertices and cull pointers.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/render.c:176; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Use typed geometry resources with independent binary decoding and native spans.",
+      "semantic_risk": "Keep resource header widths, original array stride and near/far address arithmetic while loading legacy data."
+    },
+    {
+      "file": "game/render.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: ADD_OBJECT_TO_BUFFER",
+        "source_line": 189
+      },
+      "construct": "Per-file declaration of ADD_OBJECT_TO_BUFFER",
+      "classification": 6,
+      "reason": "ADD_OBJECT_TO_BUFFER; return is signed byte; another unit uses unsigned word.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/render.c:189; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/render.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: test_pln",
+        "source_line": 191
+      },
+      "construct": "Per-file declaration of test_pln",
+      "classification": 6,
+      "reason": "test_pln; frontend owns unsigned char; trkscene owns char.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/render.c:191; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/render.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SHAPE2D",
+        "source_line": 205
+      },
+      "construct": "Per-file declaration of SHAPE2D",
+      "classification": 6,
+      "reason": "Views use different signed coordinate spellings and 12-, 14- or 16-byte scopes.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/render.c:205; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Decode the full shape header with signedness at the consuming operation and preserve the shorter prefix contracts.",
+      "semantic_risk": "Changing signed multiplication or using the host aggregate size for an old displacement changes results."
+    },
+    {
+      "file": "game/render.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SPRITE",
+        "source_line": 207
+      },
+      "construct": "Per-file declaration of SPRITE",
+      "classification": 6,
+      "reason": "Compatible operational prefixes coexist with fuller views of the far bitmap and DOS line-offset fields.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/render.c:207; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Represent the bitmap and line data with owned native references and write a separate codec if a packed view is needed.",
+      "semantic_risk": "A host pointer's width or alignment changes the offsets of later fields."
+    },
+    {
+      "file": "game/render.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: sprite_make_window",
+        "source_line": 212
+      },
+      "construct": "Per-file declaration of sprite_make_window",
+      "classification": 6,
+      "reason": "sprite_make_window; return.pointer is void; another unit uses struct SPRITE.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/render.c:212; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/render.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: file_load_resource_file",
+        "source_line": 215
+      },
+      "construct": "Per-file declaration of file_load_resource_file",
+      "classification": 6,
+      "reason": "file_load_resource_file; return.pointer is signed byte; another unit uses void.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/render.c:215; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/render.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: sprite_free_window",
+        "source_line": 218
+      },
+      "construct": "Per-file declaration of sprite_free_window",
+      "classification": 6,
+      "reason": "sprite_free_window; parameters[0].pointer is void; another unit uses struct SPRITE.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/render.c:218; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/trackedt.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SHAPE2D",
+        "source_line": 15
+      },
+      "construct": "Per-file declaration of SHAPE2D",
+      "classification": 6,
+      "reason": "Views use different signed coordinate spellings and 12-, 14- or 16-byte scopes.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trackedt.c:15; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Decode the full shape header with signedness at the consuming operation and preserve the shorter prefix contracts.",
+      "semantic_risk": "Changing signed multiplication or using the host aggregate size for an old displacement changes results."
+    },
+    {
+      "file": "game/trackedt.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SPRITE",
+        "source_line": 26
+      },
+      "construct": "Per-file declaration of SPRITE",
+      "classification": 6,
+      "reason": "Compatible operational prefixes coexist with fuller views of the far bitmap and DOS line-offset fields.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trackedt.c:26; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Represent the bitmap and line data with owned native references and write a separate codec if a packed view is needed.",
+      "semantic_risk": "A host pointer's width or alignment changes the offsets of later fields."
+    },
+    {
+      "file": "game/trackedt.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: openresource",
+        "source_line": 67
+      },
+      "construct": "Per-file declaration of openresource",
+      "classification": 6,
+      "reason": "openresource; renderer retains its byte-pointer resource prototype.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trackedt.c:67; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/trackedt.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: locate_shape_fatal",
+        "source_line": 69
+      },
+      "construct": "Per-file declaration of locate_shape_fatal",
+      "classification": 2,
+      "reason": "locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trackedt.c:69; historical proof reason recorded beside the declaration"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "game/trackedt.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: messagebox",
+        "source_line": 71
+      },
+      "construct": "Per-file declaration of messagebox",
+      "classification": 6,
+      "reason": "messagebox; renderer retains its excluded unsigned return prototype.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trackedt.c:71; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/trackedt.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: do_fileselect_dialog",
+        "source_line": 75
+      },
+      "construct": "Per-file declaration of do_fileselect_dialog",
+      "classification": 6,
+      "reason": "do_fileselect_dialog; parameters[3].pointer is signed byte; another unit uses void.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trackedt.c:75; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/trackedt.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: fsavereq",
+        "source_line": 77
+      },
+      "construct": "Per-file declaration of fsavereq",
+      "classification": 2,
+      "reason": "fsavereq; race raw-object exclusion retains its result type.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trackedt.c:77; historical proof reason recorded beside the declaration"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "game/trkconst.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SHAPE3D",
+        "source_line": 490
+      },
+      "construct": "Per-file declaration of SHAPE3D",
+      "classification": 6,
+      "reason": "The data-only stride is 22 bytes, while active consumers interpret vertices and cull pointers.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trkconst.c:490; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Move the existing shared definition through the tested declaration anchors",
+          "result": "9 trials, 9 compiled, 9 named object matches",
+          "evidence": "build/workers/nr-source/record-order/results.jsonl and record-order-followup/results.jsonl"
+        }
+      ],
+      "recommended_native_replacement": "Use typed geometry resources with independent binary decoding and native spans.",
+      "semantic_risk": "Keep resource header widths, original array stride and near/far address arithmetic while loading legacy data."
+    },
+    {
+      "file": "game/trkscene.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SHAPE3D",
+        "source_line": 8
+      },
+      "construct": "Per-file declaration of SHAPE3D",
+      "classification": 6,
+      "reason": "The data-only stride is 22 bytes, while active consumers interpret vertices and cull pointers.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trkscene.c:8; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Use typed geometry resources with independent binary decoding and native spans.",
+      "semantic_risk": "Keep resource header widths, original array stride and near/far address arithmetic while loading legacy data."
+    },
+    {
+      "file": "game/trkscene.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: TRKOBJINFO",
+        "source_line": 12
+      },
+      "construct": "Per-file declaration of TRKOBJINFO",
+      "classification": 4,
+      "reason": "The same two-byte slot may be read as two flags or a near offset.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trkscene.c:12; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Decode the flags and alternate route interpretation from the same raw word.",
+      "semantic_risk": "A native pointer in the serialized view changes the stride and loses the byte interpretation."
+    },
+    {
+      "file": "game/trkscene.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: GAMESTATE",
+        "source_line": 17
+      },
+      "construct": "Per-file declaration of GAMESTATE",
+      "classification": 6,
+      "reason": "Span and signedness vary by unit. Trkscene observes game_inputmode through a 0x3F5 prefix.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trkscene.c:17; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Move the existing shared definition through the tested declaration anchors",
+          "result": "34 trials, 33 compiled, 33 named object matches",
+          "evidence": "build/workers/nr-source/record-order/results.jsonl and record-order-followup/results.jsonl"
+        }
+      ],
+      "recommended_native_replacement": "Use one named state model and exact 0x460-byte checkpoint serialization. Keep signedness at each consumer.",
+      "semantic_risk": "A short observation view does not establish a second complete checkpoint size."
+    },
+    {
+      "file": "game/trkscene.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: g_cursurfacekindvalue",
+        "source_line": 44
+      },
+      "construct": "Per-file declaration of g_cursurfacekindvalue",
+      "classification": 6,
+      "reason": "g_cursurfacekindvalue; frontend owns unsigned char; trkscene owns char.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trkscene.c:44; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/trkscene.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: locate_shape_fatal",
+        "source_line": 58
+      },
+      "construct": "Per-file declaration of locate_shape_fatal",
+      "classification": 2,
+      "reason": "locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trkscene.c:58; historical proof reason recorded beside the declaration"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "game/trkscene.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: openresource",
+        "source_line": 101
+      },
+      "construct": "Per-file declaration of openresource",
+      "classification": 6,
+      "reason": "openresource; renderer retains its byte-pointer resource prototype.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trkscene.c:101; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/uires.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: locate_shape_fatal",
+        "source_line": 11
+      },
+      "construct": "Per-file declaration of locate_shape_fatal",
+      "classification": 2,
+      "reason": "locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/uires.c:11; historical proof reason recorded beside the declaration"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "game/uires.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SHAPE2D",
+        "source_line": 18
+      },
+      "construct": "Per-file declaration of SHAPE2D",
+      "classification": 6,
+      "reason": "Views use different signed coordinate spellings and 12-, 14- or 16-byte scopes.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/uires.c:18; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Move the existing shared definition through the tested declaration anchors",
+          "result": "11 trials, 11 compiled, 11 named object matches",
+          "evidence": "build/workers/nr-source/record-order/results.jsonl and record-order-followup/results.jsonl"
+        }
+      ],
+      "recommended_native_replacement": "Decode the full shape header with signedness at the consuming operation and preserve the shorter prefix contracts.",
+      "semantic_risk": "Changing signed multiplication or using the host aggregate size for an old displacement changes results."
+    },
+    {
+      "file": "game/uires.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SPRITE",
+        "source_line": 20
+      },
+      "construct": "Per-file declaration of SPRITE",
+      "classification": 6,
+      "reason": "Compatible operational prefixes coexist with fuller views of the far bitmap and DOS line-offset fields.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/uires.c:20; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Represent the bitmap and line data with owned native references and write a separate codec if a packed view is needed.",
+      "semantic_risk": "A host pointer's width or alignment changes the offsets of later fields."
+    },
+    {
+      "file": "game/uires.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SHAPE3D",
+        "source_line": 27
+      },
+      "construct": "Per-file declaration of SHAPE3D",
+      "classification": 6,
+      "reason": "The data-only stride is 22 bytes, while active consumers interpret vertices and cull pointers.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/uires.c:27; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Use typed geometry resources with independent binary decoding and native spans.",
+      "semantic_risk": "Keep resource header widths, original array stride and near/far address arithmetic while loading legacy data."
+    },
+    {
+      "file": "game/uires.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: openresource",
+        "source_line": 53
+      },
+      "construct": "Per-file declaration of openresource",
+      "classification": 6,
+      "reason": "openresource; renderer retains its byte-pointer resource prototype.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/uires.c:53; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/uires.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: messagebox",
+        "source_line": 114
+      },
+      "construct": "Per-file declaration of messagebox",
+      "classification": 6,
+      "reason": "messagebox; renderer retains its excluded unsigned return prototype.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/uires.c:114; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/uires.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: do_fileselect_dialog",
+        "source_line": 391
+      },
+      "construct": "Per-file declaration of do_fileselect_dialog",
+      "classification": 6,
+      "reason": "do_fileselect_dialog; return is signed word; another unit uses signed byte.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/uires.c:391; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/uires.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: fsavereq",
+        "source_line": 604
+      },
+      "construct": "Per-file declaration of fsavereq",
+      "classification": 2,
+      "reason": "fsavereq; race raw-object exclusion retains its result type.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/uires.c:604; historical proof reason recorded beside the declaration"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "game/uires.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: openresource",
+        "source_line": 776
+      },
+      "construct": "Per-file declaration of openresource",
+      "classification": 6,
+      "reason": "openresource; renderer retains its byte-pointer resource prototype.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/uires.c:776; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "game/uires.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: hiscore_draw_text",
+        "source_line": 1051
+      },
+      "construct": "Per-file declaration of hiscore_draw_text",
+      "classification": 6,
+      "reason": "hiscore_draw_text; frontend retains its excluded void/far prototype.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/uires.c:1051; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "lib/audiofn.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: material_clrlist_ptr",
+        "source_line": 115
+      },
+      "construct": "Per-file declaration of material_clrlist_ptr",
+      "classification": 6,
+      "reason": "material_clrlist_ptr; renderer retains its excluded MATERIALCLRLIST pointer.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "lib/audiofn.c:115; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "lib/audioply.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: audio_init_chunk",
+        "source_line": 27
+      },
+      "construct": "Per-file declaration of audio_init_chunk",
+      "classification": 6,
+      "reason": "audio_init_chunk; parameters.count is 7; another unit uses 6.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "lib/audioply.c:27; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "lib/audiores.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: audio_init_chunk",
+        "source_line": 58
+      },
+      "construct": "Per-file declaration of audio_init_chunk",
+      "classification": 6,
+      "reason": "audio_init_chunk; parameters.count is 6; another unit uses 7.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "lib/audiores.c:58; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "lib/audiores.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: audio_init_chunk",
+        "source_line": 570
+      },
+      "construct": "Per-file declaration of audio_init_chunk",
+      "classification": 6,
+      "reason": "audio_init_chunk; parameters.count is 6; another unit uses 7.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "lib/audiores.c:570; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "lib/expandsz.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SHAPE2D",
+        "source_line": 7
+      },
+      "construct": "Per-file declaration of SHAPE2D",
+      "classification": 6,
+      "reason": "Views use different signed coordinate spellings and 12-, 14- or 16-byte scopes.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "lib/expandsz.c:7; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Decode the full shape header with signedness at the consuming operation and preserve the shorter prefix contracts.",
+      "semantic_risk": "Changing signed multiplication or using the host aggregate size for an old displacement changes results."
+    },
+    {
+      "file": "lib/mcgawnd.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SPRITE",
+        "source_line": 5
+      },
+      "construct": "Per-file declaration of SPRITE",
+      "classification": 6,
+      "reason": "Compatible operational prefixes coexist with fuller views of the far bitmap and DOS line-offset fields.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "lib/mcgawnd.c:5; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Move the existing shared definition through the tested declaration anchors",
+          "result": "9 trials, 9 compiled, 9 named object matches",
+          "evidence": "build/workers/nr-source/record-order/results.jsonl and record-order-followup/results.jsonl"
+        }
+      ],
+      "recommended_native_replacement": "Represent the bitmap and line data with owned native references and write a separate codec if a packed view is needed.",
+      "semantic_risk": "A host pointer's width or alignment changes the offsets of later fields."
+    },
+    {
+      "file": "lib/reslook.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: locate_shape_fatal",
+        "source_line": 5
+      },
+      "construct": "Per-file declaration of locate_shape_fatal",
+      "classification": 2,
+      "reason": "locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "lib/reslook.c:5; historical proof reason recorded beside the declaration"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "lib/shp2res.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SHAPE2D",
+        "source_line": 4
+      },
+      "construct": "Per-file declaration of SHAPE2D",
+      "classification": 6,
+      "reason": "Views use different signed coordinate spellings and 12-, 14- or 16-byte scopes.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "lib/shp2res.c:4; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Decode the full shape header with signedness at the consuming operation and preserve the shorter prefix contracts.",
+      "semantic_risk": "Changing signed multiplication or using the host aggregate size for an old displacement changes results."
+    },
+    {
+      "file": "lib/startup.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: material_clrlist_ptr",
+        "source_line": 49
+      },
+      "construct": "Per-file declaration of material_clrlist_ptr",
+      "classification": 6,
+      "reason": "material_clrlist_ptr; renderer retains its excluded MATERIALCLRLIST pointer.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "lib/startup.c:49; current per-file declaration comment"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
+      "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
+    },
+    {
+      "file": "lib/startup.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: locate_shape_fatal",
+        "source_line": 53
+      },
+      "construct": "Per-file declaration of locate_shape_fatal",
+      "classification": 2,
+      "reason": "locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "lib/startup.c:53; historical proof reason recorded beside the declaration"
+        }
+      ],
+      "attempted_simplifications": [],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "lib/unflipsz.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: SHAPE2D",
+        "source_line": 7
+      },
+      "construct": "Per-file declaration of SHAPE2D",
+      "classification": 6,
+      "reason": "Views use different signed coordinate spellings and 12-, 14- or 16-byte scopes.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "lib/unflipsz.c:7; include shared record declarations"
+        },
+        {
+          "class": "INFERRED",
+          "reference": "Scope and type effects are per consumer. See source-quality.md for the actual compiler matrix."
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Move the existing shared definition through the tested declaration anchors",
+          "result": "10 trials, 10 compiled, 0 named object matches",
+          "evidence": "build/workers/nr-source/record-order/results.jsonl and record-order-followup/results.jsonl"
+        }
+      ],
+      "recommended_native_replacement": "Decode the full shape header with signedness at the consuming operation and preserve the shorter prefix contracts.",
+      "semantic_risk": "Changing signed multiplication or using the host aggregate size for an old displacement changes results."
+    },
+    {
+      "file": "game/audioeng.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "register declarations in named functions",
+        "qualifiers_by_function": {
+          "audio_op_unk": 1
+        }
+      },
+      "construct": "1 explicit historical register qualifiers",
+      "classification": 2,
+      "reason": "Deleting each listed qualifier separately changed the complete pinned-tool object on a stable snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/register/results.jsonl; complete-object promotion probe"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Remove one qualifier",
+          "result": "Complete OBJ identity differed",
+          "evidence": "python -m tools.native_ready.source.candidates --rule register --verify --output build/workers/nr-source/register"
+        }
+      ],
+      "recommended_native_replacement": "Use plain local declarations and let the native compiler allocate registers.",
+      "semantic_risk": "Review operand widths, volatile accesses and inline assembly independently of register allocation."
+    },
+    {
+      "file": "game/carsim.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "register declarations in named functions",
+        "qualifiers_by_function": {
+          "boxcheck": 1,
+          "dosteering": 2,
+          "findcar": 2,
+          "getsimdata": 1,
+          "gotosim": 1,
+          "init_explode": 2,
+          "initcar": 2,
+          "initlogo": 1,
+          "initsim": 2,
+          "move_on_plane": 1,
+          "movecar": 1,
+          "moveopponent": 1,
+          "moveplayer": 1,
+          "movesim": 1,
+          "update_crash_debris": 1
+        }
+      },
+      "construct": "20 explicit historical register qualifiers",
+      "classification": 2,
+      "reason": "Deleting each listed qualifier separately changed the complete pinned-tool object on a stable snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/register/results.jsonl; complete-object promotion probe"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Remove one qualifier",
+          "result": "Complete OBJ identity differed",
+          "evidence": "python -m tools.native_ready.source.candidates --rule register --verify --output build/workers/nr-source/register"
+        }
+      ],
+      "recommended_native_replacement": "Use plain local declarations and let the native compiler allocate registers.",
+      "semantic_risk": "Review operand widths, volatile accesses and inline assembly independently of register allocation."
+    },
+    {
+      "file": "game/frontend.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "register declarations in named functions",
+        "qualifiers_by_function": {
+          "evaluation": 2,
+          "getprotection": 1,
+          "load_intro_resources": 2,
+          "main": 2,
+          "run_intro": 1,
+          "run_intro_looped": 1,
+          "selectcar": 1,
+          "selectopponent": 1,
+          "teditmain": 1
+        }
+      },
+      "construct": "12 explicit historical register qualifiers",
+      "classification": 2,
+      "reason": "Deleting each listed qualifier separately changed the complete pinned-tool object on a stable snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/register/results.jsonl; complete-object promotion probe"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Remove one qualifier",
+          "result": "Complete OBJ identity differed",
+          "evidence": "python -m tools.native_ready.source.candidates --rule register --verify --output build/workers/nr-source/register"
+        }
+      ],
+      "recommended_native_replacement": "Use plain local declarations and let the native compiler allocate registers.",
+      "semantic_risk": "Review operand widths, volatile accesses and inline assembly independently of register allocation."
+    },
+    {
+      "file": "game/polygon.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "register declarations in named functions",
+        "qualifiers_by_function": {
+          "ADD_OBJECT_TO_BUFFER": 2,
+          "DRAW_OBJECTS": 2,
+          "getoutcode": 1,
+          "makematrix": 2,
+          "polysort": 2,
+          "sortzonelist": 1,
+          "zonecheck": 1
+        }
+      },
+      "construct": "11 explicit historical register qualifiers",
+      "classification": 2,
+      "reason": "Deleting each listed qualifier separately changed the complete pinned-tool object on a stable snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/register/results.jsonl; complete-object promotion probe"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Remove one qualifier",
+          "result": "Complete OBJ identity differed",
+          "evidence": "python -m tools.native_ready.source.candidates --rule register --verify --output build/workers/nr-source/register"
+        }
+      ],
+      "recommended_native_replacement": "Use plain local declarations and let the native compiler allocate registers.",
+      "semantic_risk": "Review operand widths, volatile accesses and inline assembly independently of register allocation."
+    },
+    {
+      "file": "game/race.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "register declarations in named functions",
+        "qualifiers_by_function": {
+          "dodash": 2,
+          "doreplay": 2,
+          "initworld": 1,
+          "mousesteer": 2,
+          "moveeverything": 2,
+          "movehelicopters": 2,
+          "run_game": 1,
+          "savereplay": 1
+        }
+      },
+      "construct": "13 explicit historical register qualifiers",
+      "classification": 2,
+      "reason": "Deleting each listed qualifier separately changed the complete pinned-tool object on a stable snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/register/results.jsonl; complete-object promotion probe"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Remove one qualifier",
+          "result": "Complete OBJ identity differed",
+          "evidence": "python -m tools.native_ready.source.candidates --rule register --verify --output build/workers/nr-source/register"
+        }
+      ],
+      "recommended_native_replacement": "Use plain local declarations and let the native compiler allocate registers.",
+      "semantic_risk": "Review operand widths, volatile accesses and inline assembly independently of register allocation."
+    },
+    {
+      "file": "game/render.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "register declarations in named functions",
+        "qualifiers_by_function": {
+          "crack": 1,
+          "drawblimpworld": 2,
+          "drawhorizon": 2,
+          "drawlogo": 2,
+          "drawtext": 1,
+          "drawworld": 2,
+          "drawworldflipzones": 1,
+          "initdrawworld": 1,
+          "initscenery": 1,
+          "loaddrawbits": 1,
+          "sink": 1,
+          "skybox_op_helper2": 4
+        }
+      },
+      "construct": "19 explicit historical register qualifiers",
+      "classification": 2,
+      "reason": "Deleting each listed qualifier separately changed the complete pinned-tool object on a stable snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/register/results.jsonl; complete-object promotion probe"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Remove one qualifier",
+          "result": "Complete OBJ identity differed",
+          "evidence": "python -m tools.native_ready.source.candidates --rule register --verify --output build/workers/nr-source/register"
+        }
+      ],
+      "recommended_native_replacement": "Use plain local declarations and let the native compiler allocate registers.",
+      "semantic_risk": "Review operand widths, volatile accesses and inline assembly independently of register allocation."
+    },
+    {
+      "file": "game/trackedt.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "register declarations in named functions",
+        "qualifiers_by_function": {
+          "trackedit": 2,
+          "trackoverlapcheck": 1
+        }
+      },
+      "construct": "3 explicit historical register qualifiers",
+      "classification": 2,
+      "reason": "Deleting each listed qualifier separately changed the complete pinned-tool object on a stable snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/register/results.jsonl; complete-object promotion probe"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Remove one qualifier",
+          "result": "Complete OBJ identity differed",
+          "evidence": "python -m tools.native_ready.source.candidates --rule register --verify --output build/workers/nr-source/register"
+        }
+      ],
+      "recommended_native_replacement": "Use plain local declarations and let the native compiler allocate registers.",
+      "semantic_risk": "Review operand widths, volatile accesses and inline assembly independently of register allocation."
+    },
+    {
+      "file": "game/trkscene.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "register declarations in named functions",
+        "qualifiers_by_function": {
+          "compiletrack": 2,
+          "getpinfo": 1,
+          "getwpinfo": 2,
+          "init_3dcars": 1,
+          "init_3dpieces": 1,
+          "opponentcompile": 2,
+          "settires": 2
+        }
+      },
+      "construct": "11 explicit historical register qualifiers",
+      "classification": 2,
+      "reason": "Deleting each listed qualifier separately changed the complete pinned-tool object on a stable snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/register/results.jsonl; complete-object promotion probe"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Remove one qualifier",
+          "result": "Complete OBJ identity differed",
+          "evidence": "python -m tools.native_ready.source.candidates --rule register --verify --output build/workers/nr-source/register"
+        }
+      ],
+      "recommended_native_replacement": "Use plain local declarations and let the native compiler allocate registers.",
+      "semantic_risk": "Review operand widths, volatile accesses and inline assembly independently of register allocation."
+    },
+    {
+      "file": "game/uires.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "register declarations in named functions",
+        "qualifiers_by_function": {
+          "do_joystick_resource_text": 2,
+          "docursor": 2,
+          "doshowmouse": 1,
+          "doslider": 2,
+          "draw3dbutton": 2,
+          "drnd": 1,
+          "floadreq": 2,
+          "fsavereq": 2,
+          "makename": 1,
+          "maketime": 2,
+          "mousecursor": 1,
+          "msetrender": 2,
+          "myitoa": 2,
+          "mykey": 2,
+          "mykeywait": 2,
+          "sprite_blit_to_video": 2,
+          "sprite_draw_beveled_frame": 2
+        }
+      },
+      "construct": "30 explicit historical register qualifiers",
+      "classification": 2,
+      "reason": "Deleting each listed qualifier separately changed the complete pinned-tool object on a stable snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/register/results.jsonl; complete-object promotion probe"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Remove one qualifier",
+          "result": "Complete OBJ identity differed",
+          "evidence": "python -m tools.native_ready.source.candidates --rule register --verify --output build/workers/nr-source/register"
+        }
+      ],
+      "recommended_native_replacement": "Use plain local declarations and let the native compiler allocate registers.",
+      "semantic_risk": "Review operand widths, volatile accesses and inline assembly independently of register allocation."
+    },
+    {
+      "file": "lib/startup.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "register declarations in named functions",
+        "qualifiers_by_function": {
+          "initmodes": 1,
+          "seedrandom": 1
+        }
+      },
+      "construct": "2 explicit historical register qualifiers",
+      "classification": 2,
+      "reason": "Deleting each listed qualifier separately changed the complete pinned-tool object on a stable snapshot.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/register/results.jsonl; complete-object promotion probe"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "Remove one qualifier",
+          "result": "Complete OBJ identity differed",
+          "evidence": "python -m tools.native_ready.source.candidates --rule register --verify --output build/workers/nr-source/register"
+        }
+      ],
+      "recommended_native_replacement": "Use plain local declarations and let the native compiler allocate registers.",
+      "semantic_risk": "Review operand widths, volatile accesses and inline assembly independently of register allocation."
+    }
+  ]
+}

@@ -100,6 +100,7 @@ extern I16 far messagebox();
 #include "files.h"
 #include "trig.h"
 
+#define REPLAY_CHECKPOINT_INTERVAL_SECONDS 30
 #define WORLD_COORDINATE_SCALE_SHIFT 6
 #define ANGLE_SEVEN_EIGHTHS_TURN 0x380
 #define CAR_SPEED_Q8_ONE_MPH 0x100
@@ -1017,7 +1018,7 @@ void initsim(I16S arg)
 	else {
 		table_lookup = &steerWhlRespTable_20fps;
 	}
-	g_cvxintvl = rate_frame * 30;
+	g_cvxintvl = rate_frame * REPLAY_CHECKPOINT_INTERVAL_SECONDS;
 	frmcs_time = 100 / rate_frame;
 
 	if (arg != -3) {

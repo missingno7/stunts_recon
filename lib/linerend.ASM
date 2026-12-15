@@ -487,9 +487,8 @@ shape_explode_loop_head_01:
     mov     [bp+local_destination_x], ax
     mov     ax, [si+0Ah]
     mov     [bp+local_destination_y], ax
-; ASMDOC 8.8 scale core: scaled dimensions are unsigned product >>8, hotspot setup used signed products. Prepare
-; matching frame
-; ASMDOC locals for external near continuation.
+; ASMDOC 8.8 scale core: scaled dimensions use the unsigned product shifted right by eight.
+; ASMDOC The hotspot setup used signed products. These locals serve the external near continuation.
 shape_explode_join_01:
     cmp     [bp+arg_scale_q8], 2
     jb      short shape_explode_loop_head_01

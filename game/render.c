@@ -2626,7 +2626,6 @@ I8 far logo(void)
             }
 
         }
-clear_keyboardbuffer: /* MSC 5.10: deleting this unused label changes COMDEF order. */
         if (hurrykey(baseFrameDelta)) {
             operationResult = 1;
             break;
@@ -2704,7 +2703,6 @@ void far drawlogo(I16 camX, I16 camY, I16 camZ, I16 logoRotation,
         modelShape.material = 0;
         ADD_OBJECT_TO_BUFFER(&modelShape);
     }
-logo_complete: /* MSC 5.10: deleting this unused label changes COMDEF order. */
     if (statemgmtcpy == 0)
         goto no_incremental;
     if (*oldPointCount != 0) {

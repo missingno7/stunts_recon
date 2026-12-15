@@ -898,11 +898,8 @@ I8 far readhighs(I16 create_defaults)
     g_is_busy = 0;
     if (loaded_data == 0)
     {
-    /* MSC 5.10: retain these unreferenced return labels. */
-    score_file_missing:
       return 1;
     }
-  score_file_found:
     return 0;
   }
   strcpy((I8 *) row.bytes, "....................");
@@ -1229,8 +1226,6 @@ void far selectcar(I8 *caridptr, I8 *materialofs,
   g_wndspr = sprite_make_window(SCREEN_WIDTH_PIXELS, SCREEN_HEIGHT_PIXELS, 0x0f);
   for (;;)
   {
-    /* MSC 5.10: deleting this unreferenced loop label changes the object. */
-    menu_loop:
     if (carIndexY != previousCarIndexCar)
     {
       if (previousCarIndexCar != -1)
@@ -1536,8 +1531,6 @@ void far selectopponent(void)
     previousType = -1;
     lastColor = -1;
     docursorinit();
-/* MSC 5.10: retain this label after replacing its jump with continue. */
-menu_opponent_mouse_redraw:
     mouseon();
 
     for (;;) {
@@ -2225,8 +2218,6 @@ redraw:
     else
       drawhighs();
   }
-/* MSC 5.10: this unreferenced boundary remains object-sensitive. */
-show_buttons:
   currentMenuSelection = UI_RESULTS_BUTTON_REPLAY;
   priorMenuIndex = 1;
   docursorinit();

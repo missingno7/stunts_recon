@@ -5,7 +5,7 @@
  * Params and return follow the declared C signature. */
 void shellsort(I16 n, I16 *heap, I16 *data)
 {
-    I16 temp;
+    I16 swap_word;
     I16 gap;
     I16 i;
     I16 j;
@@ -14,12 +14,12 @@ void shellsort(I16 n, I16 *heap, I16 *data)
         for (i = gap; i < n; i++) {
             for (j = i - gap; j >= 0; j = j - gap) {
                 if (heap[j] >= heap[j + gap]) break;
-                temp = heap[j];
+                swap_word = heap[j];
                 heap[j] = heap[j + gap];
-                heap[j + gap] = temp;
-                temp = data[j];
+                heap[j + gap] = swap_word;
+                swap_word = data[j];
                 data[j] = data[j + gap];
-                data[j + gap] = temp;
+                data[j + gap] = swap_word;
             }
         }
     }
