@@ -20,11 +20,12 @@ class SmokeTests(unittest.TestCase):
         if not all(path.is_file() for path in needed):
             self.skipTest("local Stunts assets unavailable")
         if not DEFAULT_PORT.is_file() or not DEFAULT_PORT.with_name("SDL3.dll").is_file():
-            self.skipTest("isolated SDL3 build unavailable; build it with port/build.py")
+            self.skipTest("SDL3 build unavailable; build it with port/build.py")
         case = make_case("smoke", "COUN", "pavement", "manual", 10,
                          [["accelerate", 1500, ["throttle"]],
                           ["brake", 4500, ["brake"]]],
                          ["straight"])
+        SCRATCH.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="smoke-", dir=SCRATCH) as folder:
             out = Path(folder) / "run"
             result = run_case(case, track("pavement"), exe=DEFAULT_PORT,

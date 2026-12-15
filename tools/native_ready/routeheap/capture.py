@@ -13,7 +13,7 @@ from tools.porting.scenario_oracle import Script
 from tools.native_ready.track.model import Track, compile_route
 
 WORK = ROOT / "build/workers/nr-routeheap"
-OBSERVER = ROOT / "build/workers/replaycorpus/observer/dosbox-x.exe"
+OBSERVER = ROOT / "build/porting/dosbox-observer/dosbox-x.exe"
 DEAD = ROOT / "build/replays/zak/ZCT069_18BONZAIJOE.RPL"
 DATA = 0x2b770
 SYMBOLS = json.loads((ROOT / "layout/data-symbols.json").read_text())["symbols"]

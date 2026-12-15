@@ -22,10 +22,10 @@ class ProductionRouteHeap(unittest.TestCase):
         cls.capture = capture
         cls.native = native
         cls.production = production
-        cls.build = Path(os.environ.get("STUNTS_TEST_EXECUTABLE", WORK / "sdl3/stunts.exe")).resolve().parent
+        cls.build = Path(os.environ.get("STUNTS_TEST_EXECUTABLE", ROOT / "build/sdl3/stunts.exe")).resolve().parent
         cls.observer = Path(os.environ.get("ROUTEHEAP_OBSERVER", capture.OBSERVER)).resolve()
         if not (cls.build / "stunts.exe").is_file() or not (cls.build / "runtime/assets").is_dir():
-            raise unittest.SkipTest("requires an isolated port build with runtime assets")
+            raise unittest.SkipTest("requires the port build with runtime assets")
         if not (cls.build / "SDL3.dll").is_file() and not Path("C:/tools/sdl3-3.4.16-i686/bin/SDL3.dll").is_file():
             raise unittest.SkipTest("requires SDL3")
         if not cls.observer.with_name("observer-build.json").is_file() or not cls.observer.is_file():

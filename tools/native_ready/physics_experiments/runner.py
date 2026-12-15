@@ -25,7 +25,7 @@ from .trajectory import field_layout, snapshots, trajectory, write_trajectory
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRATCH = ROOT / "build/workers/nr-experiments"
-DEFAULT_PORT = SCRATCH / "sdl3/stunts.exe"
+DEFAULT_PORT = ROOT / "build/sdl3/stunts.exe"
 DEFAULT_ASSETS = ROOT / "assets"
 SEED = ROOT / "tests/fixtures/sdl3/startup-seed.json"
 

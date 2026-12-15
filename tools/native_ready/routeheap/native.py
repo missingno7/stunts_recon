@@ -14,7 +14,7 @@ else:
 FIX_WORK = ROOT / "build/workers/nr-routefix"
 
 
-def run(folder, kind, audio, cycle, inspect=False, build=WORK / "sdl3", arena=False):
+def run(folder, kind, audio, cycle, inspect=False, build=ROOT / "build/sdl3", arena=False):
     build = build.resolve()
     folder.mkdir(parents=True)
     shutil.copytree(build / "runtime/assets", folder / "assets")
@@ -81,7 +81,7 @@ run
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", default="production")
-    parser.add_argument("--build-dir", type=Path, default=FIX_WORK / "sdl3")
+    parser.add_argument("--build-dir", type=Path, default=ROOT / "build/sdl3")
     parser.add_argument("--case", action="append", choices=[name for name, *_ in cases()])
     parser.add_argument("--inspect", action="store_true", help="dump last native costs under i686 GDB")
     parser.add_argument("--arena", action="store_true", help="include native live spans at window checks")

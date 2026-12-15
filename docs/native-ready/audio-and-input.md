@@ -170,7 +170,7 @@ The following coordinates are raw tick and observer sequence within tick. The or
 ~~~powershell
 python -m unittest tests.test_native_ready_audio_input_machine -v
 python tools/porting/audio_bank.py --verify-all --json build/workers/nr-audioinput/banks.json
-python port/build.py build --build-dir build/workers/nr-audioinput/sdl3
+python port/build.py build
 python -m tools.native_ready.audio_input.replay_audio --prefix 1200 --out build/workers/nr-audioinput/replay-audio-final
 ~~~
 

@@ -13,7 +13,7 @@ sys.path[:0] = [str(TREE / "tools/native_ready"), str(ROOT), str(ROOT / "build/p
 WORK = ROOT / "build/workers/nr-routeheap"
 ASSETS = ROOT / "assets"
 LOCK = json.loads((ROOT / "layout/oracle.lock.json").read_text())
-OBSERVER = Path(os.environ.get("ROUTEHEAP_OBSERVER", ROOT / "build/workers/replaycorpus/observer/dosbox-x.exe"))
+OBSERVER = Path(os.environ.get("ROUTEHEAP_OBSERVER", ROOT / "build/porting/dosbox-observer/dosbox-x.exe"))
 DATA = json.loads((TREE / "docs/native-ready/data/route-heap.json").read_text())
 READY = all((ASSETS / name).is_file() for name in LOCK["inputs"]) and all(
     importlib.util.find_spec(name) for name in ("capstone", "unicorn"))

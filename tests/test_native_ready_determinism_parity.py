@@ -11,7 +11,7 @@ from tools.native_ready.determinism.harness import ROOT, WORK, compare, layout, 
 
 GCC = Path(r"C:\msys64\mingw32\bin\gcc.exe")
 SDK = Path(r"C:\tools\sdl3-3.4.16-i686")
-DLL_BUILD = WORK / "parity-sdl3-accept"
+DLL_BUILD = ROOT / "build/sdl3"
 ASSETS = ROOT / "assets"
 REPLAY = ASSETS / "DEFAULT.RPL"
 
@@ -72,7 +72,7 @@ class NativeParityTests(unittest.TestCase):
     def setUpClass(cls):
         cls.exe = Path(os.environ.get("STUNTS_TEST_EXECUTABLE", DLL_BUILD / "stunts.exe"))
         if not (GCC.is_file() and cls.exe.is_file()):
-            raise unittest.SkipTest("requires i686 MinGW and the isolated port parity build")
+            raise unittest.SkipTest("requires i686 MinGW and the port build")
         sys.path.insert(0, str(ROOT / "build/python"))
         cls.addClassCleanup(sys.path.remove, str(ROOT / "build/python"))
         try:
@@ -177,7 +177,7 @@ class NativeParityRaceTests(unittest.TestCase):
     def setUp(self):
         self.exe = Path(os.environ.get("STUNTS_TEST_EXECUTABLE", DLL_BUILD / "stunts.exe"))
         if not self.exe.is_file() or not REPLAY.is_file() or not (ASSETS / "FONTDEF.FNT").is_file():
-            self.skipTest("requires the isolated port build and original assets")
+            self.skipTest("requires the port build and original assets")
         temporary = tempfile.TemporaryDirectory(dir=WORK if WORK.is_dir() else None)
         self.addCleanup(temporary.cleanup)
         self.folder = Path(temporary.name)

@@ -88,7 +88,7 @@ Full validation independently recompiles active C and reassembles active ASM und
 ## Clean-clone reproduction
 
 
-The tests and byte-exact validation gate do not depend on ignored `build/workers/`, `build/references/`, or a pre-generated `build/oracle/` image. Copy the original assets to the clone's ignored `assets/`, install Capstone 5.0.3 into `build/python` as above, and provision the pinned tools at the paths in `layout/toolchain.json`. Then run:
+The tests and byte-exact validation gate do not depend on ignored `build/workers/`, `build/references/`, or a pre-generated `build/oracle/` image. Copy the original assets to the clone's ignored `assets/`, install Capstone 5.0.3 into `build/python` as above, and provision the pinned tools at the paths in `layout/toolchain.json`. The no-skip gate also needs a current `build/sdl3` (`python port/build.py build`), the observer in `build/porting/dosbox-observer` ([how to build it](tools/porting/dosbox_observer/README.md)) and the community replays in `build/replays/zak` ([replay corpus](docs/porting/replay-corpus.md)). Then run:
 
 ```powershell
 python tools/validate.py --image

@@ -29,8 +29,8 @@ Build the port and sealed observer from installed, pinned inputs:
 
 ```powershell
 python port/build.py build
-python tools/porting/dosbox_observer/build.py --out build/workers/replaycorpus/observer
-python tools/porting/replay_corpus.py assets/DEFAULT.RPL --out build/workers/replaycorpus/default-new --dosbox build/workers/replaycorpus/observer/dosbox-x.exe
+python tools/porting/dosbox_observer/build.py
+python tools/porting/replay_corpus.py assets/DEFAULT.RPL --out build/workers/replaycorpus/default-new --dosbox build/porting/dosbox-observer/dosbox-x.exe
 ```
 
 For a community replay, replace the positional path with a file under the

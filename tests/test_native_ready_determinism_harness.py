@@ -75,7 +75,7 @@ class DeterminismFormatTests(unittest.TestCase):
 class DeterminismPortTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.exe = Path(os.environ.get("STUNTS_TEST_EXECUTABLE", WORK / "sdl3/stunts.exe"))
+        cls.exe = Path(os.environ.get("STUNTS_TEST_EXECUTABLE", ROOT / "build/sdl3/stunts.exe"))
         cls.replay = ROOT / "assets/DEFAULT.RPL"
         if not (cls.exe.is_file() and (cls.exe.parent / "SDL3.dll").is_file()
                 and cls.replay.is_file() and (ROOT / "assets/FONTDEF.FNT").is_file()):

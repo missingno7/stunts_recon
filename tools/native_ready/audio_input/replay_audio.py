@@ -14,7 +14,7 @@ from tools.porting.replay_corpus import metadata, replay_script, rows
 
 ROOT = Path(__file__).resolve().parents[3]
 WORK = ROOT / "build/workers/nr-audioinput"
-BUILD = WORK / "sdl3"
+BUILD = ROOT / "build/sdl3"
 
 
 def run(driver, build, directory, replay_data, steps, timeout):

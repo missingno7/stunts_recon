@@ -5,7 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .harness import PREFIX, ROOT, WORK, compare, read_rows, run, value_at
+from .harness import PREFIX, ROOT, compare, read_rows, run, value_at
 
 
 def run_cases(executable, output, replay, assets):
@@ -66,7 +66,7 @@ def run_cases(executable, output, replay, assets):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--exe", type=Path, default=WORK / "sdl3/stunts.exe")
+    parser.add_argument("--exe", type=Path, default=ROOT / "build/sdl3/stunts.exe")
     parser.add_argument("--assets", type=Path, default=ROOT / "assets")
     args = parser.parse_args()
     run_cases(args.exe, args.output, args.assets / "DEFAULT.RPL", args.assets)

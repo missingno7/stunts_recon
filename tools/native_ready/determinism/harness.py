@@ -321,7 +321,7 @@ def batch(executable, replay, output, plan, *, assets, steps):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--exe", type=Path, dest="executable",
-                        default=WORK / "sdl3/stunts.exe",
+                        default=ROOT / "build/sdl3/stunts.exe",
                         help="native executable for run and batch")
     commands = parser.add_subparsers(dest="action", required=True)
     for action in ("run", "batch"):
