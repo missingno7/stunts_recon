@@ -7,6 +7,7 @@ from common import ROOT, read_json, sha, identity, json_bytes
 
 EVIDENCE = Path('evidence/functions.json')
 MANIFEST = Path('layout/manifest.json')
+NAMES = Path('layout/names-registry.json')
 
 
 def _inventory():
@@ -45,8 +46,20 @@ def _resolve(identifier, inventory):
         # targets even when the source inventory has no function label for them.
         owners = _manifest().get('owners', [])
         matches = [row for row in owners if identifier in (row.get('id'), row.get('name'))]
+        if not matches and (ROOT / NAMES).is_file():
+            registry = read_json(ROOT / NAMES)['names']
+            addresses = [int(address) for address, entry in registry.items()
+                         if entry.get('kind') == 'code' and entry.get('name') == identifier]
+            if len(addresses) == 1:
+                # The registry is keyed by load address. A label between
+                # function starts does not establish a function extent.
+                address, = addresses
+                matches = [row for row in rows if row.get('start') == address]
+                if not matches:
+                    matches = [row for row in owners if row.get('start') == address]
     if len(matches) != 1:
-        raise ValueError('Unknown or ambiguous function. Use an exact name or stable ID from evidence/functions.json or layout/manifest.json.')
+        raise ValueError('Unknown or ambiguous function. Use a current code name from layout/names-registry.json, '
+                         'or an exact name or stable ID from evidence/functions.json or layout/manifest.json.')
     return matches[0]
 
 

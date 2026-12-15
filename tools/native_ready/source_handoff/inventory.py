@@ -15,7 +15,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
     __package__ = "tools.native_ready.source_handoff"
 
-from .materialize import BUILDER, ROOT, SCHEMA, digest, input_fingerprint, read_json, under_build, write_json
+from .materialize import ROOT, check_current_inputs, digest, read_json, under_build, write_json
 from .policies import ASM_POLICIES, POLICIES, Policy
 from .provenance import c_code, definitions
 from semantic_mapping import public_extent
@@ -115,10 +115,7 @@ def coverage_indexes(layer, semantic):
 def inventory(materialized, semantic_path):
     materialized = Path(materialized)
     exported = read_json(materialized / "manifest.json")
-    if exported["schema"] != SCHEMA or exported["builder_sha256"] != digest(BUILDER.read_bytes()):
-        raise ValueError("Materialize the current production build first")
-    if exported.get("input_fingerprint") not in (None, input_fingerprint()):
-        raise ValueError("Materialize the current production inputs first")
+    check_current_inputs(exported)
     semantic = read_json(semantic_path)
     if semantic["status"] != "PASS":
         raise ValueError(f"Semantic audit must pass its evidence checks: {semantic_path}")
@@ -157,25 +154,35 @@ def inventory(materialized, semantic_path):
     files = {item["path"]: item for item in exported["files"]}
     c_rows, accepted = [], {}
     effective = []
+    include_users = defaultdict(list)
     for unit in exported["translation_units"]:
-        path = unit["path"]
+        for name in unit["project_includes"]:
+            include_users[name].append(unit["path"])
+
+    def effective_file(path, kind):
         file = files[path]
         raw = (materialized / "tree" / path).read_bytes()
         if digest(raw) != file["sha256"]:
             raise ValueError(f"Materialized file differs from its manifest: {path}")
         funcs = definitions(raw.decode("latin-1").replace("\r\n", "\n"))
         origin = file["source"]
-        in_repo = ROOT / origin
-        source = path if path.startswith("dependencies/") else origin
+        source = path if path.startswith("dependencies/") else origin or path
+        effective.extend((kind, path, source, definition, lineage)
+                         for definition, lineage in zip(funcs.values(), file["functions"], strict=True))
+
+    for unit in exported["translation_units"]:
+        path = unit["path"]
+        effective_file(path, "effective_c")
         if "accepted_owner" in unit:
+            origin = files[path]["source"]
             recipe_path = owners[unit["accepted_owner"]]["recipe"]
             recipe = read_json(ROOT / recipe_path)
             accepted[origin] = (recipe_path, recipe_identities(recipe, registry),
-                                definitions(in_repo.read_text(encoding="latin-1")))
-        effective.extend((unit, source, definition, lineage)
-                         for definition, lineage in zip(funcs.values(), file["functions"], strict=True))
+                                definitions((ROOT / origin).read_text(encoding="latin-1")))
+    for path in sorted(include_users.keys() - {unit["path"] for unit in exported["translation_units"]}):
+        effective_file(path, "effective_include")
 
-    known = {item[2].name for item in effective}
+    known = {item[3].name for item in effective}
     known.update(definition.name for _, _, funcs in accepted.values() for definition in funcs.values())
     globals_ = set(semantic["global_declarations"])
     effective_by_orig = defaultdict(list)
@@ -189,19 +196,21 @@ def inventory(materialized, semantic_path):
         row["semantic_coverage"] = list({hit["id"]: hit for key in lookup_keys
                                          for hit in audit[key]}.values())
 
-    for unit, source, definition, lineage in effective:
+    for kind, path, source, definition, lineage in effective:
         name = definition.name
-        row = dict(kind="effective_c", name=name, source=source, effective_path=unit["path"],
+        row = dict(kind=kind, name=name, source=source, effective_path=path,
                    line=definition.line, subsystem=source_group(source),
                    materialized_original=lineage["original"],
                    historical_provider_candidates=lineage["historical_candidates"],
                    transformations=lineage["transformations"])
+        if kind == "effective_include":
+            row["including_translation_units"] = include_users[path]
         lookup_keys = [(source, name)]
         if lineage["original"]:
             original = lineage["original"]
             lookup_keys.append((original["source"], original["name"]))
             effective_by_orig[original["source"], original["name"]].append(
-                dict(path=unit["path"], name=name, line=definition.line))
+                dict(path=path, name=name, line=definition.line))
         populate(row, definition.body, lookup_keys)
         for callee in row["call_candidates"]:
             native_callers[callee].add(f"{source}::{name}")
@@ -331,11 +340,12 @@ def main():
     common = dict(
         schema="stunts-native-reuse-inventory-v1",
         evidence_class="VERIFIED_SOURCE",
+        source_input_fingerprint=read_json(args.source / "manifest.json")["input_fingerprint"],
         sources=[LAYOUT, "evidence/functions.json", "layout/names-registry.json", ASM,
                  LAYER, "docs/porting/platform-boundary.json", "tools/porting/port_layer_coverage.py",
                  "tools/porting/semantic_audit.py", RUNTIME],
         coverage_limit="Execution counts are scoped joins to selected tests. Static, lexical and name-based links are candidates. Unexercised routes require separate reachability evidence.",
-        dependency_limit="C calls are lexical direct-call candidates. Globals intersect semantic-audit declarations and may be shadowed. Historical callers retain evidence/functions.json confidence. Indirect calls and ASM register/memory effects need dedicated review.",
+        dependency_limit="GCC dependency rules establish which include files are opened. Definitions in those files, C calls and global touches are lexical candidates. Historical callers retain evidence/functions.json confidence. Indirect calls and ASM register/memory effects need dedicated review.",
     )
     groups = summarize(rows, claims)
     args.out.parent.mkdir(parents=True, exist_ok=True)

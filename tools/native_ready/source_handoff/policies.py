@@ -74,7 +74,8 @@ POLICIES = {
         "Frontend and uires rewrites show host entry/selection policy, cursor publishing, retry ABI, bounded file lists and poll handshakes.",
         "Capture scope"),
     "game-audio-sequencer": Policy(
-        "EXTRACT_AND_RESTRUCTURE", "game/audioeng.c lib/audiochk.c lib/audiofn.c lib/audioply.c lib/audiores.c",
+        "EXTRACT_AND_RESTRUCTURE",
+        "game/audioeng.c lib/audiochk.c lib/audiofn.c lib/audioply.c lib/audiores.c port/classic_song_tracks.inc",
         "Load sound resources and advance chunk, voice and engine events.",
         "Sequencer owns logical chunk, sample, and voice state plus guest-tick callback order.",
         "Disk assets and live host function pointers need distinct representations.",

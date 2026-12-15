@@ -207,8 +207,7 @@ def predecessor(name):
                        .removeprefix("port_boundary_impl_"))
 
 
-def provenance(path, origin, original, effective, steps, providers):
-    inventory_functions = path.endswith((".c", ".h"))
+def provenance(path, origin, original, effective, steps, providers, *, inventory_functions=True):
     old = definitions(original) if inventory_functions else {}
     before = old
     before_text = original
