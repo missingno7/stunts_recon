@@ -2,13 +2,20 @@
 import argparse
 import json
 import os
+from pathlib import Path
 import shutil
 import subprocess
 
-from capture import ROOT, WORK, cases, prior, script, tape
+if __package__:
+    from .capture import ROOT, WORK, cases, prior, script, tape
+else:
+    from capture import ROOT, WORK, cases, prior, script, tape
+
+FIX_WORK = ROOT / "build/workers/nr-routefix"
 
 
-def run(folder, kind, audio, cycle, inspect=False, build=WORK / "sdl3"):
+def run(folder, kind, audio, cycle, inspect=False, build=WORK / "sdl3", arena=False):
+    build = build.resolve()
     folder.mkdir(parents=True)
     shutil.copytree(build / "runtime/assets", folder / "assets")
     (folder / "assets/APRIOR.RPL").write_bytes(prior(cycle))
@@ -31,12 +38,24 @@ def run(folder, kind, audio, cycle, inspect=False, build=WORK / "sdl3"):
         dialog = overlay.with_name("uires.c")
         check = next(i for i, text in enumerate(dialog.read_text().splitlines(), 1)
                      if "availmem() <= required" in text)
+        allocator = """
+set $i = 0
+set $sum = 0
+while $i < sizeof(s_allocations) / sizeof(s_allocations[0])
+  if s_allocations[$i].live && s_allocations[$i].space == 0
+    printf "live %05x %6u %s\\n", s_allocations[$i].linear, s_allocations[$i].padded_size, s_allocations[$i].owner
+    set $sum = $sum + s_allocations[$i].padded_size
+  end
+  set $i = $i + 1
+end
+printf "sum %u\\n", $sum
+""" if arena else ""
         (folder / "costs.gdb").write_text(f"""set pagination off
 break uires.c:{check}
 commands
 silent
 printf "window %d %u\\n", required, availmem()
-continue
+{allocator}continue
 end
 break trkscene.c:{line}
 commands
@@ -61,12 +80,18 @@ run
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", default="native-evidence")
+    parser.add_argument("--out", default="production")
+    parser.add_argument("--build-dir", type=Path, default=FIX_WORK / "sdl3")
+    parser.add_argument("--case", action="append", choices=[name for name, *_ in cases()])
     parser.add_argument("--inspect", action="store_true", help="dump last native costs under i686 GDB")
+    parser.add_argument("--arena", action="store_true", help="include native live spans at window checks")
     args = parser.parse_args()
-    dest = (WORK / args.out).resolve()
-    if WORK not in dest.parents:
+    dest = (FIX_WORK / args.out).resolve()
+    if FIX_WORK not in dest.parents:
         parser.error("choose a new directory inside the worker")
     for name, kind, audio, cycle in cases():
+        if args.case and name not in args.case:
+            continue
         print(name, flush=True)
-        run(dest / name, kind, audio, cycle, args.inspect and kind in ("branch", "drive"))
+        inspect = (args.inspect or args.arena) and kind in ("branch", "drive")
+        run(dest / name, kind, audio, cycle, inspect, args.build_dir, args.arena)

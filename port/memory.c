@@ -57,7 +57,7 @@ static int find_real_span(size_t size, uint32_t *linear_out)
     }
 }
 
-static uint32_t real_heap_high_water(void)
+static uint32_t real_heap_live_top(void)
 {
     uint32_t high_water = PORT_FIRST_HEAP_LINEAR;
     size_t i;
@@ -355,8 +355,9 @@ PortMemoryStats port_memory_stats(void)
 
 uint16_t unlockedmemory(void)
 {
-    uint32_t high_water = real_heap_high_water();
-    uint32_t paragraphs = (PORT_CONVENTIONAL_END - high_water) >> 4;
+    /* DOS _unlockedmemory measures from the end of the last live low
+       descriptor to the arena ceiling. Holes below that end still count. */
+    uint32_t paragraphs = (PORT_CONVENTIONAL_END - real_heap_live_top()) >> 4;
     return paragraphs > 0xFFFFu ? 0xFFFFu : (uint16_t)paragraphs;
 }
 

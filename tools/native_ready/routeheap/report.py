@@ -100,7 +100,7 @@ def branch(records, cycle, native):
     result = dict(archive_segment=segment, previous_model_offset=source, costs_sha256=sha(expected),
                   sums=sums, td3_node10=path[10], lap_nodes=len(path)-3,
                   td3_live_sha256=sha(td3[:len(path)*2]))
-    if native and cycle != 1:
+    if native:
         table = (native / "costs.bin").read_bytes()
         require(len(table) == 256, "short GDB capture")
         _, selected = branches(table)
@@ -155,6 +155,7 @@ def measure(folder, native, machine, kind, audio, cycle):
     count = dict(dead=155, row=170, branch=50, drive=650)[kind]
     require(len(ss) == start + count and all(len(x) == 1120 and word(x,320) == j
             for j,x in enumerate(ss[start:],1)), "incomplete DOS epoch")
+    ns = states(native / "trace.jsonl", True) if native else None
     dashboard = next(seg for name, size, seg in modules(init[-1]) if name == b"stdaPMIN"
                      and seg <= track+4095 < seg+size)
     data = dict(nodes=nodes, wrap=word(region(init[-1], "wrap")), dashboard_offset=(track-dashboard)*16+65534,
@@ -190,12 +191,11 @@ def measure(folder, native, machine, kind, audio, cycle):
         data.update(child_first=calls[0]["frame"], child_calls=len(calls),
                     points=list(struct.unpack("<6h", points)), finish=[finish["frame"], *finish["args"]])
     else:
-        data.update(branch(records, cycle, native))
+        data.update(branch(records, cycle, native if ns and len(ns) > start else None))
     if native:
         for path in ("assets/CORPUS.RPL", "assets/APRIOR.RPL", "input.json"):
             require((native/path).read_bytes() == (folder/path if path == "input.json" else dos/path).read_bytes(),
                     "different native inputs")
-        ns = states(native / "trace.jsonl", True)
         require(ss[:start] == ns[:start], "different prior epoch")
         if len(ns) == start and cycle == 1:
             data["native_target"] = "prior only"

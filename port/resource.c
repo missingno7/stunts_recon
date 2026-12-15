@@ -1,5 +1,6 @@
 #include "sound_record.h"
 #include "port_runtime.h"
+#include "classic_route.h"
 
 #include <ctype.h>
 #include <stdint.h>
@@ -445,8 +446,8 @@ fail:
     return 0;
 }
 
-int port_resource_decompress(const uint8_t *source, size_t source_size,
-                             uint8_t **output, size_t *output_size)
+static int decompress_resource(const uint8_t *source, size_t source_size,
+                               uint8_t **output, size_t *output_size, size_t *largest)
 {
     const uint8_t *current;
     size_t current_size;
@@ -461,6 +462,8 @@ int port_resource_decompress(const uint8_t *source, size_t source_size,
         return 0;
     *output = NULL;
     *output_size = 0;
+    if (largest != NULL)
+        *largest = source_size;
     if ((source[0] & 0x80u) != 0) {
         pass_count = (uint8_t)(source[0] & 0x7Fu);
         if (pass_count == 0u || source_size < 4u)
@@ -488,6 +491,8 @@ int port_resource_decompress(const uint8_t *source, size_t source_size,
             ok = 0;
         if (!ok)
             goto fail;
+        if (largest != NULL && next_size > *largest)
+            *largest = next_size;
         free(owned);
         owned = next;
         current = owned;
@@ -504,6 +509,12 @@ fail:
     return 0;
 }
 
+int port_resource_decompress(const uint8_t *source, size_t source_size,
+                             uint8_t **output, size_t *output_size)
+{
+    return decompress_resource(source, source_size, output, output_size, NULL);
+}
+
 /* DOS loadpacka adds four paragraphs to the rounded decoded span
    and puts the packed file at the top. Opponent route costing can
    read the surviving packed bytes beyond the archive. Keep a separate
@@ -512,13 +523,22 @@ enum { CLASSIC_PACK_TAIL = 64 + 15 };
 static const void *s_classic_packed_archive;
 static uint8_t s_classic_packed_tail[CLASSIC_PACK_TAIL];
 static size_t s_classic_packed_tail_size;
+static int s_classic_packed_direct;
+static int s_classic_packed_bounded;
 
-static void remember_classic_packed_tail(const void *archive, size_t decoded_size,
-                                        const uint8_t *packed, size_t packed_size)
+static size_t paragraph_span(size_t size)
 {
-    size_t arena = ((decoded_size + 15u) & ~(size_t)15u) + 64u;
-    size_t packed_paragraphs = (packed_size + 15u) & ~(size_t)15u;
-    if (archive == NULL || packed_paragraphs > arena)
+    return (size + 15u) & ~(size_t)15u;
+}
+
+static void remember_classic_packed_tail(size_t decoded_size,
+                                         const uint8_t *packed, size_t packed_size)
+{
+    size_t arena = paragraph_span(decoded_size) + 64u;
+    size_t packed_paragraphs = paragraph_span(packed_size);
+    s_classic_packed_tail_size = 0;
+    s_classic_packed_direct = 0;
+    if (packed_paragraphs > arena)
         return;
     size_t first = arena - packed_paragraphs;
     size_t end = first + packed_size;
@@ -529,15 +549,141 @@ static void remember_classic_packed_tail(const void *archive, size_t decoded_siz
     memset(s_classic_packed_tail, 0, visible - decoded_size);
     memcpy(s_classic_packed_tail + visible - decoded_size,
            packed + visible - first, end - visible);
-    s_classic_packed_archive = archive;
+    s_classic_packed_direct = packed[0] == 2 && first <= decoded_size;
+}
+
+/* The first direct pause-menu replacement can reuse bytes from a released
+   matching model pair. Offsets are relative to the unchanged end of cvx. */
+static struct {
+    const void *checkpoints;
+    const void *live_copy;
+    const void *saved_from;
+    size_t live_bytes;
+    size_t prior_start;
+    size_t prior_bytes;
+    size_t archive_start;
+    size_t car_write_end;
+    uint32_t allocations;
+    unsigned car_loads;
+    int initial_models_seen;
+    int eligible;
+    int active;
+    int reload_seen;
+    uint8_t prior_copy[65536];
+} s_route_reload;
+
+void port_classic_route_begin_reload(void)
+{
+    s_route_reload.active = !s_route_reload.reload_seen;
+    s_route_reload.reload_seen = 1;
+}
+
+void port_classic_route_end_reload(void)
+{
+    s_route_reload.active = 0;
+    s_route_reload.eligible = 0;
+    s_route_reload.prior_bytes = 0;
+}
+
+void port_classic_route_in_place(void)
+{
+    /* The old pair stays live. The upper span's provenance is unknown. */
+    s_route_reload.reload_seen = 1;
+}
+
+void port_classic_route_models_loaded(const void *checkpoints, const void *player,
+                                      const void *copy, int opponent_type,
+                                      const void *player_id, const void *opponent_id)
+{
+    size_t player_bytes, copy_bytes;
+    uint32_t allocations = port_memory_stats().allocations;
+    const int pair = opponent_type != 0 && memcmp(player_id, opponent_id, 4) == 0 &&
+        player && copy && player != copy &&
+        player == s_classic_packed_archive && s_classic_packed_bounded &&
+        port_memory_extent(player, &player_bytes) &&
+        player_bytes <= sizeof(s_route_reload.prior_copy) &&
+        port_memory_extent(copy, &copy_bytes) &&
+        copy_bytes == paragraph_span(player_bytes) + 16u && copy_bytes >= 64u;
+
+    s_route_reload.eligible = 0;
+    if (s_route_reload.prior_bytes != 0 && pair &&
+        checkpoints && checkpoints == s_route_reload.checkpoints &&
+        allocations - s_route_reload.allocations == 3u) {
+        /* Two native allocations for the packed model load and one for car2.
+           In DOS car2 covers the packed staging area below archive_start. */
+        s_route_reload.archive_start = paragraph_span(player_bytes) + copy_bytes;
+        s_route_reload.car_write_end = 0;
+        s_route_reload.car_loads = 0;
+        s_route_reload.allocations = allocations;
+        s_route_reload.eligible = 1;
+    } else {
+        s_route_reload.prior_bytes = 0;
+    }
+
+    s_route_reload.checkpoints = checkpoints;
+    if (!s_route_reload.initial_models_seen && pair) {
+        s_route_reload.live_copy = copy;
+        s_route_reload.live_bytes = player_bytes;
+    }
+    /* The rounded padding and extra paragraph have no verified producer. */
+    s_route_reload.initial_models_seen = 1;
+}
+
+void port_classic_route_save_copy(const void *copy)
+{
+    size_t extent;
+    s_route_reload.prior_bytes = 0;
+    s_route_reload.saved_from = NULL;
+    if (s_route_reload.active && copy && copy == s_route_reload.live_copy &&
+        s_route_reload.live_bytes != 0 &&
+        port_memory_extent(copy, &extent) && extent >= s_route_reload.live_bytes) {
+        s_route_reload.prior_bytes = s_route_reload.live_bytes;
+        s_route_reload.prior_start = paragraph_span(s_route_reload.live_bytes);
+        s_route_reload.saved_from = copy;
+        memcpy(s_route_reload.prior_copy, copy, s_route_reload.prior_bytes);
+        s_route_reload.allocations = port_memory_stats().allocations;
+    }
+    s_route_reload.live_copy = NULL;
+}
+
+void port_classic_route_finish_copy(const void *copy)
+{
+    /* remove_3dcars adjusts the wheel vertices before releasing car2. */
+    if (s_route_reload.prior_bytes != 0 && copy == s_route_reload.saved_from)
+        memcpy(s_route_reload.prior_copy, copy, s_route_reload.prior_bytes);
+    s_route_reload.saved_from = NULL;
+}
+
+void port_classic_route_car_data(const void *archive)
+{
+    size_t extent;
+    uint32_t allocations = port_memory_stats().allocations;
+    const int packed = archive == s_classic_packed_archive;
+    if (!s_route_reload.eligible)
+        return;
+    if (!archive || !port_memory_extent(archive, &extent) || extent == 0 ||
+        allocations - s_route_reload.allocations != (packed ? 2u : 1u) ||
+        (packed && !s_classic_packed_bounded)) {
+        s_route_reload.eligible = 0;
+        return;
+    }
+    /* These two temporary archives use the same DOS base as OPP. Include
+       paragraph padding from a cache copy and the entire packed workspace. */
+    size_t write_end = packed ? paragraph_span(extent) + 64u : paragraph_span(extent - 1u);
+    if (write_end > s_route_reload.car_write_end)
+        s_route_reload.car_write_end = write_end;
+    s_route_reload.allocations = allocations;
+    ++s_route_reload.car_loads;
 }
 
 void port_classic_opponent_costs(const void *archive, const uint8_t *speeds,
                                  uint8_t costs[256])
 {
-    size_t bytes = 0;
-    /* In all six stock launch captures the bytes after the packed
-       file were 9. Use this explicit policy beyond the owned data. */
+    size_t bytes = 0, decoded_size = 0;
+    const int eligible = s_route_reload.eligible;
+    /* One use per preparation. Fresh, in-place and unsupported preparations
+       retain the fresh-load fallback beyond the owned archive bytes. */
+    s_route_reload.eligible = 0;
     memset(costs, 9, 256);
     if (!port_memory_extent(speeds, &bytes))
         return;
@@ -549,6 +695,23 @@ void port_classic_opponent_costs(const void *archive, const uint8_t *speeds,
         if (tail > 256u - bytes)
             tail = 256u - bytes;
         memcpy(costs + bytes, s_classic_packed_tail, tail);
+        size_t used = bytes + tail;
+        if (used == 256u)
+            return;
+        if (eligible && s_classic_packed_direct && s_classic_packed_bounded &&
+            s_route_reload.car_loads == 2 &&
+            port_memory_stats().allocations - s_route_reload.allocations == 2u &&
+            port_memory_extent(archive, &decoded_size) && decoded_size >= bytes &&
+            (uintptr_t)speeds - (uintptr_t)archive == decoded_size - bytes &&
+            decoded_size + tail >= s_route_reload.car_write_end) {
+            size_t at = s_route_reload.archive_start + decoded_size + tail;
+            if (at >= s_route_reload.prior_start) {
+                size_t offset = at - s_route_reload.prior_start;
+                if (offset <= s_route_reload.prior_bytes &&
+                    256u - used <= s_route_reload.prior_bytes - offset)
+                    memcpy(costs + used, s_route_reload.prior_copy + offset, 256u - used);
+            }
+        }
     }
 }
 
@@ -595,13 +758,14 @@ void *loadpacka(const char *name, int fatal)
     s_classic_packed_archive = NULL;
     size_t source_size = 0;
     size_t decoded_size = 0;
+    size_t largest = 0;
     void *source_data = read_whole_file(name, &source_size, fatal != 0);
     uint8_t *decoded = NULL;
     void *managed;
     if (source_data == NULL)
         return NULL;
-    if (!port_resource_decompress((const uint8_t *)source_data, source_size,
-                                  &decoded, &decoded_size)) {
+    if (!decompress_resource((const uint8_t *)source_data, source_size,
+                             &decoded, &decoded_size, &largest)) {
         port_memory_free(source_data);
         if (fatal)
             port_guest_unwind("unsupported or malformed compressed resource");
@@ -615,13 +779,18 @@ void *loadpacka(const char *name, int fatal)
             port_guest_unwind("malformed compressed 3D shape archive");
         return NULL;
     }
+    /* DOS stages packed input inside the decompression reservation. Release
+       the host's separate input before allocating the persistent archive, so
+       a short-lived source cannot push the live low-arena top upward. */
+    remember_classic_packed_tail(decoded_size, source_data, source_size);
+    s_classic_packed_bounded = largest <= paragraph_span(decoded_size) + 64u;
+    port_memory_free(source_data);
     managed = port_memory_alloc(decoded_size, name, NULL);
     if (managed != NULL)
         memcpy(managed, decoded, decoded_size);
-    remember_classic_packed_tail(managed, decoded_size, source_data, source_size);
+    s_classic_packed_archive = managed;
     if (managed != NULL) PORT_SOUND_RESOURCE(name, managed, decoded_size);
     free(decoded);
-    port_memory_free(source_data);
     if (managed == NULL && fatal)
         port_guest_unwind("resource allocation failed");
     return managed;

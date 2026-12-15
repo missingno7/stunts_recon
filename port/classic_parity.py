@@ -205,6 +205,20 @@ height = findcar(&tile_index, &penalty_ctr);
         text = replace(text, "I16 loadgamefiles(void) {\n\tvoid far* carresptr;\n\tI32 mem_limit;",
                        "I16 loadgamefiles(void) {\n\tvoid far* carresptr;\n\tI32 mem_limit;\n"
                        "\tport_classic_route_wrap = 0;")
+        init_cars = "init_3dcars(globalgamesettings.game_playercarid, globalgamesettings.game_opponentcarid);"
+        text = replace(text, init_cars, init_cars + """
+    port_classic_route_models_loaded(cvxs_a, pl_carres_3d, carcopyresourceptr,
+        globalgamesettings.game_opponenttype, globalgamesettings.game_playercarid,
+        globalgamesettings.game_opponentcarid);""")
+        sim_archive = "carresptr = openresource(aCarcoun);"
+        text = replace(text, sim_archive, sim_archive + "\n        port_classic_route_car_data(carresptr);", count=2)
+        text = replace(text, "remove_3dcars();",
+                       "port_classic_route_save_copy(carcopyresourceptr);\n    remove_3dcars();")
+        text = replace(text, "    opponentcompile();\n                            }",
+                       "    port_classic_route_in_place();\n                                opponentcompile();\n                            }")
+        text = replace(text, "removegamefiles();\n                            loadgamefiles();",
+                       "port_classic_route_begin_reload();\n                            removegamefiles();\n"
+                       "                            loadgamefiles();\n                            port_classic_route_end_reload();")
         text = "#include <classic_route.h>\n" + replace(text,
             "stdbres = myload(2, aStdbxxxx);", """\
 stdbres = myload(2, aStdbxxxx);
@@ -241,8 +255,10 @@ stdbres = myload(2, aStdbxxxx);
             "audio_map_song_instruments(titleres, voice);\n"
             "        port_classic_chht_offset = chhtsample ? (uint16_t)((uintptr_t)chhtsample - (uintptr_t)voice) : 0;")
     if unit == "game/trkscene.c":
-        text = ("extern void port_classic_opponent_costs(const void *, const uint8_t *, uint8_t *);\n"
+        text = ("#include <classic_route.h>\n"
                 "extern uint16_t port_classic_chht_offset;\n" + text)
+        text = replace(text, "purgememory(carcopyresourceptr);",
+                       "port_classic_route_finish_copy(carcopyresourceptr);\n        purgememory(carcopyresourceptr);")
         text = replace(text, "centerRow = r_zp[row + 1];",
                        "centerRow = row == 29 ? (int16_t)port_classic_chht_offset : r_zp[row + 1];", count=2)
         text = replace(text, '    tbl = (U8  far *)getres(res, "sped");',

@@ -776,5 +776,60 @@
         "native_exact_prefix": 650
       }
     }
+  },
+  "production": {
+    "case_count": 21,
+    "matching_target_states": 3000,
+    "branch_cost_differences_by_history": {
+      "ad15": [
+        0,
+        0,
+        157,
+        0
+      ],
+      "pc15": [
+        0,
+        0,
+        157,
+        0
+      ]
+    },
+    "jagu_drive": {
+      "native_changed_costs": 0,
+      "native_td3_node10": 59,
+      "native_exact_prefix": 650
+    },
+    "countach_second_dialog": {
+      "ad15": {
+        "required_bytes": 23202,
+        "dos_free_bytes": 70480,
+        "baseline_free_bytes": 21712,
+        "production_free_bytes": 55008,
+        "dos_low_end_segment": 36554,
+        "dos_ceiling_segment": 40959
+      },
+      "pc15": {
+        "required_bytes": 23202,
+        "dos_free_bytes": 71920,
+        "baseline_free_bytes": 23056,
+        "production_free_bytes": 56464,
+        "dos_low_end_segment": 36464,
+        "dos_ceiling_segment": 40959
+      }
+    },
+    "corpus_reruns": {
+      "DEFAULT": {
+        "matching_states": 21292,
+        "first_sound_difference_matches_baseline": true
+      },
+      "ZCT069_18BONZAIJOE": {
+        "matching_states": 410,
+        "first_sound_difference_matches_baseline": true
+      },
+      "ZCT076_01CTG": {
+        "matching_states": 5250,
+        "first_sound_difference_matches_baseline": true
+      }
+    }
   }
 }

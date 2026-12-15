@@ -49146,15 +49146,15 @@
       }
     },
     {
-      "id": "native_helper:port/memory.c::real_heap_high_water",
+      "id": "native_helper:port/memory.c::real_heap_live_top",
       "kind": "native_helper",
-      "name": "real_heap_high_water",
+      "name": "real_heap_live_top",
       "portable": [
         {
           "source": "port/memory.c",
-          "name": "real_heap_high_water",
+          "name": "real_heap_live_top",
           "line": 60,
-          "signature": "static uint32_t real_heap_high_water(void);",
+          "signature": "static uint32_t real_heap_live_top(void);",
           "body_sha256": "7b85d6e1d2241d364addb43e400de833db81645468dbd70b7bfaf1978b12dd77",
           "global_dependency_candidates": [
             "i",
@@ -49180,10 +49180,10 @@
         "mapping": "portable-function-name",
         "mapped_function_count": 1,
         "original_compared_functions": [
-          "port/memory.c::real_heap_high_water"
+          "port/memory.c::real_heap_live_top"
         ],
         "other_test_functions": [
-          "port/memory.c::real_heap_high_water"
+          "port/memory.c::real_heap_live_top"
         ],
         "agreement_scope": "selected original-reference test assertions only; no whole-domain claim"
       }
@@ -54812,15 +54812,15 @@
       }
     },
     {
-      "id": "native_helper:port/resource.c::port_resource_decompress",
+      "id": "native_helper:port/resource.c::decompress_resource",
       "kind": "native_helper",
-      "name": "port_resource_decompress",
+      "name": "decompress_resource",
       "portable": [
         {
           "source": "port/resource.c",
-          "name": "port_resource_decompress",
-          "line": 445,
-          "signature": "int port_resource_decompress(const uint8_t *source, size_t source_size,\n                             uint8_t **output, size_t *output_size);",
+          "name": "decompress_resource",
+          "line": 449,
+          "signature": "static int decompress_resource(const uint8_t *source, size_t source_size,\n                               uint8_t **output, size_t *output_size, size_t *largest);",
           "body_sha256": "a5217e8a00724ee476898b81a397f512e50d113f422a62fd324cb0c45b9f63ac",
           "global_dependency_candidates": [
             "output",
@@ -54844,10 +54844,10 @@
         "mapping": "portable-function-name",
         "mapped_function_count": 1,
         "original_compared_functions": [
-          "port/resource.c::port_resource_decompress"
+          "port/resource.c::decompress_resource"
         ],
         "other_test_functions": [
-          "port/resource.c::port_resource_decompress"
+          "port/resource.c::decompress_resource"
         ],
         "agreement_scope": "selected original-reference test assertions only; no whole-domain claim"
       }
