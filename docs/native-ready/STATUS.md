@@ -96,3 +96,11 @@ files only (`tools/native_ready/<area>/`, `tests/test_native_ready_<area>_*.py`,
   ones (stack-scratch wheel heights plus 16-bit wrap in doshock; aliased temporary in findcar). Round 3
   integrates the fixes, the unsigned opponent speed comparison and the audio track bound, then reruns the
   corpus.
+- 2026-12-15: source round 2 (fc7b280): shared record views, original names (objtypes, move_explode,
+  scarname, ...), dohandling `isPlayer`; local views 83 -> 61; unresolved residual sites 69 -> 31.
+- 2026-12-15: port round 3 (20a229a): stack-scratch wheel heights and 16-bit doshock wrap, findcar
+  aliased route link, unsigned opponent speed limits, original audio track bound. Corpus 72,487 / 93,192
+  compared steps byte-exact (was 55,921); remaining first gameplay divergences trace to retained DOS
+  wheel-angle words.
+- 2026-12-15: complete gate on the integrated tree: `HYBRID_EXACT`, independent compiler PASS,
+  997 passed / 0 failed / 0 skipped; histbuild `BUILT_EXACT`.

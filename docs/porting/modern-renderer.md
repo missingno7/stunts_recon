@@ -290,12 +290,12 @@ that every possible runtime scene has been exhaustively covered.
 Three subsequent debug sessions stopped at the null-shape guard. Instrumented
 replay of the shortest session resolved the submission to a boundary fence:
 `fence_codes[1] = 215`, LOD 2, at track column 29 and row 0. The original
-`trklst[215]` expression is a DOS data-layout alias. The locked symbol map puts
-`trklst` at load address 186376 for 215 fourteen-byte records, `scene2` directly
+`objtypes[215]` expression is a DOS data-layout alias. The locked symbol map puts
+`objtypes` at load address 186376 for 215 fourteen-byte records, `scene2` directly
 after it at 189386 for 19 records, and `scene3` at 189652 for 13 records.
 Thus index 215 selects `scene2[0]`, whose original models are `g_shapes3d[108]`
 and `g_shapes3d[109]`. The native globals were separate and padded; reading
-past `trklst` selected neither model.
+past `objtypes` selected neither model.
 
 The generated host consumer now resolves this index space explicitly across
 the three tables, for both faithful and modern passes and the track preview.

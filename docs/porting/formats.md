@@ -206,7 +206,7 @@ File length 0x16C is seven 52-byte records. The accepted source establishes a pa
 | 0x10 | 1 | Uninterpreted byte. The row renderer skips it; inserted records do not initialize it. Preserve it. |
 | 0x11 | 24 | Second display C-string slot; the writer copies textstr here. |
 | 0x29 | 1 | Style byte; renderer wraps the following label in parentheses only when it equals 1. |
-| 0x2A | 8 | Opponent display label slot; writer composes opptext_label, slash, and g_gsnashape_data when an opponent exists, otherwise writes one space. |
+| 0x2A | 8 | Opponent display label slot; writer composes opptext_label, slash, and scarname when an opponent exists, otherwise writes one space. |
 | 0x32 | 2 | Little-endian score/time marker; 0xFFFF marks an empty ranking row. |
 
 Rows are sorted by ascending marker, with lower values winning. When the run uses 10 frames/s the writer doubles the score; the display formatter temporarily uses 20 frames/s. The stored marker therefore counts 20-Hz display ticks (1/20 s per count), not arbitrary milliseconds. The parser should retain each full 52-byte record and report unterminated/opaque slots without reading beyond their fixed spans. Across the 41 supplied HIGs, structural parsing remains a byte-for-byte round trip (287 records); this does not guarantee every third-party record has well-formed strings.

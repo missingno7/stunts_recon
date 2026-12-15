@@ -91,7 +91,7 @@ All multi-byte numbers in this document are little-endian. Byte and bit numberin
 | 0x00E, 0x01C | Seven u16 gear ratios, then seven i16 x/y pairs for knob positions. |
 | 0x038, 0x03A, 0x03B | i16 aero resistance, u8 idle torque, 104 u8 torque samples. |
 | 0x0A3, 0x0A4, 0x0A6 | Opaque byte, i16 grip, seven opaque i16 words. |
-| 0x0B4, 0x0BE | Five i16 per-surface sliding/grip factors and ten opaque bytes. Older descriptions split the first factor from the other four. |
+| 0x0B4, 0x0C0 | Six i16 per-surface sliding/grip factors (the sixth, at 0x0BE, is water/surface code 5) and eight opaque bytes. `dohandling` reads the sixth signed coefficient (see [parity item 2](determinism.md#cross-object-reads-and-port-parity) and [surface classes and grip](collision-model.md#surface-classes-and-grip)). The current `tools/native_ready/formats/records.py` decoder still exposes five factors and will be corrected separately. |
 | 0x0C8, 0x0D0, 0x0D2 | Two i16 x/y collision pairs, i16 car height, four i16 x/y/z wheel points. |
 | 0x0EA | 62 steering-dot bytes, indexed as 31 position pairs. |
 | 0x128, 0x12C, 0x12E | i16 speedometer center pair and count, 208 bytes for 104 point pairs. |

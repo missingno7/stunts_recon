@@ -70,7 +70,7 @@ Arrow keys move the map or palette cursor and skip `pbox` continuation cells. Sp
 
 ## Placement and validation
 
-Object piece footprint comes from `trklst[selectedPiece].ss_multiTileFlag`: 0 is 1×1; 1 is 1×2; 2 is 2×1; 3 is 2×2 (`game/trackedt.c:282-302`). The editor writes the anchor piece to `td14tb`, then writes marker bytes for covered cells: `0xFE` below, `0xFF` to the right, and for 2×2 additionally `0xFD` at bottom-right (`:764-794`). Pieces extending beyond row/column 29 are not placed (`:764-765`). Terrain selection writes to `td15p_9` (`:749-763`). Repeating Enter on the same map cell swaps the selected piece/terrain with the remembered old cell (`:750-759`, `:766-777`). Each edit marks the map dirty and schedules redraw/validation.
+Object piece footprint comes from `objtypes[selectedPiece].ss_multiTileFlag`: 0 is 1×1; 1 is 1×2; 2 is 2×1; 3 is 2×2 (`game/trackedt.c:282-302`). The editor writes the anchor piece to `td14tb`, then writes marker bytes for covered cells: `0xFE` below, `0xFF` to the right, and for 2×2 additionally `0xFD` at bottom-right (`:764-794`). Pieces extending beyond row/column 29 are not placed (`:764-765`). Terrain selection writes to `td15p_9` (`:749-763`). Repeating Enter on the same map cell swaps the selected piece/terrain with the remembered old cell (`:750-759`, `:766-777`). Each edit marks the map dirty and schedules redraw/validation.
 
 Validation has two layers:
 
