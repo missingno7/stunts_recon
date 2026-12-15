@@ -48,7 +48,45 @@ The embedded map retains both 901-byte track plane spans, including the bytes af
 | Penalty display and results | `g_penaltytm` and `pen_flag_count` are updated inside simulation but read for dashboard display. `race_stats` and `didrace` affect the outer result/evaluation workflow. `core.game_penalty` participates in finish calculations. |
 | Camera/audio/platform | Chase camera state is carried in the original core. Selected view and audio listener state affect sound records. Driver/timer/input state belongs to outer services. Keep raw copies or reconstruct the visual state where exact continuation of presentation is needed. |
 
-Evidence classes for the table are **VERIFIED_SOURCE** `game/carsim.c:movesim,gotosim,finishgame,moveplayer,myupdatesfx`, `game/race.c:gameint,run_game,moveeverything,doreplay`, and **INFERRED** for complete outer save/restore sufficiency. The maintained probe tests forward continuation after ordinary race resource setup.
+Evidence classes for the table are **VERIFIED_SOURCE** `game/carsim.c:movesim,gotosim,finishgame,moveplayer,myupdatesfx`, `game/race.c:gameint,run_game,moveeverything,doreplay`, and **INFERRED** for complete outer save/restore sufficiency. The controller probe exercises seek and live continuation in the same process, then reconstructs the recorded path through the original replay format in a fresh process. For original configurations that consume stack residue, a session snapshot also needs the applicable external writes. ZCT074 at 30,000 cycles consumes the ES word left by INT 8 at SS:CA5E. [Stack timing evidence](determinism.md#timing-counterexample).
+
+## Measured controller sequence
+
+**VERIFIED_DIFFERENTIAL** The 20 Hz DEFAULT.TRK script enters real staging, enables mouse driving through the M key, then leaves staging with the right mouse button and an off-center X position. The first live input is 5, combining throttle with right steering. A brake plus leftward sample follows. At committed frame 621 the script enters replay and requests two one-frame backwards seeks. Both restore slot 1 at frame 600 and reload Kevin `522fa92b974f`. The two resimulation demands are 620 and 619. The first commit after each restore consumes byte 0 at old frame 600 and gives true elapsed frame 601. The comparison records controller values independently of the 0x460-byte core.
+
+| Boundary | Old frame | Committed frame | Consumed byte | Checkpoint activity |
+| --- | ---: | ---: | ---: | --- |
+| First live input | 0 | 1 | 5 | Copy slot 0 |
+| Before first seek | 620 | 621 | 0 | Most recent copy slot 1 |
+| First resimulation after seek 621 → 620 | 600 | 601 | 0 | Restore and recopy slot 1 |
+| First resimulation after seek 620 → 619 | 600 | 601 | 0 | Restore and recopy slot 1 |
+| Continue Driving after confirming truncation | 619 | 620 | 0 | Keep earlier slots and overwrite the future tape |
+| Last commit before Save Replay | 636 | 637 | 0 | Recorded extent is 637 |
+| First commit in the freshly loaded file | 0 | 1 | 5 | Rebuild slot 0 |
+
+Elapsed offset is 0 throughout. At 20 Hz the saved extent of 637 frames represents 31.85 seconds. The original and native saves contain identical headers, embedded tracks and 637 consumed bytes. Their SHA-256 is `3ee2a90c0e454d27f15396d296e99c9abd5cecfba4f03bded8eee435fb07afba`. Both fresh loads replay from the beginning with the controlled entry seed and reconstruct all 637 core images. The file format carries the final tape, so process restoration here is replay reconstruction. The staged controller and the earlier contents of the tape exist only in the first session. [Per-boundary observations and raw hashes](data/controller-closure.json).
+
+## 10 Hz checkpoint writes and rollover
+
+**VERIFIED_MACHINE** The guarded Unicorn experiment executes the locked `movesim`, `gotosim` and `moveeverything` instructions on a separate 12,000-byte synthetic tape. It seeds the old frame at each 300-frame interval and exercises the buffer-full prompt and one compaction. Frame 6000 writes slot 20 at offsets [22400, 23520) from `cvxs_a`. The remaining interval commits extend the written span to [22400, 44800). A backward seek to exactly 6000 selects slot 19 at frame 5700. Guard bytes around the complete probe spans survive. This measurement is independent of whether the damaged original session can keep rendering and driving through all 12,000 frames.
+
+**VERIFIED_MACHINE** A separate original AD15 run loads a short 10 Hz COUNTACH replay with the same DEFAULT.TRK geometry and measures the live resource descriptors. Its arena base is `4C37:0000`. The first 16 bytes of slot 20 land in allocator padding at the end of `cvx`. The rest crosses the following allocations. **DERIVED** The guarded writes and independently observed descriptors give these half-open overwrite ranges for that profile.
+
+| Offsets from `cvxs_a` | Owner |
+| --- | --- |
+| [22400, 22416) | `cvx` allocator padding |
+| [22416, 29424) | `stCOUN.p3s` |
+| [29424, 30576) | `adeng1.vce` |
+| [30576, 32656) | `geeng.sfx` |
+| [32656, 33328) | `fontled.fnt` |
+| [33328, 44800) | A prefix of `stdaCOUN` |
+
+**VERIFIED_MACHINE** The first full-buffer call sets the prompt flag and leaves both buffers intact. With the prompt acknowledged, the next call shifts 39 checkpoint entries and 11,700 tape bytes, then records one new byte at index 11,700. The last source checkpoint's frame word at `cvxs_a+44000` is rebased in place. The other 299 tail bytes remain stale. After compaction the buffer cursor is 11,700, demand and count are 11,701, and the 300-frame offset puts the next old-frame position at true frame 12,000. The first commit recaptures slot 39, consumes zero, and leaves true frame 12,001. **VERIFIED_SOURCE** The native extension stores slots 20–39 separately and computes its seek limit from the rate-dependent slot count. [Guarded span and arena receipts](data/checkpoint-window.json).
+
+```powershell
+python -m tools.native_ready.determinism.checkpoint_window
+python -m unittest tests.test_native_ready_determinism_controller -v
+```
 
 ## Native recommendation
 
@@ -56,6 +94,6 @@ Keep a separate classic replay decoder, race-control state, and checkpoint forma
 
 ## Remaining unknowns
 
-- **UNKNOWN** Original long 10 Hz live recording beyond slot 19 has no bounded machine capture here. The recorded interval arithmetic and 22,400-byte allocation imply a span mismatch, and the harness uses the port?s bounded extension. An original-machine guard/watchpoint plus a compatible track reaching frame 6000 could identify the first access and effect. Preserve unparsed long inputs as data and use the known slot bound for pointer-safe execution pending that result. This does not block ordinary-length playback.
-- **UNKNOWN** Full live-mode controller restoration across buffer compaction, UI pause, finish and modal callbacks is beyond the forward adapter. Existing original replay tests cover the seek and pause paths, and an isolated offset experiment verifies finish timing. A round-trip experiment across compaction with queued analog samples and a second seek would resolve the larger closure. Preserve the controller and ring conservatively in a native full-session format. This blocks claiming exact arbitrary UI-session restore.
+- **UNKNOWN** The physical neighbors of `cvx` depend on the allocator history and selected resources. The guarded machine experiment measures the write extent and the AD15 COUNTACH run identifies the affected objects for that arrangement. A sustained 10 Hz DOS recording with resource and write observation would establish when an affected consumer changes behavior. Bounded native slots preserve the tape and checkpoint transport. Exact reproduction of the subsequent damaged DOS session remains outside the demonstrated case.
+- **UNKNOWN** A fresh-process resume with an in-flight analog sample or open modal controller state remains open. The live differential covers two seeks, truncation and save. The fresh process reconstructs from frame zero and the guarded test covers compaction separately. A session-format round trip across compaction with an occupied input-ring slot would test the full boundary. Preserve the controller, queued samples, RNG and ring conservatively. This limits claims of arbitrary session restoration.
 - **UNKNOWN** A file by itself cannot select the original session's pre-playback Kevin seed when its caller did additional UI work. The original source fixes the frontend initial seed and exposes the consumers. Sealed captures at race entry can reproduce specific sessions. A raw seed provided externally preserves those sessions and permits independent replay without blocking the classic simulation.

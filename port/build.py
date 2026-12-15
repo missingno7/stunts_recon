@@ -441,6 +441,16 @@ def build_game_objects(gcc: Path, *, work_dir: Path | None = None,
             if transformed.count(offset_code) != 1:
                 raise RuntimeError("Could not locate the race staging offset")
             transformed += "\nvoid port_determinism_staging_offset(void) {\n" + offset_code + "\n}\n"
+            # The DOS loop gets an idle live pass after leaving staging. The
+            # host can wait at the loop boundary and wake with live input
+            # already pending, so discard staging's recorded extent at reset.
+            live_reset = re.compile(
+                r"(globalgamesettings\.game_framespersec = frm_rate2;\n"
+                r"([ \t]+)initsim\(-1\);)(?=\n[ \t]+(?:\}|return 1;))")
+            transformed, count = live_reset.subn(
+                r"\1\n\2globalgamesettings.game_recordedframes = 0;", transformed)
+            if count != 3:
+                raise RuntimeError("Could not locate all three staging-to-live resets")
             replay_entry = "\t\t\tgotosim(0);"
             render_begin = "\t\t\tif (g_videoflg5 != 0) {\n\t\t\t\tsetup_mcgawnd2();"
             render_end = "\t\t\tif (gm_playmode == 1 && g_rpl_init == 0) {"

@@ -320,17 +320,23 @@ def batch(executable, replay, output, plan, *, assets, steps):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--exe", type=Path, dest="executable",
+                        default=WORK / "sdl3/stunts.exe",
+                        help="native executable for run and batch")
     commands = parser.add_subparsers(dest="action", required=True)
     for action in ("run", "batch"):
         command = commands.add_parser(action)
         command.add_argument("replay", type=Path)
         command.add_argument("output", type=Path)
-        command.add_argument("--exe", type=Path, default=WORK / "sdl3/stunts.exe",
-                             dest="executable")
+        command.add_argument("--exe", type=Path, dest="executable",
+                             default=argparse.SUPPRESS,
+                             help="override the native executable for this run")
         command.add_argument("--assets", type=Path, default=ROOT / "assets")
         command.add_argument("--steps", type=int)
     probe = commands.choices["run"]
-    probe.add_argument("--mode", choices=("direct", "race", "stage"), default="direct")
+    probe.add_argument("--mode", choices=("direct", "race", "stage"), default="direct",
+                       help="direct (default) bypasses the race loop; race uses the playback "
+                            "loop; stage is the isolated staging probe")
     probe.add_argument("--inputs", type=Path)
     probe.add_argument("--save-at", type=int)
     probe.add_argument("--load", type=Path)
@@ -361,6 +367,8 @@ def main():
     hashes.add_argument("--profile", default="gameplay", choices=PROFILES)
     options = vars(parser.parse_args())
     action = options.pop("action")
+    if action not in ("run", "batch"):
+        options.pop("executable")
     try:
         if action == "hashes":
             for row in read_rows(options["trace"]):

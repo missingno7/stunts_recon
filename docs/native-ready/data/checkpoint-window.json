@@ -1,0 +1,89 @@
+{
+  "evidence": "VERIFIED_MACHINE",
+  "scope": "locked routines with a synthetic tape, seeded frame boundaries and no IRQs",
+  "rate_hz": 10,
+  "interval_frames": 300,
+  "checkpoint_size": 1120,
+  "dos_slots_allocated": 20,
+  "synthetic_tape_sha256": "9a196809d827d73d58e77e6a2afbdf9238de178c6c834b4f4972a445652a920b",
+  "write_columns": [
+    "slot",
+    "old_frame",
+    "ring_offset_start",
+    "ring_offset_end_exclusive"
+  ],
+  "backward_seek_at_6000": {
+    "slot": 19,
+    "restored_frame": 5700
+  },
+  "prompt_leaves_tape_and_ring_intact": true,
+  "compaction": {
+    "shifted_tape_bytes": 11700,
+    "next_written_offset": 11700,
+    "remaining_stale_tape_bytes": 299,
+    "shifted_checkpoints": 39,
+    "last_source_frame_word_offset": 44000,
+    "buffer_frame": 11700,
+    "demand": 11701,
+    "elapsed_offset": 300,
+    "recorded": 11701,
+    "true_frame": 12000,
+    "first_commit": {
+      "input": 0,
+      "slot": 39,
+      "buffer_frame": 11701,
+      "true_frame": 12001,
+      "kevin": "010203040506"
+    }
+  },
+  "outer_guards_unchanged": true,
+  "first_overrun": [
+    20,
+    6000,
+    22400,
+    23520
+  ],
+  "last_overrun_before_rollover": [
+    39,
+    11700,
+    43680,
+    44800
+  ],
+  "overrun_slots": 20,
+  "dos_arena_10hz": {
+    "checkpoint_base": 312176,
+    "tape_sha256": "9e9fc2de1dc710390214d19f4897779498d48b36e355cf4eda6d86a978b0dd22",
+    "adjacent_allocations": [
+      {
+        "resource": "cvx",
+        "first": 22400,
+        "end": 22416
+      },
+      {
+        "resource": "stCOUN.p3s",
+        "first": 22416,
+        "end": 29424
+      },
+      {
+        "resource": "adeng1.vce",
+        "first": 29424,
+        "end": 30576
+      },
+      {
+        "resource": "geeng.sfx",
+        "first": 30576,
+        "end": 32656
+      },
+      {
+        "resource": "fontled.fnt",
+        "first": 32656,
+        "end": 33328
+      },
+      {
+        "resource": "stdaCOUN",
+        "first": 33328,
+        "end": 44800
+      }
+    ]
+  }
+}

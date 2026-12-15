@@ -1,0 +1,444 @@
+{
+  "schema": "stunts-native-ready-controller-closure-v1",
+  "evidence": "VERIFIED_DIFFERENTIAL",
+  "identities": {
+    "live_track_sha256": "4111e30379c39020d10f30eef15b7e46aca87a7716e499cde2e89c7c545388fd",
+    "executable_sha256": "75fba0baaffd91e0e9a58079e36b3a628e83be1d89aa339669fc38de7ded8e02",
+    "original_save_sha256": "3ee2a90c0e454d27f15396d296e99c9abd5cecfba4f03bded8eee435fb07afba",
+    "native_save_sha256": "3ee2a90c0e454d27f15396d296e99c9abd5cecfba4f03bded8eee435fb07afba"
+  },
+  "original_capture": {
+    "executable_sha256": "1adb8259b3f6634062b94826e1f167649d9f2deeb6cedc9989127fc37e9ce615",
+    "script_sha256": "508e1eaaca20af34920b67645f641b35ce7976eb816eb9142e12eaa34ac58590",
+    "dosbox_sha256": "f58567dae1e767f4c8dacadf6e3e711852339cf2511ac1dd0d5a05c96752f831",
+    "cycles": 30000
+  },
+  "stage_original_native_commits": [
+    50,
+    51
+  ],
+  "stage_matching_raw_commits": 50,
+  "stage_first_timing_difference": {
+    "mouse": {
+      "ordinal": 3,
+      "original": 1,
+      "native": 0
+    }
+  },
+  "live_and_seek_matching_commits": 678,
+  "fresh_load_matching_commits": 637,
+  "live_boundaries": {
+    "first_live": {
+      "step": 1,
+      "input": 5,
+      "mode": 0,
+      "checkpoint": 0,
+      "tmr2": 1,
+      "recorded": 1,
+      "true_frame": 1,
+      "input_mode": 1,
+      "kevin": "522fa92b974f",
+      "raw_sha256": "2027f27ad362e559d181f45cc3fc6b6f38509222e0aa16ac6c97c70c49811d83"
+    },
+    "before_seek": {
+      "step": 621,
+      "input": 0,
+      "mode": 0,
+      "checkpoint": null,
+      "tmr2": 621,
+      "recorded": 621,
+      "true_frame": 621,
+      "input_mode": 1,
+      "kevin": "522fa92b974f",
+      "raw_sha256": "760c0169c71506ffad385972af57580a617f33cbea0d93bbbb8b8fe9c6c7b9b7"
+    },
+    "after_first_seek": {
+      "step": 620,
+      "input": 0,
+      "mode": 2,
+      "checkpoint": null,
+      "tmr2": 620,
+      "recorded": 621,
+      "true_frame": 620,
+      "input_mode": 1,
+      "kevin": "522fa92b974f",
+      "raw_sha256": "bda058b72c0d4e775854845b88341f163e2f28f3da1d8dc1f791f743836e94d7"
+    },
+    "after_second_seek": {
+      "step": 619,
+      "input": 0,
+      "mode": 2,
+      "checkpoint": null,
+      "tmr2": 619,
+      "recorded": 621,
+      "true_frame": 619,
+      "input_mode": 1,
+      "kevin": "522fa92b974f",
+      "raw_sha256": "844acde6be3f84a2f3a2b730950a5bf64ce623546dd179331e81db4d7ed8b9f9"
+    },
+    "first_continued": {
+      "step": 620,
+      "input": 0,
+      "mode": 0,
+      "checkpoint": null,
+      "tmr2": 620,
+      "recorded": 620,
+      "true_frame": 620,
+      "input_mode": 1,
+      "kevin": "522fa92b974f",
+      "raw_sha256": "bda058b72c0d4e775854845b88341f163e2f28f3da1d8dc1f791f743836e94d7"
+    },
+    "last_before_save": {
+      "step": 637,
+      "input": 0,
+      "mode": 0,
+      "checkpoint": null,
+      "tmr2": 637,
+      "recorded": 637,
+      "true_frame": 637,
+      "input_mode": 1,
+      "kevin": "522fa92b974f",
+      "raw_sha256": "c801b9a5d22b0d47b3ea39f9d10017d42681909205046257c98ec35b7f5d381f"
+    }
+  },
+  "seek_transitions": [
+    {
+      "target": 620,
+      "original_restored_frame": 600,
+      "native_slot": 1,
+      "first_committed": {
+        "step": 601,
+        "input": 0,
+        "mode": 2,
+        "checkpoint": 1,
+        "tmr2": 620,
+        "recorded": 621,
+        "true_frame": 601,
+        "input_mode": 1,
+        "kevin": "522fa92b974f",
+        "raw_sha256": "3021016e59c5310fdf66848b7356497339047e57e434dcec45c4a522417563da"
+      }
+    },
+    {
+      "target": 619,
+      "original_restored_frame": 600,
+      "native_slot": 1,
+      "first_committed": {
+        "step": 601,
+        "input": 0,
+        "mode": 2,
+        "checkpoint": 1,
+        "tmr2": 619,
+        "recorded": 621,
+        "true_frame": 601,
+        "input_mode": 1,
+        "kevin": "522fa92b974f",
+        "raw_sha256": "3021016e59c5310fdf66848b7356497339047e57e434dcec45c4a522417563da"
+      }
+    }
+  ],
+  "first_after_fresh_load": {
+    "step": 1,
+    "input": 5,
+    "mode": 2,
+    "checkpoint": 0,
+    "tmr2": 0,
+    "recorded": 637,
+    "true_frame": 1,
+    "input_mode": 1,
+    "kevin": "522fa92b974f",
+    "raw_sha256": "2027f27ad362e559d181f45cc3fc6b6f38509222e0aa16ac6c97c70c49811d83"
+  },
+  "logo": {
+    "input_mode": 2,
+    "frame": 0,
+    "kevin": "d2e2756ba12c",
+    "instruction": "093f5"
+  },
+  "attract_demo": [
+    {
+      "frame": 1,
+      "mode": 2,
+      "input_mode": 1,
+      "attract": 1,
+      "kevin": "1db24dd76e01"
+    },
+    {
+      "frame": 2,
+      "mode": 2,
+      "input_mode": 1,
+      "attract": 1,
+      "kevin": "1db24dd76e01"
+    }
+  ],
+  "natural_stage": {
+    "last_staged": {
+      "step": 150,
+      "input": 0,
+      "mode": 1,
+      "checkpoint": null,
+      "tmr2": 150,
+      "recorded": 150,
+      "true_frame": 150,
+      "input_mode": 0,
+      "kevin": "522fa92b974f",
+      "raw_sha256": "41bc306c848a6f44db30a7ab2e554072a09e2d31fad292a46368595427baa3d3",
+      "phase": 0,
+      "gate": 456
+    },
+    "first_neutral_live": [
+      {
+        "step": 1,
+        "input": 0,
+        "mode": 0,
+        "checkpoint": 0,
+        "tmr2": 1,
+        "recorded": 1,
+        "true_frame": 1,
+        "input_mode": 0,
+        "kevin": "522fa92b974f",
+        "raw_sha256": "d0dde02e6f30deb83bc1d35aec1cdccb34214cd20053ca92975ba84ddb398af0"
+      },
+      {
+        "step": 1,
+        "input": 0,
+        "mode": 0,
+        "checkpoint": 0,
+        "tmr2": 1,
+        "recorded": 1,
+        "true_frame": 1,
+        "input_mode": 0,
+        "kevin": "522fa92b974f",
+        "raw_sha256": "d0dde02e6f30deb83bc1d35aec1cdccb34214cd20053ca92975ba84ddb398af0"
+      },
+      {
+        "step": 1,
+        "input": 0,
+        "mode": 0,
+        "checkpoint": 0,
+        "tmr2": 1,
+        "recorded": 1,
+        "true_frame": 1,
+        "input_mode": 0,
+        "kevin": "522fa92b974f",
+        "raw_sha256": "d0dde02e6f30deb83bc1d35aec1cdccb34214cd20053ca92975ba84ddb398af0"
+      }
+    ]
+  },
+  "first_commit": {
+    "stock_replay_sha256": "e138069077c013c15ada29cdfd5ec7eec454bddf0129294246b5f510d8dc72cb",
+    "short_replay_sha256": "4a17ef785c743750e6f756b23eb103844f1277b195edebdeb36a4558d2978712",
+    "playback_pre_copy": {
+      "frame": 0,
+      "slot": 0,
+      "kevin": "522fa92b974f",
+      "geometry": [
+        29,
+        25,
+        0,
+        512
+      ],
+      "phase": 0,
+      "gate": 0,
+      "core_sha256": "e143c4c07b51b45802330f0c566dae780bca497e2e1b0c5a274261229e9384c8",
+      "fields": {
+        "game_chase_camera_pos[0].x": 30208,
+        "game_chase_camera_pos[0].y": 960,
+        "game_chase_camera_pos[0].z": 8192,
+        "game_speed_frame_sum": 0,
+        "game_frame": 0,
+        "playerstate.car_posWorld1.lx": 1931008,
+        "playerstate.car_posWorld1.ly": 512,
+        "playerstate.car_posWorld1.lz": 308352,
+        "playerstate.car_rotate.x": -512,
+        "playerstate.car_rotate.y": 0,
+        "playerstate.car_rotate.z": 0,
+        "playerstate.car_currpm": 2000,
+        "playerstate.car_speed2": 0,
+        "playerstate.car_36MwhlAngle": 0,
+        "playerstate.car_route_center.x": 30208,
+        "playerstate.car_route_center.y": -1,
+        "playerstate.car_route_center.z": 4480,
+        "playerstate.car_current_gear": 1,
+        "playerstate.car_route_point_index": 1,
+        "opponentstate.car_posWorld1.lx": 1935616,
+        "opponentstate.car_posWorld1.ly": 512,
+        "opponentstate.car_posWorld1.lz": 308352,
+        "game_checkpoint_valid": 1,
+        "game_inputmode": 0
+      }
+    },
+    "stage_pre_copy": {
+      "frame": 0,
+      "slot": 0,
+      "kevin": "522fa92b974f",
+      "geometry": [
+        7,
+        24,
+        0,
+        0
+      ],
+      "phase": 1,
+      "gate": 0,
+      "core_sha256": "2e3f4559a781c1d61164584b69883e6aaed3ffcbe6aae28542dc5c41e157ed79",
+      "fields": {
+        "game_chase_camera_pos[0].x": 6656,
+        "game_chase_camera_pos[0].y": 960,
+        "game_chase_camera_pos[0].z": 1024,
+        "game_speed_frame_sum": 0,
+        "game_frame": 0,
+        "playerstate.car_posWorld1.lx": 493824,
+        "playerstate.car_posWorld1.ly": 1920,
+        "playerstate.car_posWorld1.lz": 331648,
+        "playerstate.car_rotate.x": 0,
+        "playerstate.car_rotate.y": 0,
+        "playerstate.car_rotate.z": 0,
+        "playerstate.car_currpm": 800,
+        "playerstate.car_speed2": 0,
+        "playerstate.car_36MwhlAngle": 0,
+        "playerstate.car_route_center.x": 7680,
+        "playerstate.car_route_center.y": -1,
+        "playerstate.car_route_center.z": 5760,
+        "playerstate.car_current_gear": 1,
+        "playerstate.car_route_point_index": 1,
+        "opponentstate.car_posWorld1.lx": 489216,
+        "opponentstate.car_posWorld1.ly": 512,
+        "opponentstate.car_posWorld1.lz": 347008,
+        "game_checkpoint_valid": 1,
+        "game_inputmode": 0
+      }
+    },
+    "playback_steps": [
+      {
+        "step": 1,
+        "input": 0,
+        "mode": 2,
+        "checkpoint": 0,
+        "tmr2": 0,
+        "recorded": 4,
+        "true_frame": 1,
+        "input_mode": 0,
+        "kevin": "522fa92b974f",
+        "raw_sha256": "86dd92bc9305f15620a2a979cb82e67ab6d4598e91787e60fc5b69a8c30a95ad",
+        "phase": 0,
+        "gate": 0
+      },
+      {
+        "step": 2,
+        "input": 0,
+        "mode": 2,
+        "checkpoint": null,
+        "tmr2": 0,
+        "recorded": 4,
+        "true_frame": 2,
+        "input_mode": 0,
+        "kevin": "522fa92b974f",
+        "raw_sha256": "e97f0c1da1269ba891b1a0f5161c90f5508b93e23430a5761fb89cfa581b7667",
+        "phase": 0,
+        "gate": 0
+      },
+      {
+        "step": 3,
+        "input": 1,
+        "mode": 2,
+        "checkpoint": null,
+        "tmr2": 0,
+        "recorded": 4,
+        "true_frame": 3,
+        "input_mode": 1,
+        "kevin": "522fa92b974f",
+        "raw_sha256": "4f56539135c3b3de30bf515bb314d86b3c7de7d332aed8967ee02ea4fcaa5706",
+        "phase": 0,
+        "gate": 0
+      },
+      {
+        "step": 4,
+        "input": 1,
+        "mode": 2,
+        "checkpoint": null,
+        "tmr2": 0,
+        "recorded": 4,
+        "true_frame": 4,
+        "input_mode": 1,
+        "kevin": "522fa92b974f",
+        "raw_sha256": "17daec9438aea9165a05d1c91a81e17fb2c8b3976f08ea07c78b190fee47375b",
+        "phase": 0,
+        "gate": 0
+      }
+    ],
+    "first_active_playback_state": {
+      "game_chase_camera_pos[0].x": 30208,
+      "game_chase_camera_pos[0].y": 930,
+      "game_chase_camera_pos[0].z": 8072,
+      "game_speed_frame_sum": 429,
+      "game_frame": 3,
+      "playerstate.car_posWorld1.lx": 1931008,
+      "playerstate.car_posWorld1.ly": 512,
+      "playerstate.car_posWorld1.lz": 308313,
+      "playerstate.car_rotate.x": 512,
+      "playerstate.car_rotate.y": 0,
+      "playerstate.car_rotate.z": 0,
+      "playerstate.car_currpm": 2000,
+      "playerstate.car_speed2": 429,
+      "playerstate.car_36MwhlAngle": 0,
+      "playerstate.car_route_center.x": 30208,
+      "playerstate.car_route_center.y": -1,
+      "playerstate.car_route_center.z": 4480,
+      "playerstate.car_current_gear": 1,
+      "playerstate.car_route_point_index": 1,
+      "opponentstate.car_posWorld1.lx": 1935616,
+      "opponentstate.car_posWorld1.ly": 512,
+      "opponentstate.car_posWorld1.lz": 308352,
+      "game_checkpoint_valid": 1,
+      "game_inputmode": 1
+    },
+    "first_stage": {
+      "step": 1,
+      "input": 0,
+      "mode": 1,
+      "checkpoint": 0,
+      "tmr2": 1,
+      "recorded": 1,
+      "true_frame": 1,
+      "input_mode": 0,
+      "kevin": "522fa92b974f",
+      "raw_sha256": "361452f76e7be2745c4cdaaa99befaf0a30ef98b27b8fd2931e13a8ea0f0cce7",
+      "phase": 1,
+      "gate": 8
+    },
+    "native_direct": [
+      {
+        "step": 1,
+        "input": 0,
+        "kevin": "522fa92b974f",
+        "tick": 301,
+        "draws": 0,
+        "matches_original_raw": true
+      },
+      {
+        "step": 2,
+        "input": 0,
+        "kevin": "522fa92b974f",
+        "tick": 301,
+        "draws": 0,
+        "matches_original_raw": true
+      },
+      {
+        "step": 3,
+        "input": 1,
+        "kevin": "522fa92b974f",
+        "tick": 301,
+        "draws": 0,
+        "matches_original_raw": true
+      },
+      {
+        "step": 4,
+        "input": 1,
+        "kevin": "522fa92b974f",
+        "tick": 301,
+        "draws": 0,
+        "matches_original_raw": true
+      }
+    ]
+  }
+}
