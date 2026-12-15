@@ -38,7 +38,7 @@ The mixed `audio_init_chunk` prototypes are category 4. The accepted provider us
 
 **VERIFIED_SOURCE.** The full goto census records 152 sites and 15 published replacements. Each retained goto has a tested variant with an object, jump-form or compiler-resource witness. A whole-function dispatch is a control for the shared region. Its rejection leaves smaller arrangements open. Retain the incoming test, target phase and side-effect order when choosing a native loop or branch.
 
-**VERIFIED_SOURCE.** The inventory records all 40 original block-scope externs, including 0 moves accepted by the whole-image proof. The 61 local view trials record the first changed member, declaration or object. All 31 prior category-6 sites received a trial. The current category-6 count is 23.
+**VERIFIED_SOURCE.** The inventory records all 40 original block-scope externs, including nine `game/uires.c` moves accepted by the whole-image proof. Six of the 61 local declaration views now use `include/resloc.h`. The published rows and their proof references appear in `resolved_round3`. All 31 prior category-6 sites received a trial. The current category-6 count is 23.
 
 **UNKNOWN.** The matching compiler's heap limits prevent some full switch refactorings from producing an object. The current labelled regions retain their established control. A smaller refactoring needs a separate trial matching the observable trace and preserving cleanup, repeated reads and update order. The known edges let a native implementation proceed while their historical source form remains open. [Round 3 source quality](source-quality.md#round-3)
 

@@ -4538,58 +4538,6 @@
     },
     {
       "file": "game/uires.c",
-      "function": "restoreboxwindow",
-      "stable_reference": {
-        "source_anchor": "extern unsigned char  mouse_buffer_count;",
-        "round2_source_line": 94
-      },
-      "construct": "Block-scope extern unsigned char  mouse_buffer_count;",
-      "classification": 2,
-      "reason": "[2240] changes from 13 to 19.",
-      "evidence": [
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "attempted_simplifications": [
-        {
-          "variant": "hoist the declaration immediately before its enclosing definition",
-          "result": "[2240] changes from 13 to 19.",
-          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
-      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
-    },
-    {
-      "file": "game/uires.c",
-      "function": "restoreboxwindow",
-      "stable_reference": {
-        "source_anchor": "extern struct SPRITE far *savedptr_ms;",
-        "round2_source_line": 95
-      },
-      "construct": "Block-scope extern struct SPRITE far *savedptr_ms;",
-      "classification": 2,
-      "reason": "[2240] changes from 13 to 12.",
-      "evidence": [
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "attempted_simplifications": [
-        {
-          "variant": "hoist the declaration immediately before its enclosing definition",
-          "result": "[2240] changes from 13 to 12.",
-          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
-      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
-    },
-    {
-      "file": "game/uires.c",
       "function": "messagebox",
       "stable_reference": {
         "source_anchor": "extern int dlg_colour;",
@@ -4720,32 +4668,6 @@
     },
     {
       "file": "game/uires.c",
-      "function": "floadreq",
-      "stable_reference": {
-        "source_anchor": "extern unsigned char _ctype[];",
-        "round2_source_line": 395
-      },
-      "construct": "Block-scope extern unsigned char _ctype[];",
-      "classification": 2,
-      "reason": "[453] changes from 62 to 71.",
-      "evidence": [
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "attempted_simplifications": [
-        {
-          "variant": "hoist the declaration immediately before its enclosing definition",
-          "result": "[453] changes from 62 to 71.",
-          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
-      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
-    },
-    {
-      "file": "game/uires.c",
       "function": "fsavereq",
       "stable_reference": {
         "source_anchor": "extern char resbuftext[80];",
@@ -4816,32 +4738,6 @@
         {
           "variant": "hoist the declaration immediately before its enclosing definition",
           "result": "object.externals[25][0] changes from _dlg_colour to _do_dea_textres.",
-          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
-      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
-    },
-    {
-      "file": "game/uires.c",
-      "function": "draw3dbutton",
-      "stable_reference": {
-        "source_anchor": "extern char resbuftext[80];",
-        "round2_source_line": 1149
-      },
-      "construct": "Block-scope extern char resbuftext[80];",
-      "classification": 2,
-      "reason": "[846] changes from 177 to 190.",
-      "evidence": [
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "attempted_simplifications": [
-        {
-          "variant": "hoist the declaration immediately before its enclosing definition",
-          "result": "[846] changes from 177 to 190.",
           "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
         }
       ],
@@ -4928,32 +4824,6 @@
     },
     {
       "file": "game/uires.c",
-      "function": "do_joystick_resource_text",
-      "stable_reference": {
-        "source_anchor": "extern int dlg_colour;",
-        "round2_source_line": 1462
-      },
-      "construct": "Block-scope extern int dlg_colour;",
-      "classification": 2,
-      "reason": "[2556] changes from 15 to 11.",
-      "evidence": [
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "attempted_simplifications": [
-        {
-          "variant": "hoist the declaration immediately before its enclosing definition",
-          "result": "[2556] changes from 15 to 11.",
-          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
-      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
-    },
-    {
-      "file": "game/uires.c",
       "function": "mkeyon",
       "stable_reference": {
         "source_anchor": "extern int input_pushed;",
@@ -4972,32 +4842,6 @@
         {
           "variant": "hoist the declaration immediately before its enclosing definition",
           "result": "object.externals[72][0] changes from _input_pushed to _instringz.",
-          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
-      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
-    },
-    {
-      "file": "game/uires.c",
-      "function": "mkeyon",
-      "stable_reference": {
-        "source_anchor": "extern char joystick_enabled;",
-        "round2_source_line": 1531
-      },
-      "construct": "Block-scope extern char joystick_enabled;",
-      "classification": 2,
-      "reason": "[1182] changes from 6 to 17.",
-      "evidence": [
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "attempted_simplifications": [
-        {
-          "variant": "hoist the declaration immediately before its enclosing definition",
-          "result": "[1182] changes from 6 to 17.",
           "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
         }
       ],
@@ -5050,32 +4894,6 @@
         {
           "variant": "hoist the declaration immediately before its enclosing definition",
           "result": "object.externals[73][0] changes from _input_pushed to _instringz.",
-          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
-      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
-    },
-    {
-      "file": "game/uires.c",
-      "function": "mmouseon",
-      "stable_reference": {
-        "source_anchor": "extern char mousedrive;",
-        "round2_source_line": 1551
-      },
-      "construct": "Block-scope extern char mousedrive;",
-      "classification": 2,
-      "reason": "[1368] changes from 8 to 11.",
-      "evidence": [
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "attempted_simplifications": [
-        {
-          "variant": "hoist the declaration immediately before its enclosing definition",
-          "result": "[1368] changes from 8 to 11.",
           "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
         }
       ],
@@ -5180,58 +4998,6 @@
         {
           "variant": "hoist the declaration immediately before its enclosing definition",
           "result": "object.externals[77][0] changes from _input_pushed to _instringz.",
-          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
-      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
-    },
-    {
-      "file": "game/uires.c",
-      "function": "msetrender",
-      "stable_reference": {
-        "source_anchor": "extern int input_pushed;",
-        "round2_source_line": 1641
-      },
-      "construct": "Block-scope extern int input_pushed;",
-      "classification": 2,
-      "reason": "[2118] changes from 129 to 144.",
-      "evidence": [
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "attempted_simplifications": [
-        {
-          "variant": "hoist the declaration immediately before its enclosing definition",
-          "result": "[2118] changes from 129 to 144.",
-          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
-      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
-    },
-    {
-      "file": "game/uires.c",
-      "function": "msetrender",
-      "stable_reference": {
-        "source_anchor": "extern int performGraphColor;",
-        "round2_source_line": 1642
-      },
-      "construct": "Block-scope extern int performGraphColor;",
-      "classification": 2,
-      "reason": "[2118] changes from 129 to 149.",
-      "evidence": [
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "attempted_simplifications": [
-        {
-          "variant": "hoist the declaration immediately before its enclosing definition",
-          "result": "[2118] changes from 129 to 149.",
           "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
         }
       ],
@@ -6980,44 +6746,8 @@
       "file": "game/race.c",
       "function": null,
       "stable_reference": {
-        "source_anchor": "Local view: locate_shape_fatal",
-        "source_line": 873
-      },
-      "construct": "Per-file declaration of locate_shape_fatal",
-      "classification": 2,
-      "reason": "locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result.",
-      "evidence": [
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "game/race.c:886; historical proof reason recorded beside the declaration"
-        },
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "attempted_simplifications": [
-        {
-          "variant": "move the existing declaration to the preceding include boundary",
-          "result": "[1812] changes from 172 to 151.",
-          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
-        },
-        {
-          "variant": "compile the shared void-pointer lookup declaration in its existing slot",
-          "result": "Complete pinned-tool OBJ identical.",
-          "evidence": "build/workers/nr-source/round3/resloc/isolated-results.jsonl"
-        }
-      ],
-      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
-      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration.",
-      "publication_status": "isolated exact; shared header publication pending"
-    },
-    {
-      "file": "game/race.c",
-      "function": null,
-      "stable_reference": {
         "source_anchor": "Local view: openresource",
-        "source_line": 1140
+        "source_line": 1139
       },
       "construct": "Per-file declaration of openresource",
       "classification": 6,
@@ -7062,7 +6792,7 @@
       "function": null,
       "stable_reference": {
         "source_anchor": "Local view: audio_init_engine",
-        "source_line": 1143
+        "source_line": 1142
       },
       "construct": "Per-file declaration of audio_init_engine",
       "classification": 6,
@@ -7107,7 +6837,7 @@
       "function": null,
       "stable_reference": {
         "source_anchor": "Local view: do_fileselect_dialog",
-        "source_line": 1325
+        "source_line": 1324
       },
       "construct": "Per-file declaration of do_fileselect_dialog",
       "classification": 6,
@@ -7152,7 +6882,7 @@
       "function": null,
       "stable_reference": {
         "source_anchor": "Local view: fsavereq",
-        "source_line": 1327
+        "source_line": 1326
       },
       "construct": "Per-file declaration of fsavereq",
       "classification": 6,
@@ -7738,44 +7468,8 @@
       "file": "game/trackedt.c",
       "function": null,
       "stable_reference": {
-        "source_anchor": "Local view: locate_shape_fatal",
-        "source_line": 54
-      },
-      "construct": "Per-file declaration of locate_shape_fatal",
-      "classification": 2,
-      "reason": "locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result.",
-      "evidence": [
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "game/trackedt.c:69; historical proof reason recorded beside the declaration"
-        },
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "attempted_simplifications": [
-        {
-          "variant": "move the existing declaration to the preceding include boundary",
-          "result": "[722] changes from 13 to 19.",
-          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
-        },
-        {
-          "variant": "compile the shared void-pointer lookup declaration in its existing slot",
-          "result": "Complete pinned-tool OBJ identical.",
-          "evidence": "build/workers/nr-source/round3/resloc/isolated-results.jsonl"
-        }
-      ],
-      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
-      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration.",
-      "publication_status": "isolated exact; shared header publication pending"
-    },
-    {
-      "file": "game/trackedt.c",
-      "function": null,
-      "stable_reference": {
         "source_anchor": "Local view: messagebox",
-        "source_line": 56
+        "source_line": 55
       },
       "construct": "Per-file declaration of messagebox",
       "classification": 6,
@@ -7820,7 +7514,7 @@
       "function": null,
       "stable_reference": {
         "source_anchor": "Local view: do_fileselect_dialog",
-        "source_line": 60
+        "source_line": 59
       },
       "construct": "Per-file declaration of do_fileselect_dialog",
       "classification": 6,
@@ -7865,7 +7559,7 @@
       "function": null,
       "stable_reference": {
         "source_anchor": "Local view: fsavereq",
-        "source_line": 62
+        "source_line": 61
       },
       "construct": "Per-file declaration of fsavereq",
       "classification": 2,
@@ -7952,44 +7646,8 @@
       "file": "game/trkscene.c",
       "function": null,
       "stable_reference": {
-        "source_anchor": "Local view: locate_shape_fatal",
-        "source_line": 54
-      },
-      "construct": "Per-file declaration of locate_shape_fatal",
-      "classification": 2,
-      "reason": "locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result.",
-      "evidence": [
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "game/trkscene.c:58; historical proof reason recorded beside the declaration"
-        },
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "attempted_simplifications": [
-        {
-          "variant": "move the existing declaration to the preceding include boundary",
-          "result": "[407] changes from 84 to 140.",
-          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
-        },
-        {
-          "variant": "compile the shared void-pointer lookup declaration in its existing slot",
-          "result": "Complete pinned-tool OBJ identical.",
-          "evidence": "build/workers/nr-source/round3/resloc/isolated-results.jsonl"
-        }
-      ],
-      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
-      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration.",
-      "publication_status": "isolated exact; shared header publication pending"
-    },
-    {
-      "file": "game/trkscene.c",
-      "function": null,
-      "stable_reference": {
         "source_anchor": "Local view: openresource",
-        "source_line": 97
+        "source_line": 96
       },
       "construct": "Per-file declaration of openresource",
       "classification": 6,
@@ -8033,44 +7691,8 @@
       "file": "game/uires.c",
       "function": null,
       "stable_reference": {
-        "source_anchor": "Local view: locate_shape_fatal",
-        "source_line": 11
-      },
-      "construct": "Per-file declaration of locate_shape_fatal",
-      "classification": 2,
-      "reason": "locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result.",
-      "evidence": [
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "game/uires.c:11; historical proof reason recorded beside the declaration"
-        },
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "attempted_simplifications": [
-        {
-          "variant": "move the existing declaration to the preceding include boundary",
-          "result": "Complete pinned-tool OBJ identical.",
-          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
-        },
-        {
-          "variant": "compile the shared void-pointer lookup declaration in its existing slot",
-          "result": "Complete pinned-tool OBJ identical.",
-          "evidence": "build/workers/nr-source/round3/resloc/isolated-results.jsonl"
-        }
-      ],
-      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
-      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration.",
-      "publication_status": "isolated exact; shared header publication pending"
-    },
-    {
-      "file": "game/uires.c",
-      "function": null,
-      "stable_reference": {
         "source_anchor": "Local view: SPRITE",
-        "source_line": 19
+        "source_line": 18
       },
       "construct": "Per-file declaration of SPRITE",
       "classification": 2,
@@ -8128,7 +7750,7 @@
       "function": null,
       "stable_reference": {
         "source_anchor": "Local view: openresource",
-        "source_line": 51
+        "source_line": 50
       },
       "construct": "Per-file declaration of openresource",
       "classification": 6,
@@ -8173,7 +7795,7 @@
       "function": null,
       "stable_reference": {
         "source_anchor": "Local view: messagebox",
-        "source_line": 112
+        "source_line": 111
       },
       "construct": "Per-file declaration of messagebox",
       "classification": 6,
@@ -8218,7 +7840,7 @@
       "function": null,
       "stable_reference": {
         "source_anchor": "Local view: do_fileselect_dialog",
-        "source_line": 389
+        "source_line": 388
       },
       "construct": "Per-file declaration of do_fileselect_dialog",
       "classification": 6,
@@ -8258,7 +7880,7 @@
       "function": null,
       "stable_reference": {
         "source_anchor": "Local view: fsavereq",
-        "source_line": 602
+        "source_line": 601
       },
       "construct": "Per-file declaration of fsavereq",
       "classification": 2,
@@ -8288,7 +7910,7 @@
       "function": null,
       "stable_reference": {
         "source_anchor": "Local view: hiscore_draw_text",
-        "source_line": 1048
+        "source_line": 1047
       },
       "construct": "Per-file declaration of hiscore_draw_text",
       "classification": 6,
@@ -8451,42 +8073,6 @@
       "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
     },
     {
-      "file": "lib/reslook.c",
-      "function": null,
-      "stable_reference": {
-        "source_anchor": "Local view: locate_shape_fatal",
-        "source_line": 5
-      },
-      "construct": "Per-file declaration of locate_shape_fatal",
-      "classification": 2,
-      "reason": "locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result.",
-      "evidence": [
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "lib/reslook.c:5; historical proof reason recorded beside the declaration"
-        },
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "attempted_simplifications": [
-        {
-          "variant": "move the existing declaration to the preceding include boundary",
-          "result": "Complete pinned-tool OBJ identical.",
-          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
-        },
-        {
-          "variant": "compile the shared void-pointer lookup declaration in its existing slot",
-          "result": "Complete pinned-tool OBJ identical.",
-          "evidence": "build/workers/nr-source/round3/resloc/isolated-results.jsonl"
-        }
-      ],
-      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
-      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration.",
-      "publication_status": "isolated exact; shared header publication pending"
-    },
-    {
       "file": "lib/startup.c",
       "function": null,
       "stable_reference": {
@@ -8525,42 +8111,6 @@
       ],
       "recommended_native_replacement": "Reconcile the declaration with the original call sites and memory access widths before choosing a shared native type.",
       "semantic_risk": "A widened, narrowed, signed or pointer return may affect the caller even when the layout is unchanged."
-    },
-    {
-      "file": "lib/startup.c",
-      "function": null,
-      "stable_reference": {
-        "source_anchor": "Local view: locate_shape_fatal",
-        "source_line": 53
-      },
-      "construct": "Per-file declaration of locate_shape_fatal",
-      "classification": 2,
-      "reason": "locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result.",
-      "evidence": [
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "lib/startup.c:53; historical proof reason recorded beside the declaration"
-        },
-        {
-          "class": "VERIFIED_SOURCE",
-          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
-        }
-      ],
-      "attempted_simplifications": [
-        {
-          "variant": "move the existing declaration to the preceding include boundary",
-          "result": "[172] changes from 58 to 37.",
-          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
-        },
-        {
-          "variant": "compile the shared void-pointer lookup declaration in its existing slot",
-          "result": "Complete pinned-tool OBJ identical.",
-          "evidence": "build/workers/nr-source/round3/resloc/isolated-results.jsonl"
-        }
-      ],
-      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
-      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration.",
-      "publication_status": "isolated exact; shared header publication pending"
     },
     {
       "file": "lib/unflipsz.c",
@@ -10905,17 +10455,597 @@
       ],
       "recommended_native_replacement": "Name the horizontal distance used by both plane comparisons.",
       "semantic_risk": "Keep the existing numeric widths and state reads when changing the local representation."
+    },
+    {
+      "file": "game/uires.c",
+      "function": "restoreboxwindow",
+      "stable_reference": {
+        "source_anchor": "extern unsigned char  mouse_buffer_count;",
+        "round2_source_line": 94
+      },
+      "construct": "Block-scope extern unsigned char  mouse_buffer_count;",
+      "classification": 1,
+      "reason": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "hoist the declaration immediately before its enclosing definition",
+          "result": "[2240] changes from 13 to 19.",
+          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "variant": "move the nine accepted UI externs to file scope as a group",
+          "result": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+          "evidence": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
+      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
+    },
+    {
+      "file": "game/uires.c",
+      "function": "restoreboxwindow",
+      "stable_reference": {
+        "source_anchor": "extern struct SPRITE far *savedptr_ms;",
+        "round2_source_line": 95
+      },
+      "construct": "Block-scope extern struct SPRITE far *savedptr_ms;",
+      "classification": 1,
+      "reason": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "hoist the declaration immediately before its enclosing definition",
+          "result": "[2240] changes from 13 to 12.",
+          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "variant": "move the nine accepted UI externs to file scope as a group",
+          "result": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+          "evidence": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
+      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
+    },
+    {
+      "file": "game/uires.c",
+      "function": "floadreq",
+      "stable_reference": {
+        "source_anchor": "extern unsigned char _ctype[];",
+        "round2_source_line": 395
+      },
+      "construct": "Block-scope extern unsigned char _ctype[];",
+      "classification": 1,
+      "reason": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "hoist the declaration immediately before its enclosing definition",
+          "result": "[453] changes from 62 to 71.",
+          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "variant": "move the nine accepted UI externs to file scope as a group",
+          "result": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+          "evidence": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
+      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
+    },
+    {
+      "file": "game/uires.c",
+      "function": "draw3dbutton",
+      "stable_reference": {
+        "source_anchor": "extern char resbuftext[80];",
+        "round2_source_line": 1149
+      },
+      "construct": "Block-scope extern char resbuftext[80];",
+      "classification": 1,
+      "reason": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "hoist the declaration immediately before its enclosing definition",
+          "result": "[846] changes from 177 to 190.",
+          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "variant": "move the nine accepted UI externs to file scope as a group",
+          "result": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+          "evidence": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
+      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
+    },
+    {
+      "file": "game/uires.c",
+      "function": "do_joystick_resource_text",
+      "stable_reference": {
+        "source_anchor": "extern int dlg_colour;",
+        "round2_source_line": 1462
+      },
+      "construct": "Block-scope extern int dlg_colour;",
+      "classification": 1,
+      "reason": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "hoist the declaration immediately before its enclosing definition",
+          "result": "[2556] changes from 15 to 11.",
+          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "variant": "move the nine accepted UI externs to file scope as a group",
+          "result": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+          "evidence": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
+      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
+    },
+    {
+      "file": "game/uires.c",
+      "function": "mkeyon",
+      "stable_reference": {
+        "source_anchor": "extern char joystick_enabled;",
+        "round2_source_line": 1531
+      },
+      "construct": "Block-scope extern char joystick_enabled;",
+      "classification": 1,
+      "reason": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "hoist the declaration immediately before its enclosing definition",
+          "result": "[1182] changes from 6 to 17.",
+          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "variant": "move the nine accepted UI externs to file scope as a group",
+          "result": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+          "evidence": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
+      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
+    },
+    {
+      "file": "game/uires.c",
+      "function": "mmouseon",
+      "stable_reference": {
+        "source_anchor": "extern char mousedrive;",
+        "round2_source_line": 1551
+      },
+      "construct": "Block-scope extern char mousedrive;",
+      "classification": 1,
+      "reason": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "hoist the declaration immediately before its enclosing definition",
+          "result": "[1368] changes from 8 to 11.",
+          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "variant": "move the nine accepted UI externs to file scope as a group",
+          "result": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+          "evidence": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
+      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
+    },
+    {
+      "file": "game/uires.c",
+      "function": "msetrender",
+      "stable_reference": {
+        "source_anchor": "extern int input_pushed;",
+        "round2_source_line": 1641
+      },
+      "construct": "Block-scope extern int input_pushed;",
+      "classification": 1,
+      "reason": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "hoist the declaration immediately before its enclosing definition",
+          "result": "[2118] changes from 129 to 144.",
+          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "variant": "move the nine accepted UI externs to file scope as a group",
+          "result": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+          "evidence": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
+      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
+    },
+    {
+      "file": "game/uires.c",
+      "function": "msetrender",
+      "stable_reference": {
+        "source_anchor": "extern int performGraphColor;",
+        "round2_source_line": 1642
+      },
+      "construct": "Block-scope extern int performGraphColor;",
+      "classification": 1,
+      "reason": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "hoist the declaration immediately before its enclosing definition",
+          "result": "[2118] changes from 129 to 149.",
+          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "variant": "move the nine accepted UI externs to file scope as a group",
+          "result": "Published after preserving complete segment contents and fixups, real-link BSS placement, and the packed executable.",
+          "evidence": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare the symbol once through the owning interface and keep the same access width.",
+      "semantic_risk": "Preserve an explicit symbol declaration and its width. Earlier scope changes historical import/code order."
+    },
+    {
+      "file": "game/race.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: locate_shape_fatal",
+        "source_line": 873
+      },
+      "construct": "Per-file declaration of locate_shape_fatal",
+      "classification": 1,
+      "reason": "Published as a five-source batch with byte-identical complete pinned-tool objects.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/race.c:886; historical proof reason recorded beside the declaration"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-declare/resloc-consumers-publish.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "move the existing declaration to the preceding include boundary",
+          "result": "[1812] changes from 172 to 151.",
+          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "variant": "compile the shared void-pointer lookup declaration in its existing slot",
+          "result": "Complete pinned-tool OBJ identical.",
+          "evidence": "build/workers/nr-source/round3/resloc/isolated-results.jsonl"
+        },
+        {
+          "variant": "include resloc.h at the existing declaration slot",
+          "result": "Published as a five-source batch with byte-identical complete pinned-tool objects.",
+          "evidence": "build/workers/nr-declare/resloc-consumers-publish.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "game/trackedt.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: locate_shape_fatal",
+        "source_line": 54
+      },
+      "construct": "Per-file declaration of locate_shape_fatal",
+      "classification": 1,
+      "reason": "Published as a five-source batch with byte-identical complete pinned-tool objects.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trackedt.c:69; historical proof reason recorded beside the declaration"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-declare/resloc-consumers-publish.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "move the existing declaration to the preceding include boundary",
+          "result": "[722] changes from 13 to 19.",
+          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "variant": "compile the shared void-pointer lookup declaration in its existing slot",
+          "result": "Complete pinned-tool OBJ identical.",
+          "evidence": "build/workers/nr-source/round3/resloc/isolated-results.jsonl"
+        },
+        {
+          "variant": "include resloc.h at the existing declaration slot",
+          "result": "Published as a five-source batch with byte-identical complete pinned-tool objects.",
+          "evidence": "build/workers/nr-declare/resloc-consumers-publish.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "game/trkscene.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: locate_shape_fatal",
+        "source_line": 54
+      },
+      "construct": "Per-file declaration of locate_shape_fatal",
+      "classification": 1,
+      "reason": "Published as a five-source batch with byte-identical complete pinned-tool objects.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/trkscene.c:58; historical proof reason recorded beside the declaration"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-declare/resloc-consumers-publish.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "move the existing declaration to the preceding include boundary",
+          "result": "[407] changes from 84 to 140.",
+          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "variant": "compile the shared void-pointer lookup declaration in its existing slot",
+          "result": "Complete pinned-tool OBJ identical.",
+          "evidence": "build/workers/nr-source/round3/resloc/isolated-results.jsonl"
+        },
+        {
+          "variant": "include resloc.h at the existing declaration slot",
+          "result": "Published as a five-source batch with byte-identical complete pinned-tool objects.",
+          "evidence": "build/workers/nr-declare/resloc-consumers-publish.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "game/uires.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: locate_shape_fatal",
+        "source_line": 11
+      },
+      "construct": "Per-file declaration of locate_shape_fatal",
+      "classification": 1,
+      "reason": "Published with the grouped UI extern moves.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "game/uires.c:11; historical proof reason recorded beside the declaration"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "move the existing declaration to the preceding include boundary",
+          "result": "Complete pinned-tool OBJ identical.",
+          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "variant": "compile the shared void-pointer lookup declaration in its existing slot",
+          "result": "Complete pinned-tool OBJ identical.",
+          "evidence": "build/workers/nr-source/round3/resloc/isolated-results.jsonl"
+        },
+        {
+          "variant": "include resloc.h at the existing declaration slot",
+          "result": "Published with the grouped UI extern moves.",
+          "evidence": "build/workers/nr-declare/uires-publish.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "lib/reslook.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: locate_shape_fatal",
+        "source_line": 5
+      },
+      "construct": "Per-file declaration of locate_shape_fatal",
+      "classification": 1,
+      "reason": "Published as a five-source batch with byte-identical complete pinned-tool objects.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "lib/reslook.c:5; historical proof reason recorded beside the declaration"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-declare/resloc-consumers-publish.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "move the existing declaration to the preceding include boundary",
+          "result": "Complete pinned-tool OBJ identical.",
+          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "variant": "compile the shared void-pointer lookup declaration in its existing slot",
+          "result": "Complete pinned-tool OBJ identical.",
+          "evidence": "build/workers/nr-source/round3/resloc/isolated-results.jsonl"
+        },
+        {
+          "variant": "include resloc.h at the existing declaration slot",
+          "result": "Published as a five-source batch with byte-identical complete pinned-tool objects.",
+          "evidence": "build/workers/nr-declare/resloc-consumers-publish.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
+    },
+    {
+      "file": "lib/startup.c",
+      "function": null,
+      "stable_reference": {
+        "source_anchor": "Local view: locate_shape_fatal",
+        "source_line": 53
+      },
+      "construct": "Per-file declaration of locate_shape_fatal",
+      "classification": 1,
+      "reason": "Published as a five-source batch with byte-identical complete pinned-tool objects.",
+      "evidence": [
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "lib/startup.c:53; historical proof reason recorded beside the declaration"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "class": "VERIFIED_SOURCE",
+          "reference": "build/workers/nr-declare/resloc-consumers-publish.log"
+        }
+      ],
+      "attempted_simplifications": [
+        {
+          "variant": "move the existing declaration to the preceding include boundary",
+          "result": "[172] changes from 58 to 37.",
+          "evidence": "build/workers/nr-source/round3/steering/results.jsonl"
+        },
+        {
+          "variant": "compile the shared void-pointer lookup declaration in its existing slot",
+          "result": "Complete pinned-tool OBJ identical.",
+          "evidence": "build/workers/nr-source/round3/resloc/isolated-results.jsonl"
+        },
+        {
+          "variant": "include resloc.h at the existing declaration slot",
+          "result": "Published as a five-source batch with byte-identical complete pinned-tool objects.",
+          "evidence": "build/workers/nr-declare/resloc-consumers-publish.log"
+        }
+      ],
+      "recommended_native_replacement": "Declare the native interface once after confirming argument and result contracts at its callers.",
+      "semantic_risk": "Review argument width, return value usage and ABI before centralizing the declaration."
     }
   ],
   "round3": {
     "goto_baseline": 152,
     "goto_published": 15,
     "block_extern_baseline": 40,
-    "block_extern_published": 0,
+    "block_extern_published": 9,
     "per_file_views_tried": 61,
     "prior_category_6_tried": 31,
     "expression_trials": 117,
     "expressions_published": 20,
-    "trial_evidence": "build/workers/nr-source/round3/goto/witnesses.jsonl"
+    "trial_evidence": "build/workers/nr-source/round3/goto/witnesses.jsonl",
+    "per_file_views_published": 6
   }
 }

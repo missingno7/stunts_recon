@@ -8,8 +8,7 @@
 static I16 textboundsleft, text_bounds_right, text_bounds_upper, txt_bounds_bottom;
 static I16 textoutlineleft, text_outline_right, txt_outline_top, text_outline_bottom;
 #include "memory.h"
-/* Local view: locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result. */
-extern void FAR * FAR locate_shape_fatal(void FAR*, I8*);
+#include "resloc.h"
 
 char textrespfxchr;
 int msecoordx;
@@ -89,10 +88,10 @@ int g_mousesave_x_tbl[4];
 
 struct SPRITE far *mssprite_arrays[4];
 /* Restores saved pixels and releases the temporary sprite region. */
+extern unsigned char  mouse_buffer_count;
+extern struct SPRITE far *savedptr_ms;
 void far restoreboxwindow(void)
 {
-    extern unsigned char  mouse_buffer_count;
-    extern struct SPRITE far *savedptr_ms;
 
     struct SPRITE saved_sprites[2];
 
@@ -387,12 +386,12 @@ end_button:
 }
 /* Builds and display the file list, returning the selected file name. */
 /* Local view: do_fileselect_dialog; return is signed word; another unit uses signed byte. */
+extern unsigned char _ctype[];
 I16 far floadreq(I8 *path, I8 *selected_name, I16 attributes,
                              I8 far *heading)
 {
     extern char resbuftext[80];
     extern int dlg_colour;
-    extern unsigned char _ctype[];
 
     I16 hit_l[10];
     I8 answer;
@@ -1133,6 +1132,7 @@ void far sprite_draw_beveled_frame(I16 left, I16 top, I16 width, I16 height,
     preRender_line(right_2, top + 2, right_2, bottom_end - 2, middle);
 }
 /* Draws a button body and its centered label. */
+extern char resbuftext[80];
 void far draw3dbutton(I8 far *caption, I16 x, I16 y, I16 width, I16 height,
                      I16 light, I16 dark, I16 sprite_id, I16 font_style)
 {
@@ -1146,7 +1146,6 @@ void far draw3dbutton(I8 far *caption, I16 x, I16 y, I16 width, I16 height,
     register I16 bottom;
     I16 idx;
     I16 text_size;
-    extern char resbuftext[80];
 
 
     rgt = x + width;
@@ -1454,12 +1453,12 @@ void far pullmouse(void)
     }
 }
 /* Shows joystick help, processes selection, and restores audio and input state. */
+extern int dlg_colour;
 void far do_joystick_resource_text(void)
 {
     extern int input_pushed;
     extern char joystick_enabled;
     extern char mousedrive;
-    extern int dlg_colour;
 
     I16 ys[9];
     I16 ht;
@@ -1525,10 +1524,10 @@ void far do_joystick_resource_text(void)
     pullmouse();
 }
 /* Shows keyboard help and restores audio and input state. */
+extern char joystick_enabled;
 void far mkeyon(void)
 {
     extern int input_pushed;
-    extern char joystick_enabled;
     extern char mousedrive;
 
 
@@ -1545,10 +1544,10 @@ void far mkeyon(void)
 }
 /* Shows mouse help and restores audio and input state. */
 
+extern char mousedrive;
 void far mmouseon(void)
 {
     extern int input_pushed;
-    extern char mousedrive;
 
 
     pushmouse();
@@ -1630,6 +1629,8 @@ void far mdosexit(void)
 }
 /* Shows graphics-level help and restores audio and input state. */
 
+extern int input_pushed;
+extern int performGraphColor;
 void far msetrender(void)
 {
     I8 menu[512];
@@ -1638,8 +1639,6 @@ void far msetrender(void)
     I16 saved_rate;
     register I16 selection_index;
     register I16 cursor;
-    extern int input_pushed;
-    extern int performGraphColor;
 
     pushmouse();
     input_pushed = 1;

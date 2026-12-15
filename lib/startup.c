@@ -50,8 +50,7 @@ unsigned short slow_video_mode_state;
 extern I16* material_clrlist_ptr;
 
 
-/* Local view: locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result. */
-extern void FAR * FAR locate_shape_fatal(void FAR*, I8*);
+#include "resloc.h"
 
 
 struct SPRITE far *spritepointermini;

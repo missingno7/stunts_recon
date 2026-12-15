@@ -16742,6 +16742,11 @@
       "size": 120
     },
     {
+      "path": "include/resloc.h",
+      "sha256": "4f5fc34b8f7a8bcf97356600a7e217837f824b7356c7cdf23993f2b1a816fb51",
+      "size": 137
+    },
+    {
       "path": "include/resource.h",
       "sha256": "052068fa1e24947398e3da537b058f5d5ff43dbf82477ae37f5ff578313ee9e2",
       "size": 1439

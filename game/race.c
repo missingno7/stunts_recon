@@ -870,8 +870,7 @@ I16S savereplay(const I8* filename)
 	return (I8)ret;
 }
 
-/* Local view: locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result. */
-extern void FAR * FAR locate_shape_fatal(void FAR*, I8*);
+#include "resloc.h"
 
 I8 aStdaxxxx[] = "stdaxxxx";
 I8 aStdbxxxx[] = "stdbxxxx";

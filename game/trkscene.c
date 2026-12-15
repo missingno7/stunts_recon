@@ -51,8 +51,7 @@ short wallanchor_x;
 void far *g_game13dresource;
 void far *game2res_pointer;
 void far *ptr_model_active;
-/* Local view: locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result. */
-extern void FAR * FAR locate_shape_fatal(void FAR*, I8*);
+#include "resloc.h"
 
 struct SHAPE3D g_shapes3d[SHAPE3D_CATALOG_CAPACITY];
 

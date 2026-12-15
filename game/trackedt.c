@@ -51,8 +51,7 @@ unsigned char sampled_trk_column;
 #include "car.h"
 /* Local view: openresource; renderer retains its byte-pointer resource prototype. */
 extern void far *far openresource(I8 *);
-/* Local view: locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result. */
-extern void FAR * FAR locate_shape_fatal(void FAR*, I8*);
+#include "resloc.h"
 /* Local view: messagebox; renderer retains its excluded unsigned return prototype. */
 extern I16 far messagebox();
 #include "timer.h"

@@ -181,9 +181,9 @@ The SDL3 worker build linked 38 game C objects and 46 host objects with zero stu
 
 **VERIFIED_SOURCE.** The published control-flow batch removes 15 gotos from `game/frontend.c`, `game/polygon.c`, `game/render.c`, `game/trackedt.c`, `game/trkscene.c`. The polygon insertion scan becomes a single pre-test loop and keeps the original short-circuit order for the index, remaining-steps decrement and depth check. The menu wait is post-tested, and the menu exit still tears down its window before returning. Grouped experiments for the track-editor palette show the simpler combined condition changes the object. The single-pass region retains the historical result. [Grouped proof log](../../build/workers/nr-source/r3-goto-groups.log)
 
-**VERIFIED_SOURCE.** The declaration pass screened all 61 per-file views and all 40 block-scope extern declarations. 0 extern declarations moved through the live complete-image, real-link BSS and packed-file declarations proof. The grouped renderer move changes UNIT_TEXT at offset 7161 from 158 to 223. Other individual trials show external table or COMDEF changes, including `_rectclip` to `_rotpr` at COMDEF index 19. The inventory includes the placement trial and witness for each declaration. [Declaration trials](../../build/workers/nr-source/round3/steering/results.jsonl)
+**VERIFIED_SOURCE.** The declaration pass screened all 61 per-file views and all 40 block-scope extern declarations. Nine extern declarations moved in `game/uires.c` through the live complete-image, real-link BSS and packed-file declarations proof. The grouped renderer move changes UNIT_TEXT at offset 7161 from 158 to 223. Other individual trials show external table or COMDEF changes, including `_rectclip` to `_rotpr` at COMDEF index 19. The inventory includes the placement trial and witness for each declaration. [Declaration trials](../../build/workers/nr-source/round3/steering/results.jsonl)
 
-**VERIFIED_SOURCE.** Six units preserve their raw objects when the common `locate_shape_fatal` declaration is expanded at its original slot. Audioeng changes at raw offset 2843. The grouped UI extern and header proof passed in isolation. Concurrent port and coverage-document edits caused the broader live publication guard to refuse it. [Header controls](../../build/workers/nr-source/round3/resloc/isolated-results.jsonl), [publication handoff](../../build/workers/nr-source/HANDOFF-NOTES.md)
+**VERIFIED_SOURCE.** The combined declaration proof published `include/resloc.h` with the nine UI extern moves. The header declares `locate_shape_fatal` and replaces the per-file declarations at their existing slots in `game/uires.c`, `game/race.c`, `game/trackedt.c`, `game/trkscene.c`, `lib/reslook.c`, and `lib/startup.c`. The five header-only consumers preserved their complete raw objects in a separate promotion batch. The earlier `audioeng.c` control changed raw OBJ offset 2843 from 240 to 50. The current renderer control reproduced the `UNIT_TEXT[7161]` mismatch. [UI and header proof](../../build/workers/nr-declare/uires-publish.log), [header consumer proof](../../build/workers/nr-declare/resloc-consumers-publish.log), [renderer control](../../build/workers/nr-declare/render-control.log)
 
 **VERIFIED_SOURCE.** All 31 prior unresolved sites received a new trial. 23 current inventory entries remain in category 6. The typed-interface controls distinguish changes in declaration placement from conversion or ABI questions. Replacing the opaque GAMESTATE tail byte with a one-byte unsigned array preserves the reviewed objects. Its semantic role still needs evidence. [Unresolved controls](../../build/workers/nr-source/round3/unresolved/results.jsonl)
 
@@ -193,13 +193,13 @@ The SDL3 worker build linked 38 game C objects and 46 host objects with zero stu
 | --- | ---: | ---: |
 | Gotos | 152 | 137 |
 | Labels | 1,222 | 1,213 |
-| Local views | 61 | 61 |
-| Block externs | 40 | 40 |
+| Local views | 61 | 55 |
+| Block externs | 40 | 31 |
 | Casts | 399 | 382 |
 | Temporary names | 568 | 548 |
 | Offset names | 62 | 62 |
 | Magic numbers | 15,041 | 15,041 |
-| Matching comment markers | 169 | 169 |
+| Matching comment markers | 169 | 163 |
 | Register declarations | 122 | 122 |
 
 The exact source vectors and evidence are reproducible from the Round 2 checkout. Once a batch has published, the frozen candidates and receipts retain its comparison.
@@ -214,7 +214,7 @@ python build/workers/nr-source/round3/expression_screen.py
 python -m tools.native_ready.source.metrics --output build/workers/nr-source/round3/metrics-after.json
 ```
 
-### Round 3 live gates
+### Round 3 live gates before the declaration replay
 
 ```text
 Proof: PASS HYBRID_EXACT ; independent compiler PASS

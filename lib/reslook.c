@@ -2,8 +2,7 @@
 #include "files.h"
 #include "types.h"
 /* Walk packed four-character resource-name records and fill result pointers with shape or sound lookups. */
-/* Local view: locate_shape_fatal; frontend raw-object exclusion retains its SHAPE2D pointer result. */
-extern void FAR * FAR locate_shape_fatal(void FAR*, I8*);
+#include "resloc.h"
 
 /* Resolve packed four-character shape names into the caller result array; stop at the empty-name terminator.
  * Params and return follow the declared C signature. */
