@@ -119,10 +119,10 @@ class ContactAndRouteMachineTests(unittest.TestCase):
 
 
 class NativeReplayTests(unittest.TestCase):
-    """Select an isolated build with STUNTS_TEST_EXECUTABLE. No DOSBox required."""
+    """Uses build/sdl3/stunts.exe or STUNTS_TEST_EXECUTABLE. No DOSBox required."""
 
     def states(self, name, frames):
-        exe = Path(os.environ.get("STUNTS_TEST_EXECUTABLE", "")).resolve()
+        exe = Path(os.environ.get("STUNTS_TEST_EXECUTABLE", ROOT / "build/sdl3/stunts.exe")).resolve()
         assets = exe.parent / "runtime/assets"
         tape = ROOT / "build/replays/zak" / name
         if (os.name != "nt" or not exe.is_file() or not (assets / "FONTDEF.FNT").is_file()

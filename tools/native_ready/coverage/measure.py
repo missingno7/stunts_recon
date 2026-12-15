@@ -42,7 +42,11 @@ def collision_cell(track: bytes, x: int, z: int) -> tuple[int, int, int] | None:
 
 def catalog() -> list[int]:
     path = replay.ROOT / 'game/trkconst.c'
-    table = path.read_text().split('struct TRACKOBJECT trklst[215] = {', 1)[1].split('};', 1)[0]
+    match = re.search(r'\bstruct TRACKOBJECT objtypes\[215\]\s*=\s*\{(.*?)\};',
+                      path.read_text(), re.DOTALL)
+    if match is None:
+        raise ValueError('missing TRACKOBJECT catalog initializer')
+    table = match.group(1)
     models = [int(value) for value in re.findall(r',\s*(-?\d+)\s*,\s*-?\d+\s*}', table)]
     if len(models) != 215:
         raise ValueError('unexpected TRACKOBJECT table extent')

@@ -123,6 +123,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('scenario',choices=['startup','opponent','selection','editor','file-error','manual-crash','replay','highscore'])
     p.add_argument('--out',type=Path,help='run directory; the default is replaced on each run')
     p.add_argument('--dosbox',type=Path);p.add_argument('--script',type=Path);p.add_argument('--original-only',action='store_true');p.add_argument('--port-only',action='store_true')
+    p.add_argument('--audio',choices=['ad15','pc15'],default='ad15')
     p.add_argument('--ticks',type=int,default=4000);a=p.parse_args()
     if a.out is None:
         out=ROOT/'build'/'port-captures'/'scenario'

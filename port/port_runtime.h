@@ -152,6 +152,7 @@ PortFarPtr port_far_add(PortFarPtr pointer, uint32_t amount);
 void *port_far_resolve(PortFarPtr pointer, size_t extent);
 int port_far_from_host(const void *pointer, PortFarPtr *address_out,
                        size_t *remaining_out);
+int port_memory_span(const void *pointer, size_t *offset, size_t *remaining);
 PortMemoryStats port_memory_stats(void);
 uint16_t unlockedmemory(void);
 int port_memory_extent(const void *pointer, size_t *remaining_out);

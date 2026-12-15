@@ -1,5 +1,6 @@
 #include "sound_record.h"
 #include "port_runtime.h"
+#include "classic_route.h"
 
 #include <ctype.h>
 #include <stdlib.h>
@@ -80,6 +81,57 @@ static PortAllocation *find_allocation(const void *pointer)
             return &s_allocations[i];
     }
     return NULL;
+}
+
+static const PortAllocation *find_containing_allocation(uintptr_t pointer)
+{
+    size_t i;
+    for (i = 0; i < PORT_MAX_ALLOCS; ++i) {
+        const PortAllocation *entry = &s_allocations[i];
+        uintptr_t base = (uintptr_t)entry->host;
+        if (entry->live && pointer >= base && pointer - base < entry->size)
+            return entry;
+    }
+    return NULL;
+}
+
+int port_memory_span(const void *pointer, size_t *offset, size_t *remaining)
+{
+    const PortAllocation *entry = find_containing_allocation((uintptr_t)pointer);
+    if (entry == NULL)
+        return 0;
+    *offset = (uintptr_t)pointer - (uintptr_t)entry->host;
+    *remaining = entry->size - *offset;
+    return 1;
+}
+
+int16_t port_classic_route_wrap;
+
+void port_classic_route_setup(const PortClassicRouteResource *resources, size_t count)
+{
+    size_t cursor = 0xfffeu;
+    size_t i;
+    port_classic_route_wrap = 0;
+    for (i = 0; i < count; ++i) {
+        const uint8_t *base = resources[i].base;
+        size_t offset, size, paragraphs;
+        if (base == NULL)
+            continue;
+        if (!port_memory_span(base, &offset, &size) || offset != 0)
+            return;
+        if (resources[i].file_sentinel)
+            --size;
+        paragraphs = (size + 15u) / 16u;
+        if (cursor / 16u < paragraphs) {
+            if (cursor < size && size - cursor >= 2u) {
+                uint16_t bits = base[cursor] | ((uint16_t)base[cursor + 1] << 8);
+                port_classic_route_wrap = (int16_t)(bits < 0x8000u ? (int32_t)bits :
+                                                    (int32_t)bits - 0x10000);
+            }
+            return;
+        }
+        cursor -= paragraphs * 16u;
+    }
 }
 
 void port_memory_init(void)
@@ -260,9 +312,10 @@ void *port_far_resolve(PortFarPtr pointer, size_t extent)
 int port_far_from_host(const void *pointer, PortFarPtr *address_out,
                        size_t *remaining_out)
 {
-    size_t i;
     uintptr_t p = (uintptr_t)pointer;
     uintptr_t video_base = (uintptr_t)port_framebuffer;
+    const PortAllocation *entry;
+    size_t delta;
     if (p >= video_base && p - video_base < PORT_VIDEO_MEMORY_BYTES) {
         uint32_t delta = (uint32_t)(p - video_base);
         if (remaining_out != NULL)
@@ -274,29 +327,25 @@ int port_far_from_host(const void *pointer, PortFarPtr *address_out,
         }
         return 1;
     }
-    for (i = 0; i < PORT_MAX_ALLOCS; ++i) {
-        PortAllocation *entry = &s_allocations[i];
-        uintptr_t base = (uintptr_t)entry->host;
-        if (!entry->live || p < base || p - base >= entry->size)
-            continue;
-        if (remaining_out != NULL)
-            *remaining_out = entry->size - (size_t)(p - base);
-        if (address_out != NULL) {
-            if (entry->space == PORT_FAR_REAL) {
-                uint32_t linear = entry->linear + (uint32_t)(p - base);
-                address_out->segment = (uint16_t)(linear >> 4);
-                address_out->offset = (uint16_t)(linear & 0x0Fu);
-                address_out->space = PORT_FAR_REAL;
-            } else {
-                uint32_t delta = (uint32_t)(p - base);
-                address_out->segment = (uint16_t)(entry->handle_segment + (delta >> 16));
-                address_out->offset = (uint16_t)delta;
-                address_out->space = PORT_FAR_HANDLE;
-            }
+    entry = find_containing_allocation(p);
+    if (entry == NULL)
+        return 0;
+    delta = p - (uintptr_t)entry->host;
+    if (remaining_out != NULL)
+        *remaining_out = entry->size - delta;
+    if (address_out != NULL) {
+        if (entry->space == PORT_FAR_REAL) {
+            uint32_t linear = entry->linear + (uint32_t)delta;
+            address_out->segment = (uint16_t)(linear >> 4);
+            address_out->offset = (uint16_t)(linear & 0x0Fu);
+            address_out->space = PORT_FAR_REAL;
+        } else {
+            address_out->segment = (uint16_t)(entry->handle_segment + (delta >> 16));
+            address_out->offset = (uint16_t)delta;
+            address_out->space = PORT_FAR_HANDLE;
         }
-        return 1;
     }
-    return 0;
+    return 1;
 }
 
 PortMemoryStats port_memory_stats(void)

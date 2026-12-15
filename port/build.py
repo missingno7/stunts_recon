@@ -15,12 +15,11 @@ import zipfile
 
 from sound_adapter import adapt_sound_observers, _function
 from classic_parity import adapt_classic_limits
-from game_abi import adapt_result_track_comparison, adapt_highscore_dialog_alias
+from game_abi import adapt_result_track_comparison, adapt_highscore_dialog_alias, adapt_scene_table_indices
 from boundary_adapter import instrument as instrument_boundary, phase_adapt as adapt_boundary_phases
 from game_abi import route_audio_vectors, adapt_aggregate_views, adapt_polygon_storage, host_view_contracts, adapt_preview_word_arithmetic, adapt_renderer_word_arithmetic, adapt_word_sentinels, adapt_wheel_update_inputs
 from dependencies import NUKED_OPL3_COMMIT, NUKED_OPL3_FILES, nuked_opl3_root
 from render.tile_adapter import adapt_update_frame, adapt_trans_op
-from render.scene_table_adapter import adapt_scene_table_indices
 from render.camera_adapter import inject as adapt_camera_capture
 from render.legacy_adapter import adapt_render_stream, adapt_render_layers
 
@@ -174,8 +173,9 @@ def build_game_objects(gcc: Path, *, work_dir: Path | None = None,
     executable_include = work_dir / "include"
     shutil.copytree(original_port_include, executable_include, dirs_exist_ok=True)
     aggregate_header = executable_include / "stunts_structs.h"
-    aggregate_header.write_text(adapt_aggregate_views(probe.legacy_target_widths(
-        aggregate_header.read_text(encoding="latin-1"))), encoding="latin-1")
+    aggregate = aggregate_header.read_text(encoding="latin-1")
+    aggregate_header.write_text(adapt_aggregate_views(probe.legacy_target_widths(aggregate)),
+                                encoding="latin-1")
     probe.PORT = executable_include
     probe.HOST = ROOT / "tools" / "porting" / "host"
     probe.WORK = work_dir
@@ -704,7 +704,7 @@ def compile_port_sources(gcc: Path, sdl_root: Path, *, coverage: bool = False) -
                       ROOT / "tools" / "porting" / "host",
                       ROOT / "tools" / "porting" / "port_include"):
         for path in sorted(directory.rglob("*")):
-            if path.is_file() and path.suffix in {".c", ".h", ".py"}:
+            if path.is_file() and path.suffix in {".c", ".h", ".inc", ".py"}:
                 identity.update(path.relative_to(ROOT).as_posix().encode())
                 identity.update(b"\0")
                 identity.update(path.read_bytes())
