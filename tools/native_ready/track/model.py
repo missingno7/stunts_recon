@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
+from enum import Enum, IntEnum
 from functools import lru_cache
 
 from .catalog import CATALOG, CONTINUATIONS, START, hill_variant
@@ -11,6 +13,7 @@ SIDE = 30
 CELLS = SIDE * SIDE
 PLANE = CELLS + 1
 SIZE = PLANE * 2
+WATER_ELEMENTS = {0x22, 0x23, *range(0x67, 0x6D), *range(0xAB, 0xAF)}
 PITCH = 1024
 BASE_TERRAIN_HEIGHT = 450
 Coord = tuple[int, int]
@@ -198,19 +201,277 @@ def logical_elements(track):
 
 def placement_errors(track, owners):
     """Report editor syntax limitations without deleting or changing imported cells."""
-    water_allowed = {0x22, 0x23, *range(0x67, 0x6D), *range(0xAB, 0xAF)}
     errors = []
     for tile, parent in owners.items():
         raw, terrain = track.cell(*tile)
         if terrain in (0, 6):
             continue
-        if 1 <= terrain <= 5 and track.cell(*parent)[0] not in water_allowed:
+        if 1 <= terrain <= 5 and track.cell(*parent)[0] not in WATER_ELEMENTS:
             errors.append(TrackError("editor rejects this element on water", tile, 12))
         elif 7 <= terrain <= 10 and not hill_variant(terrain, raw):
             errors.append(TrackError("editor rejects this element on a slope", tile, 13))
         elif 11 <= terrain <= 18:
             errors.append(TrackError("editor rejects elements on hill corners", tile, 14))
     return errors
+
+
+class EditPlane(Enum):
+    ELEMENT = "element"
+    TERRAIN = "terrain"
+
+
+class Placement(Enum):
+    WRITTEN = "written"
+    SWAPPED = "swapped"
+    BORDER = "border-refused"
+
+
+class SyntaxStatus(IntEnum):
+    OK = 0
+    WATER = 12
+    SLOPE = 13
+    TERRAIN = 14
+
+
+class LegacyExport(Enum):
+    PRESERVE_RAW = "preserve-raw"
+    EDITOR_CHECKED = "editor-checked"
+    PLAYABLE = "playable"
+
+
+def _edit_index(cell: Coord) -> int:
+    x, row = cell
+    return (SIDE - 1 - row) * SIDE + x
+
+
+def _edit_children(cell: Coord, code: int) -> tuple[tuple[Coord, int], ...]:
+    if not 0 <= code <= 0xB5:
+        raise TrackError("unsupported file element in editor transaction", cell)
+    x, row = cell
+    width, height = catalog()["elements_and_internal_descriptors"][code]["footprint"]
+    children = []
+    if width == 2:
+        children.append(((x + 1, row), 0xFF))
+    if height == 2:
+        children.append(((x, row + 1), 0xFE))
+    if width == height == 2:
+        children.append(((x + 1, row + 1), 0xFD))
+    return tuple(children)
+
+
+def _repair_overlaps(elements: bytearray) -> None:
+    claimed = set()
+    for row in range(SIDE):
+        for x in range(SIDE):
+            cell = (x, row)
+            index = _edit_index(cell)
+            code = elements[index]
+            if code in CONTINUATIONS:
+                if cell not in claimed:
+                    elements[index] = 0
+            elif code:
+                children = _edit_children(cell, code)
+                if any(not in_map(*tile) for tile, _ in children):
+                    raise TrackError("overlap check would read outside a map row or column", cell)
+                if any(tile in claimed or elements[_edit_index(tile)] != marker for tile, marker in children):
+                    elements[index] = 0
+                else:
+                    claimed.update(tile for tile, _ in children)
+
+
+def check_editor_syntax(track: Track) -> tuple[Track, SyntaxStatus]:
+    """Apply both marker passes and the intervening destructive terrain scan."""
+    elements = bytearray(track.element_plane)
+    _repair_overlaps(elements)
+    status = SyntaxStatus.OK
+    for row in range(SIDE):
+        for x in range(SIDE):
+            index = _edit_index((x, row))
+            code, terrain = elements[index], track.terrain_plane[row * SIDE + x]
+            if code == 0 or terrain in (0, 6):
+                continue
+            if 1 <= terrain <= 5:
+                dx, dy = CONTINUATIONS.get(code, (0, 0))
+                if elements[_edit_index((x + dx, row + dy))] in WATER_ELEMENTS:
+                    continue
+                status = SyntaxStatus.WATER
+            elif 7 <= terrain <= 10:
+                if hill_variant(terrain, code):
+                    continue
+                status = SyntaxStatus.SLOPE
+            else:
+                status = SyntaxStatus.TERRAIN
+            elements[index] = 0
+    if status:
+        _repair_overlaps(elements)
+    return Track(bytes(elements), track.terrain_plane), status
+
+
+def legacy_export(track: Track, policy: LegacyExport) -> bytes:
+    """Serialize an exact snapshot under an explicit compatibility policy."""
+    raw = track.to_bytes()
+    if len(track.element_plane) != PLANE or len(track.terrain_plane) != PLANE:
+        raise TrackError("legacy export requires two 901-byte planes")
+    if policy is LegacyExport.PRESERVE_RAW:
+        return raw
+    if policy not in (LegacyExport.EDITOR_CHECKED, LegacyExport.PLAYABLE):
+        raise ValueError(f"unknown legacy export policy {policy!r}")
+    if not 0 <= track.scenery <= 4:
+        raise TrackError("unknown legacy scenery selector")
+    for row in range(SIDE):
+        for x in range(SIDE):
+            code, terrain = track.cell(x, row)
+            if code in (2, 3) or 0xB6 <= code < 0xFD:
+                raise TrackError("unsupported legacy element", (x, row))
+            if terrain >= 19:
+                raise TrackError("unknown legacy terrain", (x, row))
+    checked, status = check_editor_syntax(track)
+    if checked != track:
+        first = next(i for i, (a, b) in enumerate(zip(track.element_plane, checked.element_plane)) if a != b)
+        raise TrackError("legacy editor would erase elements", (first % SIDE, SIDE - 1 - first // SIDE),
+                         status or None)
+    if policy is LegacyExport.PLAYABLE:
+        compile_route(track)
+    return raw
+
+
+@dataclass(frozen=True)
+class SavePlan:
+    track_path: str
+    score_path: str
+    track_bytes: bytes
+    score_bytes: bytes
+
+
+def legacy_paths(directory: str, name: str) -> tuple[str, str]:
+    """Join the DOS directory and dialog basename as makename and fsavereq do."""
+    separator = "\\" if directory and directory[-1] not in ":\\" else ""
+    stem = directory + separator + name.replace(" ", "_")
+    return stem + ".trk", stem + ".hig"
+
+
+def _empty_scores() -> bytes:
+    row = bytearray(52)
+    row[:20] = b"." * 20
+    row[17:40] = b"." * 23
+    row[42:49] = b"../...."
+    row[50:52] = b"\xff\xff"
+    return bytes(row) * 7
+
+
+@dataclass
+class TrackEditor:
+    """Bounded editor state at Enter dispatch, frame check, and I/O completion."""
+
+    track: Track
+    name: str = ""
+    directory: str = ""
+    selected: int = 0
+    last_cell: Coord | None = None
+    old_cell: int = 0
+    dirty: bool = False
+    check_pending: bool = True
+    syntax: SyntaxStatus = SyntaxStatus.OK
+    path: str = ""
+    score_entry: int | None = None
+    score_order: tuple[int, ...] | None = None
+
+    def enter(self, plane: EditPlane, cell: Coord) -> Placement:
+        if not in_map(*cell):
+            raise TrackError("editor cell outside the map", cell)
+        if plane is EditPlane.ELEMENT:
+            if any(not in_map(*tile) for tile, _ in _edit_children(cell, self.selected)):
+                return Placement.BORDER
+            plane_bytes = bytearray(self.track.element_plane)
+            index = _edit_index(cell)
+        elif plane is EditPlane.TERRAIN:
+            plane_bytes = bytearray(self.track.terrain_plane)
+            x, row = cell
+            index = row * SIDE + x
+        else:
+            raise ValueError(f"unknown edit plane {plane!r}")
+        repeat = cell == self.last_cell
+        selected = self.old_cell if repeat else self.selected
+        if plane is EditPlane.TERRAIN:
+            if not 0 <= selected < 19:
+                raise TrackError("unsupported terrain selection", cell)
+            children = ()
+        else:
+            children = _edit_children(cell, selected)
+            if any(not in_map(*tile) for tile, _ in children):
+                raise TrackError("same-cell swap would write outside a map row or column", cell)
+        old = self.selected if repeat else plane_bytes[index]
+        if not repeat and plane is EditPlane.ELEMENT and old in CONTINUATIONS:
+            old = 0
+        plane_bytes[index] = selected
+        for child, marker in children:
+            plane_bytes[_edit_index(child)] = marker
+        if plane is EditPlane.ELEMENT:
+            self.track = Track(bytes(plane_bytes), self.track.terrain_plane)
+        else:
+            self.track = Track(self.track.element_plane, bytes(plane_bytes))
+        self.selected, self.old_cell, self.last_cell = selected, old, cell
+        self.dirty = self.check_pending = True
+        return Placement.SWAPPED if repeat else Placement.WRITTEN
+
+    def break_repeat(self) -> None:
+        """Apply the editor's lastPutCol reset when the input branch clears it."""
+        self.last_cell = None
+
+    def check_frame(self) -> SyntaxStatus | None:
+        if not self.check_pending:
+            return None
+        self.track, self.syntax = check_editor_syntax(self.track)
+        self.check_pending = False
+        return self.syntax
+
+    def set_scenery(self, scenery: int) -> None:
+        if not 0 <= scenery <= 4:
+            raise TrackError("unknown legacy scenery selector")
+        self.track = Track(self.track.element_plane[:CELLS] + bytes([scenery]), self.track.terrain_plane)
+        self.dirty = self.check_pending = True
+
+    def reset(self, terrain_template: bytes) -> None:
+        if len(terrain_template) != PLANE:
+            raise TrackError("legacy terrain template must be 901 bytes")
+        self.track = Track(bytes(CELLS) + bytes([self.track.scenery]), bytes(terrain_template))
+        self.name = ""
+        self.dirty = self.check_pending = True
+
+    def finish_load(self, track_after_compile: Track, directory: str, name: str) -> None:
+        """Accept the map from a successful read and the ensuing route compiler call."""
+        self.track = track_after_compile
+        self.directory, self.name = directory, name
+        self.path, _ = legacy_paths(directory, name)
+        self.dirty = False
+        self.check_pending = True
+
+    def cancel_save(self, directory: str, name: str) -> None:
+        """Apply the fields returned by a cancelled file-entry dialog."""
+        self.directory, self.name = directory, name.replace(" ", "_")
+        self.check_pending = True
+
+    def prepare_save(self, directory: str, name: str, policy: LegacyExport) -> SavePlan:
+        """Prepare one accepted save attempt. Publishing and overwrite are caller decisions."""
+        normalized = name.replace(" ", "_")
+        if not re.fullmatch(r"[A-Za-z0-9_!&'-]{1,8}", normalized):
+            raise TrackError("unsupported DOS export basename")
+        if re.fullmatch(r"(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])", normalized):
+            raise TrackError("reserved DOS export basename")
+        track_bytes = legacy_export(self.track, policy)
+        self.directory, self.name = directory, normalized
+        self.check_pending = True  # Palette command queued a check for the next frame.
+        self.path, score_path = legacy_paths(directory, normalized)
+        return SavePlan(self.path, score_path, track_bytes, _empty_scores())
+
+    def finish_save(self, plan: SavePlan, *, track_written: bool, score_written: bool | None) -> None:
+        """Apply a write result. A failed sidecar write still leaves a clean map."""
+        if (score_written is not None) != track_written:
+            raise ValueError("a score write is attempted exactly when the track write succeeds")
+        if track_written:
+            self.path = plan.score_path
+            self.score_entry, self.score_order = -1, tuple(range(7))
+            self.dirty = False
 
 
 def _path_position(node, block, offset, track, descriptors):
