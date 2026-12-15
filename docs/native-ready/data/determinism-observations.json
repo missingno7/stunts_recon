@@ -1,0 +1,666 @@
+{
+  "schema": "native-ready-determinism-observations-v1",
+  "evidence": "DERIVED from native controlled runs",
+  "presentation": [
+    {
+      "replay": "DEFAULT.RPL",
+      "steps": 420,
+      "case_count": 24,
+      "reference": "0f29bd2019cc70fa5254142b7a9bb0595d5cb8a93284b062b7aac7c280f7b2cc",
+      "executable_sha256": "815a40cf1eec618f8f3b667a12b2d49136ff86d6b45e7a52583396d5d9b25a56",
+      "columns": [
+        "case",
+        "compared_steps",
+        "all_profiles_equal",
+        "guest_draws",
+        "race_host_presents",
+        "host_presents",
+        "unique_presented_publications",
+        "device_buffer_frames"
+      ],
+      "cases": [
+        ["normal", 420, true, 1258, 843, 866, 866, 0],
+        ["draw-disabled", 420, true, 0, 0, 23, 23, 0],
+        ["draw-skipped", 420, true, 628, null, null, null, null],
+        ["present-disabled", 420, true, 1258, 0, 0, 0, 0],
+        ["present-repeated", 420, true, 1258, 5035, 5660, 1285, 0],
+        ["present-50", 420, true, 1258, 838, 855, 855, 0],
+        ["present-25", 420, true, 1258, 524, 536, 536, 0],
+        ["detail-1", 420, true, 1258, null, null, null, null],
+        ["detail-2", 420, true, 1258, null, null, null, null],
+        ["detail-3", 420, true, 1258, null, null, null, null],
+        ["detail-4", 420, true, 1258, null, null, null, null],
+        ["full", 420, true, 1258, null, null, null, null],
+        ["camera-1", 420, true, 1258, null, null, null, null],
+        ["camera-2", 420, true, 1258, null, null, null, null],
+        ["camera-3", 420, true, 1258, null, null, null, null],
+        ["modern", 420, true, 1258, 843, 866, 866, 0],
+        ["projected", 420, true, 1258, null, null, null, null],
+        ["window-wide", 420, true, 1258, null, null, null, null],
+        ["window-small", 420, true, 1258, null, null, null, null],
+        ["pc15", 420, true, 1258, 843, 866, 866, 0],
+        ["ad15-device", 420, true, 1258, 843, 866, 866, 1024],
+        ["pc15-device", 420, true, 1258, 843, 866, 866, 1024],
+        ["audio-disabled", 420, true, 1258, 843, 865, 865, 0],
+        ["direct", 420, true, 0, null, null, null, null]
+      ]
+    },
+    {
+      "replay": "ZCT071_Z71DEMO.RPL",
+      "steps": 420,
+      "case_count": 24,
+      "reference": "46938157c7fadb07539df62eb5d5a0ce924cff27014558a25b6302ca7e9658cf",
+      "executable_sha256": "815a40cf1eec618f8f3b667a12b2d49136ff86d6b45e7a52583396d5d9b25a56",
+      "columns": [
+        "case",
+        "compared_steps",
+        "all_profiles_equal",
+        "guest_draws",
+        "race_host_presents",
+        "host_presents",
+        "unique_presented_publications",
+        "device_buffer_frames"
+      ],
+      "cases": [
+        ["normal", 420, true, 1258, 854, 877, 877, 0],
+        ["draw-disabled", 420, true, 0, 0, 23, 23, 0],
+        ["draw-skipped", 420, true, 628, null, null, null, null],
+        ["present-disabled", 420, true, 1258, 0, 0, 0, 0],
+        ["present-repeated", 420, true, 1258, 5046, 5671, 1298, 0],
+        ["present-50", 420, true, 1258, 837, 854, 854, 0],
+        ["present-25", 420, true, 1258, 523, 535, 535, 0],
+        ["detail-1", 420, true, 1258, null, null, null, null],
+        ["detail-2", 420, true, 1258, null, null, null, null],
+        ["detail-3", 420, true, 1258, null, null, null, null],
+        ["detail-4", 420, true, 1258, null, null, null, null],
+        ["full", 420, true, 1258, null, null, null, null],
+        ["camera-1", 420, true, 1258, null, null, null, null],
+        ["camera-2", 420, true, 1258, null, null, null, null],
+        ["camera-3", 420, true, 1258, null, null, null, null],
+        ["modern", 420, true, 1258, 855, 878, 878, 0],
+        ["projected", 420, true, 1258, null, null, null, null],
+        ["window-wide", 420, true, 1258, null, null, null, null],
+        ["window-small", 420, true, 1258, null, null, null, null],
+        ["pc15", 420, true, 1258, 854, 877, 877, 0],
+        ["ad15-device", 420, true, 1258, 854, 877, 877, 1024],
+        ["pc15-device", 420, true, 1258, 854, 877, 877, 1024],
+        ["audio-disabled", 420, true, 1258, 854, 876, 876, 0],
+        ["direct", 420, true, 0, null, null, null, null]
+      ]
+    }
+  ],
+  "checkpoint_tests": [
+    {
+      "fixture": "crash",
+      "cut_after_step": 580,
+      "restores": {
+        "core": {
+          "gameplay": {
+            "equal": true,
+            "steps": 40
+          },
+          "continuation": {
+            "step": 581,
+            "field": "kevin_live[0]",
+            "left": 52,
+            "right": 1
+          },
+          "state": {
+            "step": 581,
+            "field": "kevin_live[0]",
+            "left": 52,
+            "right": 1
+          },
+          "raw": {
+            "step": 601,
+            "field": "core[0x3ee]",
+            "left": 52,
+            "right": 1
+          }
+        },
+        "checkpoint": {
+          "gameplay": {
+            "equal": true,
+            "steps": 40
+          },
+          "continuation": {
+            "step": 581,
+            "field": "kevin_live[0]",
+            "left": 52,
+            "right": 1
+          },
+          "state": {
+            "step": 581,
+            "field": "kevin_live[0]",
+            "left": 52,
+            "right": 1
+          },
+          "raw": {
+            "step": 601,
+            "field": "core[0x3ee]",
+            "left": 52,
+            "right": 1
+          }
+        },
+        "rng": {
+          "gameplay": {
+            "equal": true,
+            "steps": 40
+          },
+          "continuation": {
+            "equal": true,
+            "steps": 40
+          },
+          "state": {
+            "equal": true,
+            "steps": 40
+          },
+          "raw": {
+            "equal": true,
+            "steps": 40
+          }
+        },
+        "race": {
+          "gameplay": {
+            "equal": true,
+            "steps": 40
+          },
+          "continuation": {
+            "equal": true,
+            "steps": 40
+          },
+          "state": {
+            "equal": true,
+            "steps": 40
+          },
+          "raw": {
+            "equal": true,
+            "steps": 40
+          }
+        }
+      }
+    },
+    {
+      "fixture": "penalty",
+      "cut_after_step": 590,
+      "restores": {
+        "core": {
+          "gameplay": {
+            "equal": true,
+            "steps": 40
+          },
+          "continuation": {
+            "equal": true,
+            "steps": 40
+          },
+          "state": {
+            "step": 591,
+            "field": "pen_flag_count",
+            "left": 70,
+            "right": 0
+          },
+          "raw": {
+            "equal": true,
+            "steps": 40
+          }
+        },
+        "checkpoint": {
+          "gameplay": {
+            "equal": true,
+            "steps": 40
+          },
+          "continuation": {
+            "equal": true,
+            "steps": 40
+          },
+          "state": {
+            "step": 591,
+            "field": "pen_flag_count",
+            "left": 70,
+            "right": 0
+          },
+          "raw": {
+            "equal": true,
+            "steps": 40
+          }
+        },
+        "rng": {
+          "gameplay": {
+            "equal": true,
+            "steps": 40
+          },
+          "continuation": {
+            "equal": true,
+            "steps": 40
+          },
+          "state": {
+            "step": 591,
+            "field": "pen_flag_count",
+            "left": 70,
+            "right": 0
+          },
+          "raw": {
+            "equal": true,
+            "steps": 40
+          }
+        },
+        "race": {
+          "gameplay": {
+            "equal": true,
+            "steps": 40
+          },
+          "continuation": {
+            "equal": true,
+            "steps": 40
+          },
+          "state": {
+            "equal": true,
+            "steps": 40
+          },
+          "raw": {
+            "equal": true,
+            "steps": 40
+          }
+        }
+      }
+    },
+    {
+      "fixture": "stage-waiting",
+      "cut_after_step": 48,
+      "restores": {
+        "core": {
+          "gameplay": {
+            "step": 49,
+            "field": "game_speed_frame_sum",
+            "left": 429,
+            "right": 0
+          },
+          "continuation": {
+            "step": 49,
+            "field": "game_speed_frame_sum",
+            "left": 429,
+            "right": 0
+          },
+          "state": {
+            "step": 49,
+            "field": "game_speed_frame_sum",
+            "left": 429,
+            "right": 0
+          },
+          "raw": {
+            "step": 49,
+            "field": "core[0x13c]",
+            "left": 173,
+            "right": 0
+          }
+        },
+        "checkpoint": {
+          "gameplay": {
+            "step": 49,
+            "field": "game_speed_frame_sum",
+            "left": 429,
+            "right": 0
+          },
+          "continuation": {
+            "step": 49,
+            "field": "game_speed_frame_sum",
+            "left": 429,
+            "right": 0
+          },
+          "state": {
+            "step": 49,
+            "field": "game_speed_frame_sum",
+            "left": 429,
+            "right": 0
+          },
+          "raw": {
+            "step": 49,
+            "field": "core[0x13c]",
+            "left": 173,
+            "right": 0
+          }
+        },
+        "rng": {
+          "gameplay": {
+            "step": 49,
+            "field": "game_speed_frame_sum",
+            "left": 429,
+            "right": 0
+          },
+          "continuation": {
+            "step": 49,
+            "field": "game_speed_frame_sum",
+            "left": 429,
+            "right": 0
+          },
+          "state": {
+            "step": 49,
+            "field": "game_speed_frame_sum",
+            "left": 429,
+            "right": 0
+          },
+          "raw": {
+            "step": 49,
+            "field": "core[0x13c]",
+            "left": 173,
+            "right": 0
+          }
+        },
+        "race": {
+          "gameplay": {
+            "equal": true,
+            "steps": 37
+          },
+          "continuation": {
+            "equal": true,
+            "steps": 37
+          },
+          "state": {
+            "equal": true,
+            "steps": 37
+          },
+          "raw": {
+            "equal": true,
+            "steps": 37
+          }
+        },
+        "phase": {
+          "gameplay": {
+            "step": 49,
+            "field": "game_speed_frame_sum",
+            "left": 429,
+            "right": 0
+          },
+          "continuation": {
+            "step": 49,
+            "field": "game_speed_frame_sum",
+            "left": 429,
+            "right": 0
+          },
+          "state": {
+            "step": 49,
+            "field": "game_speed_frame_sum",
+            "left": 429,
+            "right": 0
+          },
+          "raw": {
+            "step": 49,
+            "field": "core[0x13c]",
+            "left": 173,
+            "right": 0
+          }
+        },
+        "angle": {
+          "gameplay": {
+            "equal": true,
+            "steps": 37
+          },
+          "continuation": {
+            "equal": true,
+            "steps": 37
+          },
+          "state": {
+            "equal": true,
+            "steps": 37
+          },
+          "raw": {
+            "equal": true,
+            "steps": 37
+          }
+        }
+      }
+    },
+    {
+      "fixture": "stage-moving",
+      "cut_after_step": 51,
+      "restores": {
+        "core": {
+          "gameplay": {
+            "step": 52,
+            "field": "game_speed_frame_sum",
+            "left": 3861,
+            "right": 2574
+          },
+          "continuation": {
+            "step": 52,
+            "field": "game_speed_frame_sum",
+            "left": 3861,
+            "right": 2574
+          },
+          "state": {
+            "step": 52,
+            "field": "game_speed_frame_sum",
+            "left": 3861,
+            "right": 2574
+          },
+          "raw": {
+            "step": 52,
+            "field": "core[0x13c]",
+            "left": 21,
+            "right": 14
+          }
+        },
+        "checkpoint": {
+          "gameplay": {
+            "step": 52,
+            "field": "game_speed_frame_sum",
+            "left": 3861,
+            "right": 2574
+          },
+          "continuation": {
+            "step": 52,
+            "field": "game_speed_frame_sum",
+            "left": 3861,
+            "right": 2574
+          },
+          "state": {
+            "step": 52,
+            "field": "game_speed_frame_sum",
+            "left": 3861,
+            "right": 2574
+          },
+          "raw": {
+            "step": 52,
+            "field": "core[0x13c]",
+            "left": 21,
+            "right": 14
+          }
+        },
+        "rng": {
+          "gameplay": {
+            "step": 52,
+            "field": "game_speed_frame_sum",
+            "left": 3861,
+            "right": 2574
+          },
+          "continuation": {
+            "step": 52,
+            "field": "game_speed_frame_sum",
+            "left": 3861,
+            "right": 2574
+          },
+          "state": {
+            "step": 52,
+            "field": "game_speed_frame_sum",
+            "left": 3861,
+            "right": 2574
+          },
+          "raw": {
+            "step": 52,
+            "field": "core[0x13c]",
+            "left": 21,
+            "right": 14
+          }
+        },
+        "race": {
+          "gameplay": {
+            "equal": true,
+            "steps": 34
+          },
+          "continuation": {
+            "equal": true,
+            "steps": 34
+          },
+          "state": {
+            "equal": true,
+            "steps": 34
+          },
+          "raw": {
+            "equal": true,
+            "steps": 34
+          }
+        },
+        "phase": {
+          "gameplay": {
+            "equal": true,
+            "steps": 34
+          },
+          "continuation": {
+            "step": 52,
+            "field": "g_sgateopn",
+            "left": 416,
+            "right": 8
+          },
+          "state": {
+            "step": 52,
+            "field": "g_sgateopn",
+            "left": 416,
+            "right": 8
+          },
+          "raw": {
+            "equal": true,
+            "steps": 34
+          }
+        },
+        "angle": {
+          "gameplay": {
+            "equal": true,
+            "steps": 34
+          },
+          "continuation": {
+            "equal": true,
+            "steps": 34
+          },
+          "state": {
+            "equal": true,
+            "steps": 34
+          },
+          "raw": {
+            "equal": true,
+            "steps": 34
+          }
+        }
+      }
+    },
+    {
+      "fixture": "elapsed",
+      "cut_after_step": 10620,
+      "restores": {
+        "core": {
+          "gameplay": {
+            "step": 10626,
+            "field": "game_total_finish",
+            "left": 11226,
+            "right": 10626
+          },
+          "continuation": {
+            "step": 10621,
+            "field": "elaptm1",
+            "left": 600,
+            "right": 0
+          },
+          "state": {
+            "step": 10621,
+            "field": "elaptm1",
+            "left": 600,
+            "right": 0
+          },
+          "raw": {
+            "step": 10626,
+            "field": "core[0x142]",
+            "left": 218,
+            "right": 130
+          }
+        },
+        "checkpoint": {
+          "gameplay": {
+            "step": 10626,
+            "field": "game_total_finish",
+            "left": 11226,
+            "right": 10626
+          },
+          "continuation": {
+            "step": 10621,
+            "field": "elaptm1",
+            "left": 600,
+            "right": 0
+          },
+          "state": {
+            "step": 10621,
+            "field": "elaptm1",
+            "left": 600,
+            "right": 0
+          },
+          "raw": {
+            "step": 10626,
+            "field": "core[0x142]",
+            "left": 218,
+            "right": 130
+          }
+        },
+        "rng": {
+          "gameplay": {
+            "step": 10626,
+            "field": "game_total_finish",
+            "left": 11226,
+            "right": 10626
+          },
+          "continuation": {
+            "step": 10621,
+            "field": "elaptm1",
+            "left": 600,
+            "right": 0
+          },
+          "state": {
+            "step": 10621,
+            "field": "elaptm1",
+            "left": 600,
+            "right": 0
+          },
+          "raw": {
+            "step": 10626,
+            "field": "core[0x142]",
+            "left": 218,
+            "right": 130
+          }
+        },
+        "race": {
+          "gameplay": {
+            "equal": true,
+            "steps": 16
+          },
+          "continuation": {
+            "equal": true,
+            "steps": 16
+          },
+          "state": {
+            "equal": true,
+            "steps": 16
+          },
+          "raw": {
+            "equal": true,
+            "steps": 16
+          }
+        }
+      }
+    }
+  ],
+  "crash_presentation": {
+    "step_count": 620,
+    "equal_raw_cases": [
+      "draw-disabled",
+      "modern",
+      "driver-disabled-with-ad15-bank-aliases"
+    ]
+  }
+}

@@ -197,19 +197,17 @@ static int grow_bytes(uint8_t **data, size_t *capacity, size_t required)
     return 1;
 }
 
-/* Faithful C translation of tools/porting/format_reference.py:decompress_rle.
-   The sequence stage is separate because the original pass can first expand
-   repeated byte sequences before applying its byte, word, and literal runs. */
+/* The DOS pass decodes the declared encoded span, optionally expanding
+   repeated byte sequences before applying byte, word, and literal runs. */
 static int decode_rle(const uint8_t *source, size_t source_size,
                       uint8_t **result_out, size_t *result_size_out)
 {
     uint32_t output_size;
-    uint32_t sequence_size;
+    uint32_t encoded_size;
     uint8_t escape_raw;
     uint8_t escape_count;
     uint8_t escape[127];
     const uint8_t *encoded;
-    size_t encoded_size;
     uint8_t *sequence = NULL;
     size_t sequence_length = 0;
     size_t sequence_capacity = 0;
@@ -224,23 +222,28 @@ static int decode_rle(const uint8_t *source, size_t source_size,
     if (source_size < 9u || source[0] != 1u)
         return 0;
     output_size = read_u24(source + 1);
-    sequence_size = read_u24(source + 4);
+    encoded_size = read_u32(source + 4);
     escape_raw = source[8];
     escape_count = (uint8_t)(escape_raw & 0x7Fu);
     if (output_size > RESOURCE_DECODE_LIMIT ||
-        9u + (size_t)escape_count > source_size)
+        9u + (size_t)escape_count > source_size ||
+        encoded_size > source_size - 9u - escape_count)
         return 0;
+    /* The native loader previously accepted direct streams with an
+       omitted count. Interpret zero as the available span only for
+       that form. Explicit counts always delimit the DOS stream. */
+    if (encoded_size == 0 && (escape_raw & 0x80u) != 0)
+        encoded_size = (uint32_t)(source_size - 9u - escape_count);
     memcpy(escape, source + 9, escape_count);
     encoded = source + 9u + escape_count;
-    encoded_size = source_size - 9u - escape_count;
 
     if ((escape_raw & 0x80u) == 0) {
         uint8_t marker;
         size_t pos = 0;
-        if (escape_count <= 1u || sequence_size > encoded_size)
+        if (escape_count <= 1u)
             return 0;
         marker = escape[1];
-        while (pos < sequence_size) {
+        while (pos < encoded_size) {
             size_t literal_start;
             size_t literal_length;
             uint8_t repetitions;
@@ -254,16 +257,16 @@ static int decode_rle(const uint8_t *source, size_t source_size,
                 continue;
             }
             literal_start = ++pos;
-            while (pos < sequence_size && encoded[pos] != marker)
+            while (pos < encoded_size && encoded[pos] != marker)
                 ++pos;
-            if (pos >= sequence_size)
+            if (pos >= encoded_size)
                 goto fail;
             literal_length = pos - literal_start;
             ++pos;
-            if (pos >= sequence_size)
+            if (pos >= encoded_size)
                 goto fail;
-            repetitions = (uint8_t)(encoded[pos++] - 1u);
-            copies = (size_t)repetitions + 1u;
+            repetitions = (uint8_t)(encoded[pos++] - 2u);
+            copies = (size_t)repetitions + 2u;
             if (literal_length != 0 && copies >
                 (RESOURCE_DECODE_LIMIT - sequence_length) / literal_length)
                 goto fail;
@@ -291,14 +294,14 @@ static int decode_rle(const uint8_t *source, size_t source_size,
     output = (uint8_t *)malloc(output_size == 0 ? 1u : output_size);
     if (output == NULL)
         goto fail;
-    while (output_pos < output_size) {
+    while (input_pos < input_size) {
         uint8_t kind;
         uint32_t run;
         uint8_t value;
-        if (input_pos >= input_size)
-            goto fail_output;
         kind = lookup[input[input_pos++]];
         if (kind == 0) {
+            if (output_pos == output_size)
+                goto fail_output;
             output[output_pos++] = input[input_pos - 1u];
             continue;
         }
@@ -324,6 +327,8 @@ static int decode_rle(const uint8_t *source, size_t source_size,
         memset(output + output_pos, value, run);
         output_pos += run;
     }
+    if (output_pos != output_size)
+        goto fail_output;
     free(sequence);
     *result_out = output;
     *result_size_out = output_size;
@@ -499,6 +504,54 @@ fail:
     return 0;
 }
 
+/* DOS loadpacka adds four paragraphs to the rounded decoded span
+   and puts the packed file at the top. Opponent route costing can
+   read the surviving packed bytes beyond the archive. Keep a separate
+   copy of that overlap for the immediately following resource lookup. */
+enum { CLASSIC_PACK_TAIL = 64 + 15 };
+static const void *s_classic_packed_archive;
+static uint8_t s_classic_packed_tail[CLASSIC_PACK_TAIL];
+static size_t s_classic_packed_tail_size;
+
+static void remember_classic_packed_tail(const void *archive, size_t decoded_size,
+                                        const uint8_t *packed, size_t packed_size)
+{
+    size_t arena = ((decoded_size + 15u) & ~(size_t)15u) + 64u;
+    size_t packed_paragraphs = (packed_size + 15u) & ~(size_t)15u;
+    if (archive == NULL || packed_paragraphs > arena)
+        return;
+    size_t first = arena - packed_paragraphs;
+    size_t end = first + packed_size;
+    if (end <= decoded_size)
+        return;
+    size_t visible = first > decoded_size ? first : decoded_size;
+    s_classic_packed_tail_size = end - decoded_size;
+    memset(s_classic_packed_tail, 0, visible - decoded_size);
+    memcpy(s_classic_packed_tail + visible - decoded_size,
+           packed + visible - first, end - visible);
+    s_classic_packed_archive = archive;
+}
+
+void port_classic_opponent_costs(const void *archive, const uint8_t *speeds,
+                                 uint8_t costs[256])
+{
+    size_t bytes = 0;
+    /* In all six stock launch captures the bytes after the packed
+       file were 9. Use this explicit policy beyond the owned data. */
+    memset(costs, 9, 256);
+    if (!port_memory_extent(speeds, &bytes))
+        return;
+    if (bytes > 256u)
+        bytes = 256u;
+    memcpy(costs, speeds, bytes);
+    if (archive == s_classic_packed_archive) {
+        size_t tail = s_classic_packed_tail_size;
+        if (tail > 256u - bytes)
+            tail = 256u - bytes;
+        memcpy(costs + bytes, s_classic_packed_tail, tail);
+    }
+}
+
 static void *read_whole_file(const char *name, size_t *size_out, int fatal)
 {
     void *data = port_fs_load(name, size_out, NULL);
@@ -509,6 +562,7 @@ static void *read_whole_file(const char *name, size_t *size_out, int fatal)
 
 static void *read_binary_resource(const char *name, int fatal)
 {
+    s_classic_packed_archive = NULL;
     size_t size = 0;
     void *data = read_whole_file(name, &size, fatal);
     if (data != NULL && has_extension(name, ".3sh") &&
@@ -538,6 +592,7 @@ void *file_load_binary_nofatal_thunk(const char *name)
 
 void *loadpacka(const char *name, int fatal)
 {
+    s_classic_packed_archive = NULL;
     size_t source_size = 0;
     size_t decoded_size = 0;
     void *source_data = read_whole_file(name, &source_size, fatal != 0);
@@ -563,6 +618,7 @@ void *loadpacka(const char *name, int fatal)
     managed = port_memory_alloc(decoded_size, name, NULL);
     if (managed != NULL)
         memcpy(managed, decoded, decoded_size);
+    remember_classic_packed_tail(managed, decoded_size, source_data, source_size);
     if (managed != NULL) PORT_SOUND_RESOURCE(name, managed, decoded_size);
     free(decoded);
     port_memory_free(source_data);

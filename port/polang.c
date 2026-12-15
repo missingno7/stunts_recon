@@ -79,6 +79,24 @@ quadrant_dispatch:
     return (int16_t)ax;
 }
 
+/* These DOS callers push both coordinates from memory after mat_vec.
+   Its last operation loads _33, and multiplies by the input z if both
+   words are nonzero. The zero-angle branch returns that residual AX. */
+int16_t port_intatan_after_matrix(int16_t z, int16_t x, const void *matrix, int16_t input_z)
+{
+    if (z != 0 || x != 0)
+        return intatan(z, x);
+    const uint8_t *last = (const uint8_t *)matrix + 8u * sizeof(int16_t);
+    uint16_t ax = last[0] | ((uint16_t)last[1] << 8);
+    int32_t m33 = ax < 0x8000u ? (int32_t)ax : (int32_t)ax - 65536;
+    if (m33 != 0 && input_z != 0) {
+        uint32_t product = (uint32_t)((int32_t)m33 * input_z);
+        ax = (uint16_t)(product << 2);
+    }
+    return (int16_t)(ax < 0x8000u ? (int32_t)ax : (int32_t)ax - 65536);
+}
+
+
 static uint32_t quartered_word_dividend(uint16_t component)
 {
     uint16_t high = component;

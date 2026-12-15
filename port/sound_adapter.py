@@ -22,12 +22,14 @@ def _hook(kind, chunk, voice, resource, values):
             f"}}, {len(values)});\n#endif\n")
 
 
-def adapt_sound_observers(source, text, header):
+def adapt_sound_observers(source, text, header=None):
     if source not in {"lib/audiores.c", "lib/audioply.c", "game/audioeng.c"}:
         return text
     # This is a host header, outside the immutable include/ namespace. Angle
     # inclusion keeps extracted probes' strict project-header scanner intact.
-    text = f'#include <{header}>\n' + text
+    # Some external probes still supply the old absolute filename. Its
+    # location is irrelevant with the ordered production include path.
+    text = '#include <sound_record.h>\n' + text
 
     def replace(body, old, new, count=1):
         if body.count(old) != count:

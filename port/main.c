@@ -1,5 +1,6 @@
 #include "port_runtime.h"
 #include "boundary_record.h"
+#include "determinism.h"
 #include "sound_record.h"
 #include "audio_backend.h"
 extern void port_timer_observation(uint64_t *, int *);
@@ -172,6 +173,12 @@ int main(int argc, char **argv)
     uint64_t next_present_ns;
     int should_quit = 0;
     for (i = 1; i < argc; ++i) {
+        int option = port_determinism_option(argv[i]);
+        if (option < 0) {
+            fprintf(stderr, "Invalid determinism option: %s\n", argv[i]);
+            return 2;
+        }
+        if (option > 0) continue;
         if (strncmp(argv[i], "--trace=", 8) == 0)
             trace_path = argv[i] + 8;
         else if (strcmp(argv[i], "--graphics-boundaries") == 0) graphics_boundaries=1;
@@ -339,7 +346,13 @@ int main(int argc, char **argv)
     if(!port_audio_sdl_configure(audio_output,audio_buffer)) {
         port_diagnostics_close(2,"invalid audio output/buffer setting"); return 2;
     }
-    port_sdl_init("Stunts 1.1 - SDL3 faithful port");
+    if (!port_determinism_open(manual_clock)) {
+        fprintf(stderr, "Invalid determinism configuration or trace path\n");
+        port_diagnostics_close(2, "invalid determinism configuration");
+        return 2;
+    }
+    if (port_determinism_direct()) port_sdl_init_headless();
+    else port_sdl_init("Stunts 1.1 - SDL3 faithful port");
     port_video_set_capture_dir(capture_dir);
     port_video_set_render_capture_dir(render_capture_dir);
     port_trace_open(trace_path, port_runtime_asset_root());
@@ -348,6 +361,7 @@ int main(int argc, char **argv)
     port_memory_init();
     port_input_enable_test_auto_protection(test_auto_protection);
     if (!port_input_script_load(input_script)) {
+        port_determinism_close();
         port_trace_host_stop("invalid input script");
         port_trace_close();
         port_sdl_shutdown();
@@ -356,6 +370,7 @@ int main(int argc, char **argv)
     }
     port_guest_set_step_limit(stop_after_sim_steps);
     if (!port_sound_record_open(sound_requests_path, port_timer_observation)) {
+        port_determinism_close();
         fprintf(stderr, "Could not open sound request recording\n");
         port_trace_close();
         port_sdl_shutdown();
@@ -364,6 +379,7 @@ int main(int argc, char **argv)
     }
     port_sound_record_guest_tables();
     if (!port_boundary_open(boundary_path)) {
+        port_determinism_close();
         fprintf(stderr,"Cannot open boundary recording\n");
         port_sound_record_close();port_trace_close();port_sdl_shutdown();return 2;
     }
@@ -397,7 +413,7 @@ int main(int argc, char **argv)
         }
         /* All snapshots and trace state below belong to an acknowledged tick. */
         if (manual_clock || SDL_GetTicksNS() >= next_present_ns) {
-            port_video_present();
+            port_determinism_present(tick);
             next_present_ns += 16666667u;
         }
         /* Presentation diagnostics only: preserve startup stalls separately
@@ -424,6 +440,7 @@ int main(int argc, char **argv)
     port_trace_audio_sink();
     if (!port_sound_record_close()) port_guest_set_exit_status(2);
     port_boundary_close();
+    port_determinism_close();
     port_trace_close();
     port_sdl_shutdown();
     port_diagnostics_close(SDL_GetAtomicInt(&s_guest_exit_status), s_guest_stop_reason);

@@ -332,6 +332,7 @@ int port_audio_is_silent(void);
 void port_audio_shutdown(void);
 
 void port_sdl_init(const char *title);
+void port_sdl_init_headless(void);
 void port_sdl_initial_size(int width, int height);
 void port_sdl_hidden_window(void);
 int port_sdl_poll(void);

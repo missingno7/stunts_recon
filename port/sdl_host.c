@@ -71,6 +71,13 @@ void port_sdl_init(const char *title)
     port_input_init();
 }
 
+void port_sdl_init_headless(void)
+{
+    if (!SDL_Init(SDL_INIT_EVENTS))
+        SDL_Log("Headless SDL_Init failed: %s", SDL_GetError());
+    port_input_init();
+}
+
 int port_sdl_poll(void)
 {
     SDL_Event event;

@@ -14,6 +14,7 @@ import sys
 import zipfile
 
 from sound_adapter import adapt_sound_observers, _function
+from classic_parity import adapt_classic_limits
 from game_abi import adapt_result_track_comparison, adapt_highscore_dialog_alias
 from boundary_adapter import instrument as instrument_boundary, phase_adapt as adapt_boundary_phases
 from game_abi import route_audio_vectors, adapt_aggregate_views, adapt_polygon_storage, host_view_contracts, adapt_preview_word_arithmetic, adapt_renderer_word_arithmetic, adapt_word_sentinels, adapt_wheel_update_inputs
@@ -358,6 +359,16 @@ def build_game_objects(gcc: Path, *, work_dir: Path | None = None,
                 "return 0; for (i = 0; i < sizeof(core); ++i) "
                 "((unsigned char *)output)[i] = ((const unsigned char *)&core)[i]; "
                 "return sizeof(core); }\n"
+                "_Static_assert(sizeof(core) == 0x460u, \"determinism checkpoint size\");\n"
+                "_Static_assert(offsetof(struct GAMESTATE, game_frame) == 0x140u, "
+                "\"determinism frame offset\");\n"
+                "_Static_assert(offsetof(struct GAMESTATE, kevinseed) == 0x3eeu, "
+                "\"determinism checkpoint seed offset\");\n"
+                "void port_determinism_restore_core(const void *state) { "
+                "for (size_t i = 0; i < sizeof(core); ++i) "
+                "((uint8_t *)&core)[i] = ((const uint8_t *)state)[i]; }\n"
+                "uint8_t port_determinism_input(uint16_t frame) { "
+                "return (uint8_t)g_tdreplay16buf[frame]; }\n"
                 "uint8_t port_game_mode_snapshot(void) { return (uint8_t)gm_playmode; }\n"
                 "uint8_t port_game_inputmode_snapshot(void) { "
                 "return (uint8_t)core.game_inputmode; }\n"
@@ -425,6 +436,28 @@ def build_game_objects(gcc: Path, *, work_dir: Path | None = None,
                     "repeat = port_parse_shape2d_helper3((const uint8_t *)src, "
                     "(uint16_t)(page_remaining - literal_cnt));", 1))
         elif source == "game/race.c":
+            offset_code = (
+                "\t\t\tcore.playerstate.car_posWorld1.lx += (I32)fixedmult(intsin(st_hdg), -240) << 6;\n"
+                "\t\t\tcore.playerstate.car_posWorld1.lz += (I32)fixedmult(intcos(st_hdg), -240) << 6;\n"
+                "\t\t\tcore.playerstate.car_posWorld1.ly += 0x580;"
+            )
+            if transformed.count(offset_code) != 1:
+                raise RuntimeError("Could not locate the race staging offset")
+            transformed += "\nvoid port_determinism_staging_offset(void) {\n" + offset_code + "\n}\n"
+            replay_entry = "\t\t\tgotosim(0);"
+            render_begin = "\t\t\tif (g_videoflg5 != 0) {\n\t\t\t\tsetup_mcgawnd2();"
+            render_end = "\t\t\tif (gm_playmode == 1 && g_rpl_init == 0) {"
+            for anchor in (replay_entry, render_begin, render_end):
+                if transformed.count(anchor) != 1:
+                    raise RuntimeError(f"Could not locate determinism boundary {anchor!r}")
+            transformed = ("extern int port_determinism_replay(void);\n"
+                           "extern int port_determinism_draw(uint16_t);\n" + transformed
+                .replace(replay_entry, "\t\t\tif (!port_determinism_replay()) {\n" + replay_entry, 1)
+                .replace("\t\t\ttmr2 = globalgamesettings.game_recordedframes;\n",
+                         "\t\t\ttmr2 = globalgamesettings.game_recordedframes;\n\t\t\t}\n", 1)
+                .replace(render_begin,
+                         "\t\t\tif (port_determinism_draw(core.game_frame)) {\n" + render_begin, 1)
+                .replace(render_end, "\t\t\t}\n" + render_end, 1))
             original = "\t\tfor (;;) {\n\t\t\twhile (core.game_frame != tmr2) {"
             if transformed.count(original) != 1:
                 raise RuntimeError("Could not locate the race timer dispatch boundary")
@@ -551,8 +584,7 @@ def build_game_objects(gcc: Path, *, work_dir: Path | None = None,
             transformed = adapt_highscore_dialog_alias(transformed)
         if source == "lib/toupper.c":
             transformed = transformed.replace("I16 cap(I16 ch)", "int cap(int ch)")
-        transformed = adapt_sound_observers(source, transformed,
-            (ROOT / "port" / "sound_record.h").as_posix())
+        transformed = adapt_sound_observers(source, transformed)
         host_config = probe.legacy_target_widths(config.read_text(encoding="latin-1"))
         host_config = "#define PORT_SOUND_RECORD 1\n" + host_config
         if source == "game/carsim.c":
@@ -587,6 +619,7 @@ def build_game_objects(gcc: Path, *, work_dir: Path | None = None,
             transformed = transformed.replace("loadfileatz(first, second, third)",
                                               "loadfileatz(first, second)")
         transformed = transformed.replace("((int16_t (*)())instringz)", "port_call_read_line")
+        transformed = adapt_classic_limits(source, transformed)
         if source == "game/render.c":
             transformed = adapt_scene_table_indices(transformed)
             transformed = adapt_update_frame(transformed)
@@ -628,6 +661,7 @@ def build_game_objects(gcc: Path, *, work_dir: Path | None = None,
             "rename recovered main to stunts_game_main",
             "wrap movesim for post-commit tracing",
             "expose full GAMESTATE, frame, mode, and rate to port tracing",
+            "attach opt-in determinism replay, checkpoint, and race-draw probes",
             "rename DOS audio loader and route its vectors to typed native driver entries",
             "type norm_zone's host overlay declaration as I16",
             "resolve static track camera override offsets relative to camera data",

@@ -61,6 +61,7 @@ extern void audiodrv_atexit(void);
 extern void addtimer(void (*callback)(void));
 extern void deltimer(void (*callback)(void));
 extern char g_drvaudiocode[14];
+uint16_t port_classic_chht_offset;
 
 #ifdef PORT_SOUND_RECORD
 static void record_request(unsigned entry, const void *voice, const void *chunk,
@@ -979,9 +980,12 @@ int16_t audio_load_driver(char *filename, int16_t unused, int16_t signature)
             base = backslash + 1;
         else if (slash != NULL)
             base = slash + 1;
-        if (base[0] != '\0' && base[1] != '\0') {
-            g_drvaudiocode[0] = base[0];
-            g_drvaudiocode[1] = base[1];
+        /* The null backend still needs compatible resources for the
+           historical loaders and UI state machine. */
+        const char *bank = strcmp(base, "none") == 0 ? "ad" : base;
+        if (bank[0] != '\0' && bank[1] != '\0') {
+            g_drvaudiocode[0] = bank[0];
+            g_drvaudiocode[1] = bank[1];
             g_drvaudiocode[2] = '\0';
         }
     }
