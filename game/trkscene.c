@@ -5,8 +5,7 @@
 #include "math3d.h"
 #include "radius.h"
 
-/* Local view: SHAPE3D; struct.count is 8; another unit uses 7. */
-struct SHAPE3D { U16S  numverts; struct VECTOR far *shape3d_verts; U16S  numprimitives; U8  numpaints; U8  reserved; void far *primitives; void far *cull1; void far *cull2; };
+#include "shape3d.h"
 
 /* The DOS near pointer aliases the camera word; six records have relocated Amiga pointers. */
 /* Local view: TRKOBJINFO; unsigned byte fields and a word overlay differ from the shared signed-byte/pointer record. */
@@ -14,10 +13,9 @@ struct TRKOBJINFO { U8  noOfBlocks,entry,exitPoint,entryType,exitType,arrowType;
 #include "trkobj.h"
 #include "track.h"
 
-/* Local view: GAMESTATE; struct.count is 2; another unit uses 46. */
-struct GAMESTATE { U8  state_prefix_000[0x3f5]; I8 game_inputmode; };
 #include "gamerec.h"
 #include "car.h"
+#include "gamestat.h"
 #include "chartab.h"
 #include "ui.h"
 #include "viewstat.h"
@@ -37,14 +35,12 @@ int z_ctr_pos[30];
 
 
 short pl_i;
-short road_num;
-short wall_wallelement;
+short wall;
+short wallhgtt;
 short element_min_wall;
 unsigned char g_corkscrew_type_flag;
-/* Local view: g_cursurfacekindvalue; frontend owns unsigned char; trkscene owns char. */
-extern I8 g_cursurfacekindvalue;
-I8 g_cursurfacekindvalue;
-I8 test_pln;
+U8 g_cursurfacekindvalue;
+U8 test_pln;
 short hgthgt;
 short x_course_part;
 short road_elem_ctrz;
@@ -127,8 +123,8 @@ void getpinfo(struct VECTOR *position, struct VECTOR *nextPosition)
 	struct VECTOR effElemCrds;
 
 	pl_i = 0;
-	road_num = -1;
-	wall_wallelement = -12;
+	wall = -1;
+	wallhgtt = -12;
 	element_min_wall = -1000;
 	g_corkscrew_type_flag = 0;
 	g_cursurfacekindvalue = 4;
@@ -183,30 +179,30 @@ void getpinfo(struct VECTOR *position, struct VECTOR *nextPosition)
 		switch (tileElem) {
 		case 0xfd:
 			tileElem = td14tb[gterrtrk[trkR + 1] + trackCol - 1];
-			if (trklst[tileElem].ss_multiTileFlag & 1)
+			if (objtypes[tileElem].ss_multiTileFlag & 1)
 				road_elem_ctrz = postable[trkR + 1];
-			if (trklst[tileElem].ss_multiTileFlag & 2)
+			if (objtypes[tileElem].ss_multiTileFlag & 2)
 				x_course_part = xcols[trackCol];
 			break;
 		case 0xfe:
 			tileElem = td14tb[gterrtrk[trkR + 1] + trackCol];
-			if (trklst[tileElem].ss_multiTileFlag & 1)
+			if (objtypes[tileElem].ss_multiTileFlag & 1)
 				road_elem_ctrz = postable[trkR + 1];
-			if (trklst[tileElem].ss_multiTileFlag & 2)
+			if (objtypes[tileElem].ss_multiTileFlag & 2)
 				x_course_part = xcols[trackCol + 1];
 			break;
 		case 0xff:
 			tileElem = td14tb[gterrtrk[trkR] + trackCol - 1];
-			if (trklst[tileElem].ss_multiTileFlag & 1)
+			if (objtypes[tileElem].ss_multiTileFlag & 1)
 				road_elem_ctrz = postable[trkR];
-			if (trklst[tileElem].ss_multiTileFlag & 2)
+			if (objtypes[tileElem].ss_multiTileFlag & 2)
 				x_course_part = xcols[trackCol];
 			break;
 		}
-	} else if (trklst[tileElem].ss_multiTileFlag != 0) {
-		if (trklst[tileElem].ss_multiTileFlag & 1)
+	} else if (objtypes[tileElem].ss_multiTileFlag != 0) {
+		if (objtypes[tileElem].ss_multiTileFlag & 1)
 			road_elem_ctrz = postable[trkR];
-		if (trklst[tileElem].ss_multiTileFlag & 2)
+		if (objtypes[tileElem].ss_multiTileFlag & 2)
 			x_course_part = xcols[trackCol + 1];
 	}
 
@@ -217,7 +213,7 @@ void getpinfo(struct VECTOR *position, struct VECTOR *nextPosition)
 	if (tileElem != 0 && cellTerr >= 7 && cellTerr < 11)
 		tileElem = roadupcheck(cellTerr, tileElem);
 
-	o = &trklst[tileElem];
+	o = &objtypes[tileElem];
 	physModel = o->ss_physicalModel;
 	elementAngle = o->ss_rotY;
 	switch (elementAngle) {
@@ -331,42 +327,42 @@ void getpinfo(struct VECTOR *position, struct VECTOR *nextPosition)
 		if (locElemCrds.z < 0 || baseIndex > 0x78) break;
 		pl_i = 1;
 		if (locElemCrds.z >= 0x14e) {
-			if (nextPositionElemCrds.x <= -0x78) road_num = 0xbc;
-			else if (nextPositionElemCrds.x >= 0x78) road_num = 0xba;
-		} else if (nextPositionElemCrds.x >= 0) road_num = 0xbb;
-		else road_num = 0xbd;
+			if (nextPositionElemCrds.x <= -0x78) wall = 0xbc;
+			else if (nextPositionElemCrds.x >= 0x78) wall = 0xba;
+		} else if (nextPositionElemCrds.x >= 0) wall = 0xbb;
+		else wall = 0xbd;
 		break;
 	case 11:
 		if (absLocalCrds.x > 0x168) break;
 		if (absLocalCrds.x > 0x78) g_cursurfacekindvalue = surfType;
 		else {
 			pl_i = 1;
-			if (nextPositionElemCrds.x <= -0x78) road_num = 0xbc;
-			else if (nextPositionElemCrds.x >= 0x78) road_num = 0xba;
+			if (nextPositionElemCrds.x <= -0x78) wall = 0xbc;
+			else if (nextPositionElemCrds.x >= 0x78) wall = 0xba;
 		}
 		break;
 	case 16:
 		if (locElemCrds.z > 0) test_pln = 0;
-		else if (nextPositionElemCrds.z >= 0) road_num = 0x66;
+		else if (nextPositionElemCrds.z >= 0) wall = 0x66;
 		goto ramp_common;
 	case 17:
-		if (nextPositionElemCrds.z >= 0x1dc) road_num = 0x67;
+		if (nextPositionElemCrds.z >= 0x1dc) wall = 0x67;
 	ramp_common:
 		if ((nextPositionElemCrds.x < 0 ? -nextPositionElemCrds.x : nextPositionElemCrds.x) < 0x78) {
 			pl_i = 3;
 			g_cursurfacekindvalue = surfType;
-			if (road_num != -1 || locElemCrds.z < 0 || absLocalCrds.x < 0x78) break;
-			wall_wallelement = 0x2a;
+			if (wall != -1 || locElemCrds.z < 0 || absLocalCrds.x < 0x78) break;
+			wallhgtt = 0x2a;
 			element_min_wall = -12;
-			if (locElemCrds.x < 0) road_num = 0x64;
-			else road_num = 0x65;
+			if (locElemCrds.x < 0) wall = 0x64;
+			else wall = 0x65;
 		} else {
 			if (test_pln == 0 || absLocalCrds.x > 0x78) break;
 			pl_i = 3;
-			if (road_num != -1) break;
+			if (wall != -1) break;
 			wallOrientationState = 0x200;
-			if (locElemCrds.x < 0) road_num = 0x64;
-			else road_num = 0x65;
+			if (locElemCrds.x < 0) wall = 0x64;
+			else wall = 0x65;
 		}
 		break;
 	case 22:
@@ -388,20 +384,20 @@ void getpinfo(struct VECTOR *position, struct VECTOR *nextPosition)
 			pl_i = 2;
 			g_cursurfacekindvalue = surfType;
 			if (test_pln != 0) {
-				if (nextPositionElemCrds.z >= 0x1dc) road_num = 0x67;
-				else if (nextPositionElemCrds.z <= -0x1dc) road_num = 0x68;
+				if (nextPositionElemCrds.z >= 0x1dc) wall = 0x67;
+				else if (nextPositionElemCrds.z <= -0x1dc) wall = 0x68;
 			}
 			if (absLocalCrds.x < 0x78) break;
-			wall_wallelement = 0x2a;
-			if (locElemCrds.x < 0) road_num = 0x64;
-			else road_num = 0x65;
+			wallhgtt = 0x2a;
+			if (locElemCrds.x < 0) wall = 0x64;
+			else wall = 0x65;
 		} else {
 			if (test_pln == 0 || absLocalCrds.x > 0x78) break;
 			pl_i = 2;
-			wall_wallelement = 0x2a;
+			wallhgtt = 0x2a;
 			wallOrientationState = 0x200;
-			if (nextPositionElemCrds.x < 0) road_num = 0x64;
-			else road_num = 0x65;
+			if (nextPositionElemCrds.x < 0) wall = 0x64;
+			else wall = 0x65;
 		}
 		break;
 	case 21:
@@ -414,10 +410,10 @@ void getpinfo(struct VECTOR *position, struct VECTOR *nextPosition)
 		if (turnRadius >= -0x6c && turnRadius <= 0x6c) break;
 		side = (intatan(locElemCrds.x + 0x400, locElemCrds.z + 0x400) & ANGLE_QUADRANT_OFFSET_MASK) * 0x12;
 		localX = 0x11 - (side >> 8);
-		wall_wallelement = 0x2a;
+		wallhgtt = 0x2a;
 		element_min_wall = -12;
-		if (turnRadius < 0) road_num = localX + 0x69;
-		else road_num = localX + 0x7b;
+		if (turnRadius < 0) wall = localX + 0x69;
+		else wall = localX + 0x7b;
 		break;
 	case 24:
 		baseIndex = 0x23;
@@ -432,10 +428,10 @@ void getpinfo(struct VECTOR *position, struct VECTOR *nextPosition)
 		if (absLocalCrds.x > 0x78) break;
 		if (localX == 0 && nextPositionElemCrds.x <= -0x78) {
 			wallOrientationState = 0x200;
-			road_num = 0x64;
+			wall = 0x64;
 		} else if (localX != 0 && nextPositionElemCrds.x >= 0x78) {
 			wallOrientationState = 0x200;
-			road_num = 0x65;
+			wall = 0x65;
 		}
 		g_cursurfacekindvalue = surfType;
 		if (locElemCrds.z < -0x14e) pl_i = baseIndex;
@@ -456,7 +452,7 @@ void getpinfo(struct VECTOR *position, struct VECTOR *nextPosition)
 		pl_i = 6;
 		if (nextPositionElemCrds.x < 0x78) break;
 		wallOrientationState = 0x200;
-		road_num = 0x65;
+		wall = 0x65;
 		break;
 	case 26:
 		turnRadius = inthypot(locElemCrds.x + 0x400, locElemCrds.z + 0x400) - 0x600;
@@ -467,7 +463,7 @@ void getpinfo(struct VECTOR *position, struct VECTOR *nextPosition)
 		g_cursurfacekindvalue = surfType;
 		if (turnRadius <= 0x66) break;
 		wallOrientationState = 0x200;
-		road_num = localX + 0x7b;
+		wall = localX + 0x7b;
 		test_pln = 0;
 		break;
 	case 27:
@@ -536,27 +532,27 @@ loop_base:
 		}
 		if (absLocalCrds.x < 0x78) g_cursurfacekindvalue = surfType;
 		if (locElemCrds.x >= 0x78 && locElemCrds.x <= 0x10e) {
-			wall_wallelement = 0x90;
-			if (nextPositionElemCrds.z <= -0x200) road_num = 0x9a;
-			else if (nextPositionElemCrds.z >= 0x200) road_num = 0x99;
-			else if (nextPositionElemCrds.x <= 0x78) road_num = 0x98;
-			else if (nextPositionElemCrds.x >= 0x10e) road_num = 0x96;
+			wallhgtt = 0x90;
+			if (nextPositionElemCrds.z <= -0x200) wall = 0x9a;
+			else if (nextPositionElemCrds.z >= 0x200) wall = 0x99;
+			else if (nextPositionElemCrds.x <= 0x78) wall = 0x98;
+			else if (nextPositionElemCrds.x >= 0x10e) wall = 0x96;
 			break;
 		}
 		if (locElemCrds.x <= -0x78 && locElemCrds.x >= -0x10e) {
-			wall_wallelement = 0x90;
-			if (nextPositionElemCrds.z <= -0x200) road_num = 0x9a;
-			else if (nextPositionElemCrds.z >= 0x200) road_num = 0x99;
-			else if (nextPositionElemCrds.x >= -0x78) road_num = 0x97;
-			else if (nextPositionElemCrds.x <= -0x10e) road_num = 0x95;
+			wallhgtt = 0x90;
+			if (nextPositionElemCrds.z <= -0x200) wall = 0x9a;
+			else if (nextPositionElemCrds.z >= 0x200) wall = 0x99;
+			else if (nextPositionElemCrds.x >= -0x78) wall = 0x97;
+			else if (nextPositionElemCrds.x <= -0x10e) wall = 0x95;
 		}
 		break;
 	case 29:
 		if ((nextPositionElemCrds.x < 0 ? -nextPositionElemCrds.x : nextPositionElemCrds.x) >= 0x73 &&
 		    absLocalCrds.x <= 0xa4) {
-			wall_wallelement = 0x97;
-			if (nextPositionElemCrds.x > 0) road_num = 0x9f;
-			else road_num = 0xa0;
+			wallhgtt = 0x97;
+			if (nextPositionElemCrds.x > 0) wall = 0x9f;
+			else wall = 0xa0;
 			break;
 		}
 		if (absLocalCrds.x >= 0x73 || position->y - hgthgt >= 0xab) break;
@@ -580,9 +576,9 @@ loop_base:
 		side = 0;
 	pipe_body:
 		if ((nextPositionElemCrds.x < 0 ? -nextPositionElemCrds.x : nextPositionElemCrds.x) >= 0xa4 && absLocalCrds.x <= 0xa4) {
-			wall_wallelement = 0x97;
-			if (nextPositionElemCrds.x > 0) road_num = 0x9b;
-			else road_num = 0x9c;
+			wallhgtt = 0x97;
+			if (nextPositionElemCrds.x > 0) wall = 0x9b;
+			else wall = 0x9c;
 			break;
 		}
 		if (absLocalCrds.x >= 0xa4) break;
@@ -592,8 +588,8 @@ loop_base:
 		else localX = 0;
 		if (side && !localX && absLocalCrds.x <= 0x54 && absLocalCrds.z <= 0x4b) {
 			pl_i = 0x45;
-			if (nextPositionElemCrds.z <= -0x4b) road_num = 0x9d;
-			else if (nextPositionElemCrds.z >= 0x4b) road_num = 0x9e;
+			if (nextPositionElemCrds.z <= -0x4b) wall = 0x9d;
+			else if (nextPositionElemCrds.z >= 0x4b) wall = 0x9e;
 		} else if (position->y - hgthgt > 0x58 && !localX) {
 			if (locElemCrds.x < 0) pl_i = 0x3c;
 			else pl_i = 0x42;
@@ -642,9 +638,9 @@ loop_base:
 		if (side != 0 && corkLR_negZBound[side] < locElemCrds.z && corkLR_posZBound[side] > locElemCrds.z)
 			pl_i = side + 0x39;
 		if (pl_i == 0 && absLocalCrds.z < 0x200) {
-			road_num = 0xb9;
+			wall = 0xb9;
 			g_corkscrew_type_flag = 1;
-			wall_wallelement = 0x75;
+			wallhgtt = 0x75;
 		}
 		break;
 	case 32:
@@ -667,9 +663,9 @@ loop_base:
 			break;
 		}
 		if (locElemCrds.z > 0 && position->y - hgthgt > 0x15e && localX < 0x2b4 && localX > 0x14c) {
-			wall_wallelement = 0x2a;
+			wallhgtt = 0x2a;
 			element_min_wall = -12;
-			road_num = (localX > 0x200 ? wallHi : wallIx) + 0x18;
+			wall = (localX > 0x200 ? wallHi : wallIx) + 0x18;
 			g_cursurfacekindvalue = surfType;
 			pl_i = side + 0x19;
 			test_pln = 0;
@@ -681,25 +677,25 @@ loop_base:
 		pl_i = side + step + 1;
 		g_cursurfacekindvalue = surfType;
 		test_pln = 0;
-		wall_wallelement = 0x2a;
+		wallhgtt = 0x2a;
 		element_min_wall = -12;
-		if (turnRadius - 0x200 > 0x5a) road_num = wallHi + step;
-		else if (turnRadius - 0x200 < -0x5a) road_num = wallIx + step;
+		if (turnRadius - 0x200 > 0x5a) wall = wallHi + step;
+		else if (turnRadius - 0x200 < -0x5a) wall = wallIx + step;
 		break;
 	case 34:
 		if (absLocalCrds.x < 0x78) g_cursurfacekindvalue = surfType;
 		if (locElemCrds.x >= 0x17 && locElemCrds.x <= 0x61 && locElemCrds.z > -0x10f && locElemCrds.z < -0xf1) {
-			wall_wallelement = 0x2a;
-			if (nextPositionElemCrds.z < -0x10f) road_num = 0x91;
-			else if (nextPositionElemCrds.z > -0xf1) road_num = 0x92;
-			else if (nextPositionElemCrds.x < 0x17) road_num = 0x94;
-			else if (nextPositionElemCrds.x > 0x61) road_num = 0x93;
+			wallhgtt = 0x2a;
+			if (nextPositionElemCrds.z < -0x10f) wall = 0x91;
+			else if (nextPositionElemCrds.z > -0xf1) wall = 0x92;
+			else if (nextPositionElemCrds.x < 0x17) wall = 0x94;
+			else if (nextPositionElemCrds.x > 0x61) wall = 0x93;
 		} else if (locElemCrds.x <= -0x17 && locElemCrds.x >= -0x61 && locElemCrds.z < 0x10f && locElemCrds.z > 0xf1) {
-			wall_wallelement = 0x2a;
-			if (nextPositionElemCrds.z > 0x10f) road_num = 0x8d;
-			else if (nextPositionElemCrds.z < 0xf1) road_num = 0x8e;
-			else if (nextPositionElemCrds.x > -0x17) road_num = 0x8f;
-			else if (nextPositionElemCrds.x < -0x61) road_num = 0x90;
+			wallhgtt = 0x2a;
+			if (nextPositionElemCrds.z > 0x10f) wall = 0x8d;
+			else if (nextPositionElemCrds.z < 0xf1) wall = 0x8e;
+			else if (nextPositionElemCrds.x > -0x17) wall = 0x8f;
+			else if (nextPositionElemCrds.x < -0x61) wall = 0x90;
 		}
 		break;
 	case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43:
@@ -709,51 +705,51 @@ loop_base:
 		break;
 	case 65:
 		if (absLocalCrds.x > 0x96 || absLocalCrds.z > 0x96) break;
-		wall_wallelement = 0x1a9;
-		if (nextPositionElemCrds.z <= -0x96) road_num = 0xa1;
-		else if (nextPositionElemCrds.z >= 0x96) road_num = 0xa2;
-		else if (nextPositionElemCrds.x >= 0x96) road_num = 0xa3;
-		else if (nextPositionElemCrds.x <= -0x96) road_num = 0xa4;
+		wallhgtt = 0x1a9;
+		if (nextPositionElemCrds.z <= -0x96) wall = 0xa1;
+		else if (nextPositionElemCrds.z >= 0x96) wall = 0xa2;
+		else if (nextPositionElemCrds.x >= 0x96) wall = 0xa3;
+		else if (nextPositionElemCrds.x <= -0x96) wall = 0xa4;
 		break;
 	case 66:
 		if (locElemCrds.x < -0xc8 || locElemCrds.x > 0x104 || absLocalCrds.z > 0x50) break;
-		wall_wallelement = 0xe6;
-		if (nextPositionElemCrds.z <= -0x50) road_num = 0xa5;
-		else if (nextPositionElemCrds.z >= 0x50) road_num = 0xa8;
-		else if (nextPositionElemCrds.x <= -0xc8) road_num = 0xa6;
-		else if (nextPositionElemCrds.x >= 0x104) road_num = 0xa7;
+		wallhgtt = 0xe6;
+		if (nextPositionElemCrds.z <= -0x50) wall = 0xa5;
+		else if (nextPositionElemCrds.z >= 0x50) wall = 0xa8;
+		else if (nextPositionElemCrds.x <= -0xc8) wall = 0xa6;
+		else if (nextPositionElemCrds.x >= 0x104) wall = 0xa7;
 		break;
 	case 67:
 		if (absLocalCrds.x > 0xb4 || absLocalCrds.z > 0x64) break;
-		wall_wallelement = 0xf8;
-		if (nextPositionElemCrds.z <= -0x64) road_num = 0xa9;
-		else if (nextPositionElemCrds.z >= 0x64) road_num = 0xac;
-		else if (nextPositionElemCrds.x <= -0xb4) road_num = 0xab;
-		else if (nextPositionElemCrds.x >= 0xb4) road_num = 0xaa;
+		wallhgtt = 0xf8;
+		if (nextPositionElemCrds.z <= -0x64) wall = 0xa9;
+		else if (nextPositionElemCrds.z >= 0x64) wall = 0xac;
+		else if (nextPositionElemCrds.x <= -0xb4) wall = 0xab;
+		else if (nextPositionElemCrds.x >= 0xb4) wall = 0xaa;
 		break;
 	case 68:
 		if (absLocalCrds.x > 0xc8 || absLocalCrds.z > 0xc8) break;
-		wall_wallelement = 0x226;
-		if (nextPositionElemCrds.z <= -0xc8) road_num = 0xad;
-		else if (nextPositionElemCrds.z >= 0xc8) road_num = 0xae;
-		else if (nextPositionElemCrds.x <= -0xc8) road_num = 0xaf;
-		else if (nextPositionElemCrds.x >= 0xc8) road_num = 0xb0;
+		wallhgtt = 0x226;
+		if (nextPositionElemCrds.z <= -0xc8) wall = 0xad;
+		else if (nextPositionElemCrds.z >= 0xc8) wall = 0xae;
+		else if (nextPositionElemCrds.x <= -0xc8) wall = 0xaf;
+		else if (nextPositionElemCrds.x >= 0xc8) wall = 0xb0;
 		break;
 	case 69:
 		if (absLocalCrds.x > 0x72 || absLocalCrds.z > 0x72) break;
-		wall_wallelement = 0x1ef;
-		if (nextPositionElemCrds.z <= -0x72) road_num = 0xb4;
-		else if (nextPositionElemCrds.z >= 0x72) road_num = 0xb2;
-		else if (nextPositionElemCrds.x <= -0x72) road_num = 0xb1;
-		else if (nextPositionElemCrds.x >= 0x72) road_num = 0xb3;
+		wallhgtt = 0x1ef;
+		if (nextPositionElemCrds.z <= -0x72) wall = 0xb4;
+		else if (nextPositionElemCrds.z >= 0x72) wall = 0xb2;
+		else if (nextPositionElemCrds.x <= -0x72) wall = 0xb1;
+		else if (nextPositionElemCrds.x >= 0x72) wall = 0xb3;
 		break;
 	case 70:
 		if (locElemCrds.x < -0xaa || locElemCrds.x > 0x104 || absLocalCrds.z > 0x6e) break;
-		wall_wallelement = 0xe6;
-		if (nextPositionElemCrds.z <= -0x6e) road_num = 0xb5;
-		else if (nextPositionElemCrds.z >= 0x6e) road_num = 0xb8;
-		else if (nextPositionElemCrds.x <= -0xaa) road_num = 0xb7;
-		else if (nextPositionElemCrds.x >= 0x104) road_num = 0xb6;
+		wallhgtt = 0xe6;
+		if (nextPositionElemCrds.z <= -0x6e) wall = 0xb5;
+		else if (nextPositionElemCrds.z >= 0x6e) wall = 0xb8;
+		else if (nextPositionElemCrds.x <= -0xaa) wall = 0xb7;
+		else if (nextPositionElemCrds.x >= 0x104) wall = 0xb6;
 		break;
 	case 71: case 72: case 73: case 74:
 		break;
@@ -819,24 +815,24 @@ select_plan:
 	else
 		hgthgt += 2;
 
-	if (road_num < 0) return;
-	wall_facingang = (-wallrecrecord[road_num].orientation + elementAngle + wallOrientationState) & FAST_TRIG_ANGLE_MASK;
+	if (wall < 0) return;
+	wall_facingang = (-wallrecrecord[wall].orientation + elementAngle + wallOrientationState) & FAST_TRIG_ANGLE_MASK;
 	switch (elementAngle) {
 	case 0:
-		wallanchor_x = wallrecrecord[road_num].x;
-		wallanchor_z = wallrecrecord[road_num].z;
+		wallanchor_x = wallrecrecord[wall].x;
+		wallanchor_z = wallrecrecord[wall].z;
 		break;
 	case 0x300:
-		wallanchor_x = -wallrecrecord[road_num].z;
-		wallanchor_z = wallrecrecord[road_num].x;
+		wallanchor_x = -wallrecrecord[wall].z;
+		wallanchor_z = wallrecrecord[wall].x;
 		break;
 	case 0x200:
-		wallanchor_x = -wallrecrecord[road_num].x;
-		wallanchor_z = -wallrecrecord[road_num].z;
+		wallanchor_x = -wallrecrecord[wall].x;
+		wallanchor_z = -wallrecrecord[wall].z;
 		break;
 	case 0x100:
-		wallanchor_x = wallrecrecord[road_num].z;
-		wallanchor_z = -wallrecrecord[road_num].x;
+		wallanchor_x = wallrecrecord[wall].z;
+		wallanchor_z = -wallrecrecord[wall].x;
 		break;
 	}
 	wallanchor_x += x_course_part;
@@ -864,27 +860,27 @@ I16 getwpinfo(I16 column, I16 row, struct VECTOR *vertices) {
         switch (tileElement) {
         case 0xfd:
             tileElement = td14tb[column + lnoffsets[row - 1] - 1];
-            if (trklst[tileElement].ss_multiTileFlag & 1) centerRow = r_zp[row + 1];
-            if (trklst[tileElement].ss_multiTileFlag & 2) centerX = xcols[column];
+            if (objtypes[tileElement].ss_multiTileFlag & 1) centerRow = r_zp[row + 1];
+            if (objtypes[tileElement].ss_multiTileFlag & 2) centerX = xcols[column];
             break;
         case 0xfe:
             tileElement = td14tb[column + lnoffsets[row - 1]];
-            if (trklst[tileElement].ss_multiTileFlag & 1) centerRow = r_zp[row + 1];
-            if (trklst[tileElement].ss_multiTileFlag & 2) centerX = xcols[column + 1];
+            if (objtypes[tileElement].ss_multiTileFlag & 1) centerRow = r_zp[row + 1];
+            if (objtypes[tileElement].ss_multiTileFlag & 2) centerX = xcols[column + 1];
             break;
         case 0xff:
             tileElement = td14tb[column + lnoffsets[row] - 1];
-            if (trklst[tileElement].ss_multiTileFlag & 1) centerRow = r_zp[row];
-            if (trklst[tileElement].ss_multiTileFlag & 2) centerX = xcols[column];
+            if (objtypes[tileElement].ss_multiTileFlag & 1) centerRow = r_zp[row];
+            if (objtypes[tileElement].ss_multiTileFlag & 2) centerX = xcols[column];
             break;
         }
-    } else if (trklst[tileElement].ss_multiTileFlag != 0) {
-        if (trklst[tileElement].ss_multiTileFlag & 1) centerRow = r_zp[row];
-        if (trklst[tileElement].ss_multiTileFlag & 2) centerX = xcols[column + 1];
+    } else if (objtypes[tileElement].ss_multiTileFlag != 0) {
+        if (objtypes[tileElement].ss_multiTileFlag & 1) centerRow = r_zp[row];
+        if (objtypes[tileElement].ss_multiTileFlag & 2) centerX = xcols[column + 1];
     }
 
     numPoints = 0;
-    switch (trklst[tileElement].ss_physicalModel) {
+    switch (objtypes[tileElement].ss_physicalModel) {
     case 0x23:
         numPoints = 2;
         templatePoints = shape_template_points_c;
@@ -919,7 +915,7 @@ I16 getwpinfo(I16 column, I16 row, struct VECTOR *vertices) {
     terrainIndex = td15p_9[column + gterrtrk[row]];
     if (terrainIndex == 6) height = terheight[1];
     else height = 0;
-    rotationY = trklst[tileElement].ss_rotY;
+    rotationY = objtypes[tileElement].ss_rotY;
 
     for (point = 0; point < numPoints; point++) {
         switch (rotationY) {
@@ -996,7 +992,7 @@ void init_3dcars(I8 arg_playercarid[], I8 arg_opponentcarid[]) {
 	makeobjdef(locate_shape_fatal(pl_carres_3d, aCar0.entry[0]), &g_shapes3d[SHAPE_PLAYER_BODY]);
 	makeobjdef(locate_shape_fatal(pl_carres_3d, aCar0.entry[1]), &g_shapes3d[SHAPE_PLAYER_WHEELS]);
 
-	vertices = &(g_shapes3d[SHAPE_PLAYER_WHEELS].shape3d_verts[SHAPE_WHEEL_VERTEX_START]);
+	vertices = &(g_shapes3d[SHAPE_PLAYER_WHEELS].verts[SHAPE_WHEEL_VERTEX_START]);
 	pos_pt.z = vertices[0].z;
 	pos_pt.x = (vertices[3].x + vertices[0].x)>> 1;
 	ancv2.z = vertices[6].z;
@@ -1043,7 +1039,7 @@ void init_3dcars(I8 arg_playercarid[], I8 arg_opponentcarid[]) {
 		makeobjdef(locate_shape_fatal(carcopyresourceptr, aCar0.entry[8]), &g_shapes3d[SHAPE_OPPONENT_BODY]);
 		makeobjdef(locate_shape_fatal(carcopyresourceptr, aCar0.entry[9]), &g_shapes3d[SHAPE_OPPONENT_WHEELS]);
 
-		vertices = &(g_shapes3d[SHAPE_OPPONENT_WHEELS].shape3d_verts[SHAPE_WHEEL_VERTEX_START]);
+		vertices = &(g_shapes3d[SHAPE_OPPONENT_WHEELS].verts[SHAPE_WHEEL_VERTEX_START]);
 		ctrmesh.z = vertices[0].z;
 		ctrmesh.x = (vertices[3].x + vertices[0].x)>> 1;
 		g_op_carvector2.z = vertices[6].z;
@@ -1076,10 +1072,10 @@ void init_3dcars(I8 arg_playercarid[], I8 arg_opponentcarid[]) {
 void remove_3dcars(void)
 {
     if (carcopyresourceptr != 0) {
-        settires(&g_shapes3d[SHAPE_OPPONENT_WHEELS].shape3d_verts[SHAPE_WHEEL_VERTEX_START], 0, car_wheel_offsets, buf_obase, veco, (I16S *)&ctrmesh);
+        settires(&g_shapes3d[SHAPE_OPPONENT_WHEELS].verts[SHAPE_WHEEL_VERTEX_START], 0, car_wheel_offsets, buf_obase, veco, (I16S *)&ctrmesh);
         purgememory(carcopyresourceptr);
     }
-    settires(&g_shapes3d[SHAPE_PLAYER_WHEELS].shape3d_verts[SHAPE_WHEEL_VERTEX_START], 0, car_wheel_offsets, ywhlang, pts_set, (I16S *)&pos_pt);
+    settires(&g_shapes3d[SHAPE_PLAYER_WHEELS].verts[SHAPE_WHEEL_VERTEX_START], 0, car_wheel_offsets, ywhlang, pts_set, (I16S *)&pos_pt);
     freememory(pl_carres_3d);
 }
 
@@ -1461,7 +1457,7 @@ I16 compiletrack(void)
       goto error;
     }
     matches = 0;
-    objInfo = trklst[object].ss_trkObjInfoPtr;
+    objInfo = objtypes[object].ss_trkObjInfoPtr;
     if (objInfo != 0)
     {
       for (i = 0; i < objInfo->noOfBlocks; i++)
@@ -1620,7 +1616,7 @@ I16 compiletrack(void)
   tdfrompathrow22[g_trackpiecescounter] = y;
   td_18_ref[g_trackpiecescounter] = (connStat << 4) + sub;
   road_trk[g_trackpiecescounter] = object;
-  objInfo = trklst[object].ss_trkObjInfoPtr;
+  objInfo = objtypes[object].ss_trkObjInfoPtr;
   blk = objInfo + sub;
   arrow = blk->opponent3;
   if (arrow == 0)
@@ -1629,10 +1625,10 @@ I16 compiletrack(void)
   } else {
     if (arrow != (-1) && runLength > 3 && g_road_piece_id != 0x30)
     {
-      objInfo = trklst[object].ss_trkObjInfoPtr;
+      objInfo = objtypes[object].ss_trkObjInfoPtr;
       blk = objInfo + sub;
       arrow = blk->opponent3;
-      objInfo = trklst[prev_elem].ss_trkObjInfoPtr;
+      objInfo = objtypes[prev_elem].ss_trkObjInfoPtr;
       blk = objInfo + prevBlock;
       if (prev_reversed_dir != 0)
       {
@@ -1681,8 +1677,8 @@ I16 compiletrack(void)
       if (td15p_9[gterrtrk[oldRow] + oldX] == 6)
         cur_pos.y += 0x1c2;
       ((struct VECTOR far *)trksign)[g_road_piece_id].y = cur_pos.y;
-      ((struct VECTOR far *)trksign)[g_road_piece_id].z = ((trklst[prev_elem].ss_multiTileFlag & 1) ? (r_zp[oldRow]) : (row_ctr_zs[oldRow])) + cur_pos.z;
-      ((struct VECTOR far *)trksign)[g_road_piece_id].x = ((trklst[prev_elem].ss_multiTileFlag & 2) ? (xcols[oldX + 1]) : (trackctrpos2[oldX])) + cur_pos.x;
+      ((struct VECTOR far *)trksign)[g_road_piece_id].z = ((objtypes[prev_elem].ss_multiTileFlag & 1) ? (r_zp[oldRow]) : (row_ctr_zs[oldRow])) + cur_pos.z;
+      ((struct VECTOR far *)trksign)[g_road_piece_id].x = ((objtypes[prev_elem].ss_multiTileFlag & 2) ? (xcols[oldX + 1]) : (trackctrpos2[oldX])) + cur_pos.x;
       td19hdl[lnoffsets[oldRow] + oldX] = g_road_piece_id;
       g_road_piece_id++;
     }
@@ -1694,7 +1690,7 @@ I16 compiletrack(void)
     goto error;
   }
 
-  objInfo = trklst[object].ss_trkObjInfoPtr;
+  objInfo = objtypes[object].ss_trkObjInfoPtr;
   blk = objInfo + sub;
   if (connStat != 0)
   {
@@ -1790,7 +1786,7 @@ I16 compiletrack(void)
       elem_idx = road_trk[sampleIdx];
       sub = td_18_ref[sampleIdx] & 0x0f;
       conn = td_18_ref[sampleIdx] & 0x10;
-      blk = trklst[elem_idx].ss_trkObjInfoPtr;
+      blk = objtypes[elem_idx].ss_trkObjInfoPtr;
       if (conn != 0 && blk[sub].cameraOverlay.dataPointer != 0)
         camData = (struct VECTOR *) blk[sub].cameraOverlay.dataPointer;
       else
@@ -1824,11 +1820,11 @@ I16 compiletrack(void)
         trackdat7[j] = 0;
       td6_ptr_b[j] = 0;
       trkptrpath[j].y = trackdat7[j] + cur_pos.y;
-      if (trklst[elem_idx].ss_multiTileFlag & 1)
+      if (objtypes[elem_idx].ss_multiTileFlag & 1)
         trkptrpath[j].z = r_zp[y] + cur_pos.z;
       else
         trkptrpath[j].z = row_ctr_zs[y] + cur_pos.z;
-      trkptrpath[j].x = ((trklst[elem_idx].ss_multiTileFlag & 2) ? (xcols[cur_col + 1]) : (trackctrpos2[cur_col])) + cur_pos.x;
+      trkptrpath[j].x = ((objtypes[elem_idx].ss_multiTileFlag & 2) ? (xcols[cur_col + 1]) : (trackctrpos2[cur_col])) + cur_pos.x;
       j++;
     }
   }

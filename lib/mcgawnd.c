@@ -2,11 +2,7 @@
 #include "input.h"
 /* Create the 320 by 200 window sprite and prepare the two MCGA window draw paths. */
 struct SHAPE2D;
-/* Local view: SPRITE; thirteen-word suffix differs from the shared fields and near line-offset pointer. */
-struct SPRITE {
-    struct SHAPE2D FAR *sprite_bitmapptr;
-    U16S sprite_words[13];
-};
+#include "sprite.h"
 #include "video.h"
 
 struct SPRITE far *mcgawnd_window_sprite;

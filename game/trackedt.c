@@ -12,23 +12,8 @@
 #define TERRAIN_SHAPE_COUNT 19
 #define ROAD_TILE_SHAPE_COUNT 4
 
-/* Local view: SHAPE2D; struct.count is 8; another unit uses 6. */
-struct SHAPE2D {
-    I16 s2d_width;
-    I16 s2d_height;
-    unsigned s2d_hotspot_x;
-    unsigned s2d_hotspot_y;
-    unsigned s2d_pos_x;
-    unsigned s2d_pos_y;
-    U8  s2d_plane_color0;
-    U8  s2d_plane_color1_bg;
-};
-/* Local view: SPRITE; struct.count is 3; another unit uses 2. */
-struct SPRITE {
-    struct SHAPE2D far *sprite_bitmapptr;
-    U16S  sprite_unk1;
-    U16S  sprite_unk2;
-};
+#include "shp2rec.h"
+#include "sprite.h"
 #include "trkobj.h"
 
 #include "gamerec.h"
@@ -234,7 +219,7 @@ nextFrame:
             objectHeight = 1;
             tileSize = 0;
             if (activeGroup != UI_EDITOR_PALETTE_TERRAIN) {
-                switch (trklst[selectedPiece].ss_multiTileFlag) {
+                switch (objtypes[selectedPiece].ss_multiTileFlag) {
                 case 1:
                     objectHeight = 2;
                     tileSize = 1;
@@ -466,9 +451,9 @@ nextFrame:
                     destPosX = (msecoordx - TRACK_EDITOR_CELL_ORIGIN_X) / TRACK_EDITOR_CELL_PIXELS;
                     destPosY = (pos_y_ms - TRACK_EDITOR_CELL_ORIGIN_Y) / TRACK_EDITOR_CELL_PIXELS;
                     if (activeGroup != UI_EDITOR_PALETTE_TERRAIN) {
-                        if (destPosY == 10 && (trklst[selectedPiece].ss_multiTileFlag & 1))
+                        if (destPosY == 10 && (objtypes[selectedPiece].ss_multiTileFlag & 1))
                             --destPosY;
-                        if (destPosX == 11 && (trklst[selectedPiece].ss_multiTileFlag & 2))
+                        if (destPosX == 11 && (objtypes[selectedPiece].ss_multiTileFlag & 2))
                             --destPosX;
                     }
                     destPosX += originX;
@@ -573,7 +558,7 @@ paletteClick:
             break;
         case 'c':
         case 'C':
-            j = (I8)(I8)compiletrack();
+            j = (I8)compiletrack();
             messagebox(1, 1, getresl(teditData, aEokenseieemseedewwefuenpestej + j * 3),
                 -1, -1, performGraphColor, 0, 0);
             if (j > 1) {
@@ -597,10 +582,10 @@ paletteClick:
                 if (selRow[1] < TRACK_PALETTE_GRID_SIDE) {
                     selectedPiece = palette_piece_layout[selRow[1] * TRACK_PALETTE_GRID_SIDE + activeGroup * TRACK_PALETTE_PAGE_CELL_COUNT + selectCol[1]];
                     if (activeGroup != UI_EDITOR_PALETTE_TERRAIN) {
-                        if ((trklst[selectedPiece].ss_multiTileFlag & 1) &&
+                        if ((objtypes[selectedPiece].ss_multiTileFlag & 1) &&
                                 selRow[0] - viewTop == UI_EDITOR_PREVIEW_LAST_ROW)
                             --selRow[0];
-                        if ((trklst[selectedPiece].ss_multiTileFlag & 2) &&
+                        if ((objtypes[selectedPiece].ss_multiTileFlag & 2) &&
                                 selectCol[0] - originX == UI_EDITOR_PREVIEW_LAST_COLUMN)
                             --selectCol[0];
                     }
@@ -711,8 +696,8 @@ save:
                 mapDirty = 1;
                 pathFlag = 1;
                 ++mapChanged;
-            } else if (!((trklst[selectedPiece].ss_multiTileFlag & 1) && selRow[0] > 28) &&
-                    !((trklst[selectedPiece].ss_multiTileFlag & 2) && selectCol[0] > 28)) {
+            } else if (!((objtypes[selectedPiece].ss_multiTileFlag & 1) && selRow[0] > 28) &&
+                    !((objtypes[selectedPiece].ss_multiTileFlag & 2) && selectCol[0] > 28)) {
                 if (selectCol[0] == lastPutCol && selRow[0] == droppedPosY) {
                     tmpShape = selectedPiece;
                     selectedPiece = oldCell;
@@ -729,7 +714,7 @@ save:
                 mapDirty = 1;
                 pathFlag = 1;
                 ++mapChanged;
-                switch (trklst[selectedPiece].ss_multiTileFlag) {
+                switch (objtypes[selectedPiece].ss_multiTileFlag) {
                 case 1:
                     td14tb[lnoffsets[droppedPosY + 1] + lastPutCol] = TRACK_TILE_CONTINUE_DOWN;
                     break;
@@ -858,7 +843,7 @@ void drawpiecebox(U8  mode)
             } else if (stateId < TRACK_ELEMENT_SPECIAL_BASE) {
                 movfxya(terrain_tile_shapes[0], TRACK_EDITOR_GRID_X_ORIGIN + (row << TRACK_EDITOR_CELL_SHIFT),
                     TRACK_EDITOR_GRID_Y_ORIGIN + (iconIndex << TRACK_EDITOR_CELL_SHIFT));
-                switch (trklst[stateId].ss_multiTileFlag) {
+                switch (objtypes[stateId].ss_multiTileFlag) {
                 case 1:
                     movfxya(terrain_tile_shapes[0], TRACK_EDITOR_GRID_X_ORIGIN + (row << TRACK_EDITOR_CELL_SHIFT),
                         TRACK_EDITOR_GRID_Y_ORIGIN + TRACK_EDITOR_CELL_PIXELS + (iconIndex << TRACK_EDITOR_CELL_SHIFT));
@@ -940,7 +925,7 @@ void drawtrackbox(U8  rowBase, U8  columnBase, U8  *lastElement, U8  *lastTerrai
                     lastElement[mapIndex] = tileId;
                     lastTerrain[mapIndex] = surface;
                     movfxya(terrain_tile_shapes[surface], (columnIndex << TRACK_EDITOR_CELL_SHIFT) + TRACK_EDITOR_CELL_ORIGIN_X, (mapRow << TRACK_EDITOR_CELL_SHIFT) + TRACK_EDITOR_CELL_ORIGIN_Y);
-                    switch (trklst[tileId].ss_multiTileFlag) {
+                    switch (objtypes[tileId].ss_multiTileFlag) {
                     case 0:
                         andfxya(piece_mask_shapes[tileId], (columnIndex << TRACK_EDITOR_CELL_SHIFT) + TRACK_EDITOR_CELL_ORIGIN_X, (mapRow << TRACK_EDITOR_CELL_SHIFT) + TRACK_EDITOR_CELL_ORIGIN_Y);
                         orfxya(piece_fill_shapes[tileId], (columnIndex << TRACK_EDITOR_CELL_SHIFT) + TRACK_EDITOR_CELL_ORIGIN_X, (mapRow << TRACK_EDITOR_CELL_SHIFT) + TRACK_EDITOR_CELL_ORIGIN_Y);
@@ -1044,7 +1029,7 @@ void trackoverlapcheck(void)
                     if (used[lnoffsets[rowIdx] + x] == 0)
                         td14tb[lnoffsets[rowIdx] + x] = 0;
                 } else {
-                    switch (trklst[element].ss_multiTileFlag) {
+                    switch (objtypes[element].ss_multiTileFlag) {
                     case 1:
                         if (used[lnoffsets[rowIdx + 1] + x] != 0)
                             td14tb[lnoffsets[rowIdx] + x] = 0;

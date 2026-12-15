@@ -49,7 +49,7 @@ class Sdl3TrackInfoLayoutTests(unittest.TestCase):
         historical = (ROOT / "game" / "trkconst.c").read_text(
             encoding="latin-1")
         info = initialized_array(historical, "struct track_object_info shapeinfos[120]")
-        tracks = initialized_array(historical, "struct TRACKOBJECT trklst[215]")
+        tracks = initialized_array(historical, "struct TRACKOBJECT objtypes[215]")
         tracks = re.sub(r"&shapeinfos\[([^]]+)\]",
                         r"(struct TRKOBJINFO *)&shapeinfos[\1]", tracks)
         camera_data = initialized_array(historical, "unsigned char shapedata42_10[1236]")

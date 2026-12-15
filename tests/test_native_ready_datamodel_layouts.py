@@ -32,7 +32,7 @@ class Layouts(unittest.TestCase):
     def test_semantically_distinct_views(self):
         state = self.records["GAMESTATE"]
         sources = {row["source"]: row for row in [state["canonical"]] + state["other_views"]}
-        for source in ("game/carsim.c", "game/frontend.c", "game/render.c", "game/trkscene.c"):
+        for source in ("game/carsim.c", "game/frontend.c", "game/render.c", "include/gamestat.h"):
             view = {r["name"]: r for r in sources[source]["fields"]}
             self.assertEqual(view["game_inputmode"]["offset"], 0x3F5)
         for source, width in (("game/carsim.c", 2), ("game/render.c", 1)):
@@ -132,7 +132,7 @@ class LockedMachine(unittest.TestCase):
         expected_drag = struct.pack("<64h", *((coefficient * i * i) >> 9 for i in range(64)))
         for mode, name, tuning, drag, text in (
             (0, b"gnam", "simdp7", "track04_plyraero", "textstr"),
-            (1, b"gsna", "ophys_7", "trackdata_05_opp_aerotbl", "g_gsnashape_data"),
+            (1, b"gsna", "ophys_7", "trackdata_05_opp_aerotbl", "scarname"),
         ):
             with self.subTest(mode=mode):
                 payload = bytes(data) + b"P\0"

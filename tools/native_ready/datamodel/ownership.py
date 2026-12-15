@@ -101,12 +101,12 @@ for name in ("road_trk", "td_18_ref", "td19hdl", "tdfrompathrow22", "g_column_of
              "g_trackpiecescounter", "g_td01_track_filecpy", "trackdata_penalty_related", "trksign"):
     REVIEW[name] = ("track_resources", True, False, "compiled_track_identity", False, True,
                     "frontend assigns arena slots; track compiler supplies values", "track rebuild")
-for name in ("wallrecrecord", "g_planlist", "terheight", "trklst"):
+for name in ("wallrecrecord", "g_planlist", "terheight", "objtypes"):
     REVIEW[name] = ("track_resources", True, False, "asset_build_identity", False, False, None, None)
 for name in ("td3", "st_hdg", "idxtrk", "tagtrk", "g_hillf"):
     REVIEW[name] = ("track_resources", True, False, "active_track_and_start", False, True,
                     "track/opponent or logo setup", None)
-for name in ("nextpos_normalip", "pl_i", "plncurrptr", "road_num", "element_min_wall", "wall_wallelement",
+for name in ("nextpos_normalip", "pl_i", "plncurrptr", "wall", "element_min_wall", "wallhgtt",
              "g_cursurfacekindvalue", "test_pln", "hgthgt", "x_course_part", "road_elem_ctrz"):
     REVIEW[name] = ("temporary_scratch", True, False, "recompute_query", True, True,
                     "getpinfo or movecar fills query result", "each relevant collision query")

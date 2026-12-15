@@ -33,7 +33,7 @@ VERIFIED_SOURCE — `game/race.c:gameint,moveeverything,mousesteer,run_game`, `m
 2. While frame ≠ tmr2, read replay[frame]. A nonzero byte sets inputmode=1. At frame mod I = 0 save RNG then copy core to checkpoint[frame/I]. Increment unsigned frame. For active end delay increment elapsed if below limit. On equality with sigframe=0, extend limit by one if player flag=1 and Wv≠0, otherwise set sigframe in playmode 0.
 3. For nonzero inputmode, decrement nonzero penalty display counter and reset player audio to 1. A terminal player clears guidance and forces brake input 2. At Wv=0 clear audio, and return from player update if V and all fall steps are zero.
 4. Player runs engine(0), steering, handling(**1**), mover(0). Add resulting Wv to speed sum, including after early mover return. Process player route, guidance, penalties and finish.
-5. If enabled, opponent reads the updated player, chooses controls, runs engine(1), handling(**0**), mover(1), then bearing and finish. The handling parameter named isOpponent selects the detailed **player** branch when nonzero. Contacts, crashes and the shared top speed are order dependent.
+5. If enabled, opponent reads the updated player, chooses controls, runs engine(1), handling(**0**), mover(1), then bearing and finish. The handling parameter isPlayer selects the detailed **player** branch when nonzero. Contacts, crashes and the shared top speed are order dependent.
 6. Move chase cameras, update active debris including newly spawned fragments, then update sounds. No integration between calls.
 7. For zero inputmode skip steps 3–6. In playmode 1 only, update sounds first. If g_rpl_init nonzero, increase gate by 8 while below 450. Change phase 1 to 2 above 384. Phase 2 calls moveplayer(throttle if V<1280 else coast) while start projection >228 W, then moveplayer(brake) while V≠0, else clears phase.
 
@@ -127,7 +127,7 @@ A zero inner angle bypasses Y. Unconstrained plane index −1 uses the predictio
 
 ### Surface and plane selection
 
-VERIFIED_SOURCE — `game/trkscene.c:getpinfo` 57760, `roadupcheck`, `include/matrix.h:PLANE`. Use Q(new) and car_whlWorldCrds1[i] as current and previous W samples. Body probes later use history 2. The second pointer called nextPosition refers to the **older** sample on the first query. Code 4, logical plane j=0, road_num=−1, test_pln=1, wall interval (−1000,−12) and elevation E=0 are defaults. In mode 2 force plane 0, surface 1, no wall and height = Q(new).y.
+VERIFIED_SOURCE — `game/trkscene.c:getpinfo` 57760, `roadupcheck`, `include/matrix.h:PLANE`. Use Q(new) and car_whlWorldCrds1[i] as current and previous W samples. Body probes later use history 2. The second pointer called nextPosition refers to the **older** sample on the first query. Code 4, logical plane j=0, wall=−1, test_pln=1, wall interval (−1000,−12) and elevation E=0 are defaults. In mode 2 force plane 0, surface 1, no wall and height = Q(new).y.
 
 Use X,Z cell indices (x>>10,z>>10), terrain at lnoffsets[Z]+X and road at gterrtrk[Z]+X. Outside 0..29 go to final selection. Terrain 6 sets E=terheight[1], 1 selects water code 5 and 2..5 select 5 for F(cosQ(a),x)+F(sinQ(a),z)<0 with local coordinates and a=(128,−640,−384,−128). Resolve road continuation cells as in handling. Multi-tile bits 1 and 2 shift Z and X origin to the shared boundary. For terrain 7..10 substitute roadupcheck. Rotate both offsets into element coordinates by Y(−elementAngle). Let x,z be these coordinates, x₀,z₀ the previous offsets, y=current Y−E. Road code = max(1,signed byte(surfaceType+1)). The following are the selection equations by physical model. See [collision geometry](collision-model.md) and [track decoding](track-model.md) for template arrays and wall IDs.
 
@@ -300,7 +300,7 @@ VERIFIED_SOURCE — `moveplayer,moveopponent,finishgame` 38374, `game/frontend.c
 
 Modes 1,2,5 stop pending engine audio outside suppressed replay. Set corresponding end frame, set evaluation byte on first player result, then snapshot from speed sum when (didrace&4)=0. A zero total indicates no finish. With opponent present a sole finisher wins, otherwise lower unsigned total wins, tie to player. Forced braking and delay extension are in steps 2–3. The displayed mean and top speed have different sampling points.
 
-VERIFIED_SOURCE — `init_explode,update_crash_debris`, `game/rpmrand.ASM:_myrandom` [G,H]. Fill first free slots (planar step zero) out of 24, count N=min(free,18 for car or 8 for sign). For fragment j starting at zero, origin=mode, shape=(j&3)+(4+4mode for car else 0), relative XYZ=0. Consume three random bytes. Each draw first adds seed[i+1] to seed[i] modulo 256 descending i=4..0, then increments seed[5] carrying toward seed[0], returning seed[0].
+VERIFIED_SOURCE — `init_explode,move_explode`, `game/rpmrand.ASM:_myrandom` [G,H]. Fill first free slots (planar step zero) out of 24, count N=min(free,18 for car or 8 for sign). For fragment j starting at zero, origin=mode, shape=(j&3)+(4+4mode for car else 0), relative XYZ=0. Consume three random bytes. Each draw first adds seed[i+1] to seed[i] modulo 256 descending i=4..0, then increments seed[5] carrying toward seed[0], returning seed[0].
 
 ```text
 rotX=4r1, rotY=4r2

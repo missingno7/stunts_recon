@@ -24,6 +24,16 @@ python tools/context.py load_18e90 --asm
 
 The recorded candidate source paths in the scratch receipts can be submitted again using the `tools/promote.py` commands in [source quality](source-quality.md).
 
+## Round 2
+
+**VERIFIED_SOURCE.** The 69 original category-6 entries received concrete trials with the pinned compiler. These included an existing shared header, earlier and later include positions, explicit shared member access and producer prototype copies. Removing the opaque GAMESTATE tail byte left the tested race OBJ identical. The meaning of the byte remains open.
+
+The current data has 31 category-6 entries. Published rows appear in `resolved_round2`. Current rows retain their source references and trial witnesses. The category-2 placement claims refer to the tested formulations in the cited proof logs. [Round 2 source quality](source-quality.md#round-2)
+
+The mixed `audio_init_chunk` prototypes are category 4. The accepted provider uses a six-slot prefix and the caller uses seven word slots. A legacy-compatible boundary must preserve the slot interpretation while the native API can use a typed set of arguments.
+
+**UNKNOWN.** The accepted last byte of GAMESTATE at offset 0x45F still has no verified purpose. A race compilation check removes the byte without changing the race object. Check every load and save boundary before deciding how a native serializer should write it. An opaque byte is safe for the legacy buffer and allows native work on the known members.
+
 ## Native recommendation
 
 Keep the width, signedness and aliasing behavior in typed interfaces and binary decoders. Use ordinary control flow and local lifetimes outside those contracts. Treat a source alias or layout view as evidence about each consumer and verify the corresponding access before choosing a shared native type.

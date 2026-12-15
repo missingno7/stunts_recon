@@ -36,7 +36,7 @@ CASES = (
     Case("SPRITE", "lib/mcgawnd.c", "sprite.h",
          ('#include "types.h"', '#include "input.h"', '#include "video.h"')),
     Case("SHAPE3D", "game/trkconst.c", "shape3d.h",
-         ('#include "trkobj.h"', '#include "track.h"', 'struct TRACKOBJECT trklst[215]')),
+         ('#include "trkobj.h"', '#include "track.h"', 'struct TRACKOBJECT objtypes[215]')),
     Case("SHAPE2D", "lib/unflipsz.c", "shp2rec.h",
          ('#include "memory.h"', '#include "types.h"', '#include "files.h"')),
     Case("SHAPE2D", "game/uires.c", "shp2rec.h",
@@ -158,6 +158,14 @@ def main():
                 raise ValueError(f"Recipe has unexpected source for {case.tag}")
             raw = path.read_bytes()
             source = decode(raw)
+            code, _ = mask(source)
+            local = re.search(rf"(?m)^[ \t]*struct[ \t]+{case.tag}\s*\{{", code)
+            if not local and f'#include "{case.header}"' in source:
+                row = {"tag": case.tag, "source": case.source, "test": "already-shared",
+                       "header": f"include/{case.header}"}
+                print(case.tag, case.source, "uses", row["header"], flush=True)
+                results.write(json.dumps(row) + "\n")
+                continue
             header = decode((ROOT / "include" / case.header).read_bytes())
             start, end = record_span(header, case.tag)
             before = compile_object(recipe, raw)

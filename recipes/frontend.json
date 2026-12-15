@@ -61,12 +61,12 @@
       "size": 2
     },
     {
-      "name": "_wallanchor_x",
-      "size": 2
+      "name": "_scarname",
+      "size": 5
     },
     {
-      "name": "_g_gsnashape_data",
-      "size": 5
+      "name": "_wallanchor_x",
+      "size": 2
     },
     {
       "name": "_wallanchor_z",
@@ -153,11 +153,11 @@
       "size": 1
     },
     {
-      "name": "_op_eng_sound_id",
+      "name": "_car2handle",
       "size": 2
     },
     {
-      "name": "_g_player_sound_id",
+      "name": "_car1handle",
       "size": 2
     },
     {
@@ -221,7 +221,7 @@
       "size": 2
     },
     {
-      "name": "_road_num",
+      "name": "_wall",
       "size": 2
     },
     {
@@ -329,7 +329,7 @@
       "size": 1
     },
     {
-      "name": "_wall_wallelement",
+      "name": "_wallhgtt",
       "size": 2
     },
     {
@@ -1978,7 +1978,7 @@
       "segment": "UNIT_TEXT",
       "self_relative": false,
       "target": "_gterrtrk",
-      "target_index": 54,
+      "target_index": 55,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -2556,7 +2556,7 @@
       "segment": "UNIT_TEXT",
       "self_relative": false,
       "target": "_audiodrv_atexit",
-      "target_index": 144,
+      "target_index": 143,
       "target_kind": "external",
       "target_method": 2,
       "width": 4
@@ -14430,7 +14430,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_g_gsnashape_data",
+      "frame": "_scarname",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -14438,8 +14438,8 @@
       "offset": 6877,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_g_gsnashape_data",
-      "target_index": 56,
+      "target": "_scarname",
+      "target_index": 54,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -35746,9 +35746,9 @@
       "_initsim",
       "_selectopponent",
       "_mysetseeds",
+      "_scarname",
       "_gterrtrk",
       "_wallanchor_x",
-      "_g_gsnashape_data",
       "_select",
       "_movcf",
       "_initselections",
@@ -35832,11 +35832,11 @@
       "_intro_text_style_e",
       "_g_column_of_trkdata21_pth",
       "_audio_unload",
-      "_op_eng_sound_id",
+      "_car2handle",
       "_mdosexit",
       "_intro_text_style_f",
-      "_g_player_sound_id",
       "_audiodrv_atexit",
+      "_car1handle",
       "_pixel_scales",
       "_g_td08d",
       "_veh_position",
@@ -35884,7 +35884,7 @@
       "_strlen",
       "_drawhighs",
       "_remove_3dpieces",
-      "_road_num",
+      "_wall",
       "_findfirst",
       "_evaluation",
       "_remove_3dcars",
@@ -35978,7 +35978,7 @@
       "_viewyshift",
       "_g_hillf",
       "_gm_playmode",
-      "_wall_wallelement",
+      "_wallhgtt",
       "_trkd23adr",
       "_g_miscfile_ptr",
       "_sndpendingstate",
@@ -36459,8 +36459,8 @@
     },
     {
       "path": "include/audio.h",
-      "sha256": "f55dc9de82a90817d80548e5e356a2f88db3327d87a197bdea0e62fffc2ce056",
-      "size": 16773
+      "sha256": "5d492fa5bb410c347b7e9124931a8a028f33351c97b962b7067f5fe22e11ce47",
+      "size": 16761
     },
     {
       "path": "include/car.h",
@@ -36484,8 +36484,8 @@
     },
     {
       "path": "include/game.h",
-      "sha256": "6ce4537b21870db8e0156b1a498c536db9febecac9d739dc83fbd5cbe360a6a1",
-      "size": 11942
+      "sha256": "2f4464a59f359d49175165956c03709ab00dad4c32fb274349a8a09c34ba181b",
+      "size": 11935
     },
     {
       "path": "include/gamerec.h",
@@ -36559,8 +36559,8 @@
     },
     {
       "path": "include/track.h",
-      "sha256": "a43b5ca2e9051eb9e0ae2f91072571dbf8cb08e15230fd4dfb9ad930bf7caafb",
-      "size": 6944
+      "sha256": "b410053f3c530af4e7bcc0d38712fdb6536f987d685adc9b182e6747dd468b72",
+      "size": 6934
     },
     {
       "path": "include/types.h",
@@ -36569,8 +36569,8 @@
     },
     {
       "path": "include/ui.h",
-      "sha256": "838276f16c4fc56db94d41d46fdc1c05c70b1e4fba756373612e59660cf33995",
-      "size": 14184
+      "sha256": "b925f24a0c7331238b0032f142f3c76cf486c05d7c8c98762cda00680e56e2f5",
+      "size": 14176
     },
     {
       "path": "include/video.h",

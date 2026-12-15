@@ -1802,7 +1802,7 @@
     },
     "186376": {
       "kind": "data",
-      "name": "trklst"
+      "name": "objtypes"
     },
     "189386": {
       "kind": "data",
@@ -2840,7 +2840,7 @@
     },
     "211300": {
       "kind": "data",
-      "name": "g_player_sound_id"
+      "name": "car1handle"
     },
     "211302": {
       "kind": "data",
@@ -2848,7 +2848,7 @@
     },
     "211303": {
       "kind": "data",
-      "name": "g_gsnashape_data"
+      "name": "scarname"
     },
     "211308": {
       "kind": "data",
@@ -2856,11 +2856,11 @@
     },
     "213132": {
       "kind": "data",
-      "name": "op_eng_sound_id"
+      "name": "car2handle"
     },
     "213646": {
       "kind": "data",
-      "name": "road_num"
+      "name": "wall"
     },
     "213648": {
       "kind": "data",
@@ -3168,7 +3168,7 @@
     },
     "215692": {
       "kind": "data",
-      "name": "wall_wallelement"
+      "name": "wallhgtt"
     },
     "215694": {
       "kind": "data",
@@ -4008,7 +4008,7 @@
     "39840": {
       "inventory_name": "sub_19BA0",
       "kind": "code",
-      "name": "update_crash_debris"
+      "name": "move_explode"
     },
     "40098": {
       "inventory_name": "setup_aero_trackdata",

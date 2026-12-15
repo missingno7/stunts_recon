@@ -725,7 +725,7 @@
     "unlockedmemory": [
       "memory"
     ],
-    "update_crash_debris": [
+    "move_explode": [
       "timer"
     ],
     "usebuffer": [
@@ -1133,12 +1133,12 @@
         },
         "explicit": []
       },
-      "update_crash_debris": {
+      "move_explode": {
         "names": {
           "rate_frame": [
             "timer"
           ],
-          "update_crash_debris": [
+          "move_explode": [
             "timer"
           ]
         },

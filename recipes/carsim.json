@@ -61,7 +61,7 @@
       "size": 4
     },
     {
-      "name": "_g_player_sound_id",
+      "name": "_car1handle",
       "size": 2
     },
     {
@@ -81,7 +81,7 @@
       "size": 2
     },
     {
-      "name": "_op_eng_sound_id",
+      "name": "_car2handle",
       "size": 2
     },
     {
@@ -3962,7 +3962,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_wall_wallelement",
+      "frame": "_wallhgtt",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -3970,7 +3970,7 @@
       "offset": 2911,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_wall_wallelement",
+      "target": "_wallhgtt",
       "target_index": 127,
       "target_kind": "external",
       "target_method": 2,
@@ -4013,7 +4013,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_road_num",
+      "frame": "_wall",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -4021,7 +4021,7 @@
       "offset": 2890,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_road_num",
+      "target": "_wall",
       "target_index": 59,
       "target_kind": "external",
       "target_method": 2,
@@ -6206,7 +6206,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_road_num",
+      "frame": "_wall",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -6214,7 +6214,7 @@
       "offset": 5764,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_road_num",
+      "target": "_wall",
       "target_index": 59,
       "target_kind": "external",
       "target_method": 2,
@@ -6750,7 +6750,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_g_player_sound_id",
+      "frame": "_car1handle",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -6758,7 +6758,7 @@
       "offset": 6970,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_g_player_sound_id",
+      "target": "_car1handle",
       "target_index": 39,
       "target_kind": "external",
       "target_method": 2,
@@ -6767,7 +6767,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_op_eng_sound_id",
+      "frame": "_car2handle",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -6775,7 +6775,7 @@
       "offset": 6963,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_op_eng_sound_id",
+      "target": "_car2handle",
       "target_index": 47,
       "target_kind": "external",
       "target_method": 2,
@@ -10949,7 +10949,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_update_crash_debris",
+      "frame": "_move_explode",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -10957,7 +10957,7 @@
       "offset": 10712,
       "segment": "UNIT_TEXT",
       "self_relative": true,
-      "target": "_update_crash_debris",
+      "target": "_move_explode",
       "target_index": 52,
       "target_kind": "external",
       "target_method": 2,
@@ -13465,7 +13465,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0b00",
-      "frame": "_trklst",
+      "frame": "_objtypes",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -13473,7 +13473,7 @@
       "offset": 12895,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_trklst",
+      "target": "_objtypes",
       "target_index": 78,
       "target_kind": "external",
       "target_method": 2,
@@ -15641,7 +15641,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_g_player_sound_id",
+      "frame": "_car1handle",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -15649,7 +15649,7 @@
       "offset": 17592,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_g_player_sound_id",
+      "target": "_car1handle",
       "target_index": 39,
       "target_kind": "external",
       "target_method": 2,
@@ -16474,7 +16474,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_op_eng_sound_id",
+      "frame": "_car2handle",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -16482,7 +16482,7 @@
       "offset": 16890,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_op_eng_sound_id",
+      "target": "_car2handle",
       "target_index": 47,
       "target_kind": "external",
       "target_method": 2,
@@ -16525,7 +16525,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_op_eng_sound_id",
+      "frame": "_car2handle",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -16533,7 +16533,7 @@
       "offset": 16871,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_op_eng_sound_id",
+      "target": "_car2handle",
       "target_index": 47,
       "target_kind": "external",
       "target_method": 2,
@@ -16593,7 +16593,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_g_player_sound_id",
+      "frame": "_car1handle",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -16601,7 +16601,7 @@
       "offset": 16845,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_g_player_sound_id",
+      "target": "_car1handle",
       "target_index": 39,
       "target_kind": "external",
       "target_method": 2,
@@ -16644,7 +16644,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_g_player_sound_id",
+      "frame": "_car1handle",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -16652,7 +16652,7 @@
       "offset": 16826,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_g_player_sound_id",
+      "target": "_car1handle",
       "target_index": 39,
       "target_kind": "external",
       "target_method": 2,
@@ -16933,7 +16933,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_trklst",
+      "frame": "_objtypes",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -16941,7 +16941,7 @@
       "offset": 18057,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_trklst",
+      "target": "_objtypes",
       "target_index": 78,
       "target_kind": "external",
       "target_method": 2,
@@ -17001,7 +17001,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_op_eng_sound_id",
+      "frame": "_car2handle",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -17009,7 +17009,7 @@
       "offset": 17986,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_op_eng_sound_id",
+      "target": "_car2handle",
       "target_index": 47,
       "target_kind": "external",
       "target_method": 2,
@@ -17052,7 +17052,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_g_player_sound_id",
+      "frame": "_car1handle",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -17060,7 +17060,7 @@
       "offset": 17940,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_g_player_sound_id",
+      "target": "_car1handle",
       "target_index": 39,
       "target_kind": "external",
       "target_method": 2,
@@ -17239,7 +17239,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_op_eng_sound_id",
+      "frame": "_car2handle",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -17247,7 +17247,7 @@
       "offset": 17816,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_op_eng_sound_id",
+      "target": "_car2handle",
       "target_index": 47,
       "target_kind": "external",
       "target_method": 2,
@@ -17766,7 +17766,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_op_eng_sound_id",
+      "frame": "_car2handle",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -17774,7 +17774,7 @@
       "offset": 20456,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_op_eng_sound_id",
+      "target": "_car2handle",
       "target_index": 47,
       "target_kind": "external",
       "target_method": 2,
@@ -17783,7 +17783,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_g_player_sound_id",
+      "frame": "_car1handle",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -17791,7 +17791,7 @@
       "offset": 20450,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_g_player_sound_id",
+      "target": "_car1handle",
       "target_index": 39,
       "target_kind": "external",
       "target_method": 2,
@@ -17851,7 +17851,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_op_eng_sound_id",
+      "frame": "_car2handle",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -17859,7 +17859,7 @@
       "offset": 20414,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_op_eng_sound_id",
+      "target": "_car2handle",
       "target_index": 47,
       "target_kind": "external",
       "target_method": 2,
@@ -17868,7 +17868,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_g_player_sound_id",
+      "frame": "_car1handle",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -17876,7 +17876,7 @@
       "offset": 20407,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_g_player_sound_id",
+      "target": "_car1handle",
       "target_index": 39,
       "target_kind": "external",
       "target_method": 2,
@@ -20605,7 +20605,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_g_gsnashape_data",
+      "frame": "_scarname",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -20613,7 +20613,7 @@
       "offset": 22178,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_g_gsnashape_data",
+      "target": "_scarname",
       "target_index": 80,
       "target_kind": "external",
       "target_method": 2,
@@ -22910,7 +22910,7 @@
     {
       "end": 40098,
       "name": "sub_19BA0",
-      "public": "_update_crash_debris",
+      "public": "_move_explode",
       "stable_id": "load_09ba0",
       "start": 39840,
       "target": {
@@ -22970,7 +22970,7 @@
       "_trksign",
       "_g_column_of_trkdata21_pth",
       "_intraffic",
-      "_g_player_sound_id",
+      "_car1handle",
       "_g_plyr_snd_state",
       "_road_trk",
       "_g_planidx2",
@@ -22978,19 +22978,19 @@
       "_pl_i",
       "_dohandling",
       "_doshock",
-      "_op_eng_sound_id",
+      "_car2handle",
       "__aFldiv",
       "_td14tb",
       "_td3",
       "_cammd",
-      "_update_crash_debris",
+      "_move_explode",
       "_vec_normalInnerProduct",
       "_td_18_ref",
       "_r_zp",
       "_tdfrompathrow22",
       "_frmcs_time",
       "_road_elem_ctrz",
-      "_road_num",
+      "_wall",
       "_findcar",
       "_g_cvxintvl",
       "__AHSHIFT",
@@ -23009,9 +23009,9 @@
       "_sndpendingstate",
       "_doengine",
       "_myupdatesfx1",
-      "_trklst",
+      "_objtypes",
       "_g_sgateopn",
-      "_g_gsnashape_data",
+      "_scarname",
       "_myrandom",
       "_audio_function2",
       "_audio_function2_wrap",
@@ -23058,7 +23058,7 @@
       "_audio_op_unk7",
       "_dosteering",
       "_g_hillf",
-      "_wall_wallelement",
+      "_wallhgtt",
       "_makematrix",
       "_spare_td22_1",
       "_hgthgt",
@@ -23168,7 +23168,7 @@
         "segment": "UNIT_TEXT"
       },
       {
-        "name": "_update_crash_debris",
+        "name": "_move_explode",
         "offset": 21646,
         "segment": "UNIT_TEXT"
       },
@@ -23395,8 +23395,8 @@
     },
     {
       "path": "include/audio.h",
-      "sha256": "f55dc9de82a90817d80548e5e356a2f88db3327d87a197bdea0e62fffc2ce056",
-      "size": 16773
+      "sha256": "5d492fa5bb410c347b7e9124931a8a028f33351c97b962b7067f5fe22e11ce47",
+      "size": 16761
     },
     {
       "path": "include/car.h",
@@ -23420,8 +23420,8 @@
     },
     {
       "path": "include/game.h",
-      "sha256": "6ce4537b21870db8e0156b1a498c536db9febecac9d739dc83fbd5cbe360a6a1",
-      "size": 11942
+      "sha256": "2f4464a59f359d49175165956c03709ab00dad4c32fb274349a8a09c34ba181b",
+      "size": 11935
     },
     {
       "path": "include/gamerec.h",
@@ -23500,8 +23500,8 @@
     },
     {
       "path": "include/track.h",
-      "sha256": "a43b5ca2e9051eb9e0ae2f91072571dbf8cb08e15230fd4dfb9ad930bf7caafb",
-      "size": 6944
+      "sha256": "b410053f3c530af4e7bcc0d38712fdb6536f987d685adc9b182e6747dd468b72",
+      "size": 6934
     },
     {
       "path": "include/trig.h",
@@ -23525,8 +23525,8 @@
     },
     {
       "path": "include/ui.h",
-      "sha256": "838276f16c4fc56db94d41d46fdc1c05c70b1e4fba756373612e59660cf33995",
-      "size": 14184
+      "sha256": "b925f24a0c7331238b0032f142f3c76cf486c05d7c8c98762cda00680e56e2f5",
+      "size": 14176
     },
     {
       "path": "include/video.h",

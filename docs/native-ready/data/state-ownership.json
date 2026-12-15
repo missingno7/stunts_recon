@@ -1842,7 +1842,7 @@
       "shared_subsystem_lead": null
     },
     {
-      "name": "trklst",
+      "name": "objtypes",
       "address": 186376,
       "size_bytes": 3010,
       "storage": "initialized",
@@ -10174,7 +10174,7 @@
       "shared_subsystem_lead": null
     },
     {
-      "name": "g_player_sound_id",
+      "name": "car1handle",
       "address": 211300,
       "size_bytes": 2,
       "storage": "communal",
@@ -10280,7 +10280,7 @@
       ]
     },
     {
-      "name": "g_gsnashape_data",
+      "name": "scarname",
       "address": 211303,
       "size_bytes": 5,
       "storage": "communal",
@@ -10373,7 +10373,7 @@
       "shared_subsystem_lead": null
     },
     {
-      "name": "op_eng_sound_id",
+      "name": "car2handle",
       "address": 213132,
       "size_bytes": 2,
       "storage": "communal",
@@ -10427,7 +10427,7 @@
       ]
     },
     {
-      "name": "road_num",
+      "name": "wall",
       "address": 213646,
       "size_bytes": 2,
       "storage": "communal",
@@ -11594,7 +11594,7 @@
         "game/carsim.c:moveplayer",
         "game/carsim.c:movesim",
         "game/carsim.c:myupdatesfx",
-        "game/carsim.c:update_crash_debris",
+        "game/carsim.c:move_explode",
         "game/frontend.c:selectcar",
         "game/race.c:dodash",
         "game/race.c:doreplay",
@@ -11622,7 +11622,7 @@
         "game/carsim.c:moveopponent",
         "game/carsim.c:moveplayer",
         "game/carsim.c:movesim",
-        "game/carsim.c:update_crash_debris",
+        "game/carsim.c:move_explode",
         "game/frontend.c:selectcar",
         "game/race.c:doreplay",
         "game/race.c:moveeverything",
@@ -12712,7 +12712,7 @@
         "game/carsim.c:movecar",
         "game/carsim.c:moveopponent",
         "game/carsim.c:moveplayer",
-        "game/carsim.c:update_crash_debris",
+        "game/carsim.c:move_explode",
         "game/frontend.c:addhighs",
         "game/frontend.c:genhline",
         "game/frontend.c:selectcar",
@@ -12803,7 +12803,7 @@
           3
         ],
         [
-          "update_crash_debris",
+          "move_explode",
           40016,
           2,
           1
@@ -13796,7 +13796,7 @@
       "shared_subsystem_lead": null
     },
     {
-      "name": "wall_wallelement",
+      "name": "wallhgtt",
       "address": 215692,
       "size_bytes": 2,
       "storage": "communal",

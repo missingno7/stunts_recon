@@ -50,7 +50,7 @@ FIELDS = {
         "game_total_finish": ("Player finish time including penalties and compacted elapsed time", "frames", "0 before finish", "game/carsim.c:finishgame"),
         "game_opponent_finish_time": ("Opponent finish time including elapsed compacted time", "frames", "0 before finish", "game/carsim.c:finishgame"),
         "game_opponent_speed_limit": ("Opponent target speed used by engine", "mph before conversion to Q8", None, "game/carsim.c:moveopponent; game/carsim.c:gettlistpoint"),
-        "game_debris_vertical_step": ("Signed per-fragment vertical velocity step", "raw legacy step", "24 signed 16-bit values; 48-byte declaration elsewhere is a byte view", "game/carsim.c:init_explode; game/carsim.c:update_crash_debris"),
+        "game_debris_vertical_step": ("Signed per-fragment vertical velocity step", "raw legacy step", "24 signed 16-bit values; 48-byte declaration elsewhere is a byte view", "game/carsim.c:init_explode; game/carsim.c:move_explode"),
         "game_track_object_broken": ("Broken track object flags", None, "0 at reset", "game/carsim.c:initsim; game/carsim.c:movecar; game/render.c:drawworld"),
         "field_45F": ("Unresolved final checkpoint byte", None, None, "game/carsim.c:movesim,gotosim copy complete extent"),
     },

@@ -46,21 +46,8 @@ struct SIMD {
 	I16S far* aerorestable;
 };
 
-/* Local view: TRKOBJINFO; struct.count is 12; another unit uses 11. */
-struct TRKOBJINFO {
-	I8  si_noOfBlocks;      // How many shapeInfo pieces compose the element. Arbitrary for the first piece, 0 for the following ones.
-	I8  si_entryPoint;      // Connectivity of the track element regarding tiles.
-	I8  si_exitPoint;
-	I8  si_entryType;        // Connectivity of the track element regarding element types.
-	I8  si_exitType;
-	I8  si_arrowType;        // Type of the element for determining penalty-arrow behaviour.
-	I16S si_arrowOrient;      // Orientation angle for penalty-arrow purposes
-	I16S* si_cameraDataOffset; // offset (0003B770)
-	I8  si_opp1; //Appears to affect how the opponent AI approaches an element.
-	I8  si_opp2;
-	I8  si_opp3;
-	I8  si_oppSpedCode;
-};
+#include "track.h"
+#include "trkinfo.h"
 
 #include "trkobj.h"
 #include "video.h"
@@ -1188,13 +1175,13 @@ I16 loadgamefiles(void) {
 	eng1resourceptr = myload(5, "eng1");//aEng1); // "eng1"
 	engdata = myload(6, "eng");//aEng); // "eng"
 	audio_add_driver_timer();
-	g_player_sound_id = audio_init_engine(0x21, &player_engine_profile, eng1resourceptr, engdata);
+	car1handle = audio_init_engine(0x21, &player_engine_profile, eng1resourceptr, engdata);
 
 	sndpendingstate = 0;
 	g_plyr_snd_state = 0;
 	audiooppflag = 0;
 	if (globalgamesettings.game_opponenttype != 0) {
-		op_eng_sound_id = audio_init_engine(0x20, &eng2, eng1resourceptr, engdata);
+		car2handle = audio_init_engine(0x20, &eng2, eng1resourceptr, engdata);
 	}
 
 	g_audio_frms_ix = 0;

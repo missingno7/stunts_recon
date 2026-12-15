@@ -95,6 +95,86 @@ A COMDEF reorder changes an object record. LINK can preserve the communal addres
 - **VERIFIED_SOURCE.** The complete `python tools/validate.py` run on the isolated source-worker snapshot passed `HYBRID_EXACT`, its independent compiler backend, and all 951 tests with zero failures and zero skips. The snapshot's 219 historical files are byte-identical to the live published historical inputs. Its port and existing test/tool tree come from the tracked integration baseline, with the nr-source tools and tests added. See `build/workers/nr-source/validate-source-only-final.log`.
 - **VERIFIED_SOURCE.** The final live `python port/build.py build --build-dir build/workers/nr-source/sdl3` succeeded with 38 game C objects, 46 host objects and zero generated stubs. The rebuilt game reached its four-tick boundary under the manual clock and dummy SDL drivers using the audio null sink. See `port-live-final.log` and `port-smoke.log`.
 
+## Round 2
+
+**VERIFIED_SOURCE.** The medium-model reconstruction now uses `isPlayer` in `dohandling`. The player caller passes 1 and the opponent caller passes 0. The renamed local GAMESTATE field `game_end_reason` occupies offset 0x3F6. Both edits preserve the complete carsim OBJ.
+
+**VERIFIED_SOURCE.** Other complete-OBJ publications adopted shared SHAPE3D in uires and trkscene, and shared SHAPE2D in expandsz and shp2res. The SHAPE2D users explicitly retain the signed height operation. The branch also aligned several interface declarations, removed repeated declarations, and removed three redundant casts. The retained inner cast in `findcar` supplies the low signed byte before the subtraction. The shared byte globals `test_pln` and `g_cursurfacekindvalue` now have consistent unsigned declarations, and the renderer uses the producer's `messagebox` signature.
+
+| Measure | Round 2 before | Round 2 after |
+| --- | ---: | ---: |
+| Gotos | 152 | 152 |
+| Labels | 1,222 | 1,222 |
+| Local views | 83 | 61 |
+| Block externs | 40 | 40 |
+| Casts | 400 | 399 |
+| Temporary names | 568 | 568 |
+| Offset names | 68 | 62 |
+| Magic numbers | 15,046 | 15,041 |
+| Matching comment markers | 191 | 169 |
+| Register declarations | 122 | 122 |
+
+| Record adoption | Publication | Evidence |
+| --- | --- | --- |
+| SPRITE in mcgawnd.c | Published | `build/workers/nr-source/r2-sprite-publish.log` |
+| SHAPE3D in trkconst.c | Published | `build/workers/nr-source/r2-final-atomic-publication-six-names.log` |
+| GAMESTATE in trkscene.c | Published | `build/workers/nr-source/r2-final-atomic-publication-six-names.log` |
+| SHAPE2D in uires.c | Published | `build/workers/nr-source/r2-final-atomic-publication-six-names.log` |
+| TRKOBJINFO in race.c | Published | `build/workers/nr-source/r2-final-atomic-publication-six-names.log` |
+| SPRITE and SHAPE2D in trackedt.c | Published | `build/workers/nr-source/r2-final-atomic-publication-six-names.log` |
+
+The declaration-order trials produced these layout and compiler witnesses.
+
+- **VERIFIED_SOURCE.** In-place GAMESTATE and SIMD in frontend move _yrotrotveh from 215430 to 215432 and _element_min_wall from 215432 to 215430. _plncurrptr moves from 216420 to 216514 and _buf_g_path from 216424 to 216420. [Round 2 GAMESTATE proof](../../build/workers/nr-source/r2-frontend-state.log)
+- **VERIFIED_SOURCE.** The paired SIMD and TRKOBJINFO render experiment swaps _rect_num3 and _scene_idx at 221542 and 221543. The linked _rect_num3 operands at 40980 and 40899 also change. [Render declaration proof](../../build/workers/nr-source/r2-render-simd-info.log)
+- **VERIFIED_SOURCE.** The combined uires SHAPE2D and SPRITE experiment swaps _musicfile and _mouse_ptr_cursor at 213856 and 213860. Their linked operands at 101965 and 104554 move with them. [UI declaration proof](../../build/workers/nr-source/r2-uires-full.log)
+- **VERIFIED_SOURCE.** The in-place trkconst SHAPE3D substitution changes the PUBDEF order at OMF record 13. Its staged payload, fixups, full real-link placement and packed file match. Forty header-placement controls retain a raw OBJ difference. [PUBDEF controls](../../build/workers/nr-source/r2-trkconst-pubdef.log)
+- **VERIFIED_SOURCE.** Shared GAMESTATE in render with explicit unsigned byte reads changes the first COMDEF from _scene_idx to _brav. Shared TRKOBJINFO in trkscene with explicit unsigned reads and the same camera pointer arm changes the first COMDEF from _ywhlang to _ancv2. Both preserve the named object comparison. [Width-preserving controls](../../build/workers/nr-source/r2-record-widths.log)
+- **VERIFIED_SOURCE.** Explicit shared member mapping changes the carsim GAMESTATE object's UNIT_TEXT at offset 20525. The mapped frontend SHAPE2D trial changes UNIT_TEXT at offset 2014. [GAMESTATE aliases](../../build/workers/nr-source/r2-record-aliases.log) · [SHAPE2D aliases](../../build/workers/nr-source/r2-record-members.log)
+
+**VERIFIED_SOURCE.** The 80 original-name leads were submitted to the rename proof in batches of five. The per-name statuses retain the exact object, link or preflight witness. [Name registry](data/original-names.json)
+
+| Outcome | Names |
+| --- | ---: |
+| applied | 7 |
+| name-sensitive | 68 |
+| proof-error | 1 |
+| refused | 4 |
+
+**VERIFIED_SOURCE.** The 69 starting category-6 sites received concrete trials. Published proofs resolved 22 sites from the full residual inventory, and 31 current entries remain in category 6. The retained rows include each attempted declaration and its first observed difference. The expression screen also tested temporary inlining, a wheel retry loop, a table offset and shifted accumulators. [Residual inventory](data/residual-steering.json), [Expression trials](../../build/workers/nr-source/round2/construct-probes/results.jsonl)
+
+```powershell
+python build/workers/nr-source/round2/probe-residual.py
+python build/workers/nr-source/round2/probe-prototypes.py
+python build/workers/nr-source/round2/probe-placement.py
+python build/workers/nr-source/round2/probe-record-members.py
+python build/workers/nr-source/round2/probe-record-widths.py
+python build/workers/nr-source/round2/probe-constructs.py
+python build/workers/nr-source/round2/probe-byte-declarations.py
+python build/workers/nr-source/round2/probe-names.py
+python -m tools.native_ready.source.metrics --output build/workers/nr-source/metrics-after.json
+```
+
+The trial generators use the matching source revision and declaration anchors. The scratch candidate sources and receipts preserve the tests after a successful publication. The remaining records can use common native types with explicit access widths. The historical inventories retain the tested placements for future compiler experiments.
+
+### Round 2 live gates
+
+```text
+Exactness proof: PASS HYBRID_EXACT
+Proof: PASS HYBRID_EXACT ; independent compiler PASS
+BSS/runtime real-link gate: PLACED ['frontend:_BSS', 'carsim:_BSS', 'race:_BSS', 'polygon:_BSS', 'audioeng:_BSS', 'uires:_BSS', 'trackedt:_BSS', 'audiores:_BSS', 'audioply:_BSS', 'lineedit:_BSS', 'c_common', 'library_output_120254:_BSS']
+Tests (all): 953 passed, 32 failed, 2 skipped
+FAILED:
+  - tests: Tests failed/skipped; see build/validation/tests.log
+```
+
+```text
+oracle: load image True packed EXE True relocation positions 2588 / 2588 exact banks ['0', '1', '2', '3']
+STATUS: BUILT_EXACT
+```
+
+The SDL3 worker build linked 38 game C objects and 46 host objects with zero stubs after the port adapter changed. The four-tick headless smoke passed. Both optional replay regressions passed separately with the fresh worker executable. The complete live gate still reports failures from stale default SDL3 artifacts, outdated source-name and record fixtures, and separate host probe overlays. [Per-test triage](../../build/workers/nr-source/round2/validation-summary.md), [Worker handoff](../../build/workers/nr-source/HANDOFF-NOTES.md)
+
 ## Native recommendation
 
 Use ordinary function-local values, scoped state interfaces and logical control flow. Keep the 16-bit arithmetic conversions and serialized memory layouts explicit at the boundaries that consume them. Use the existing canonical layout reference and native-ready type evidence to resolve the operational views before changing gameplay.

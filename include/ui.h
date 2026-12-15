@@ -287,7 +287,7 @@ extern int campitch;
 extern char far *coursedataappend_address;
 extern unsigned char entry_score_index;
 extern int g_animphase;
-extern char g_gsnashape_data[5];
+extern char scarname[5];
 extern int g_hovercolor_idle;
 extern struct GAMEINFO globalgamesettings;
 extern struct GAMEINFO gmconfigbackup;

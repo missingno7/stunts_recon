@@ -3066,11 +3066,19 @@ struct SCREEN_RECT {
 #endif
 
 #if defined(STUNTS_TU_expandsz)
-/* lib/expandsz.c:6; SHAPE2D layout. */
+/* include/shp2rec.h; SHAPE2D layout. */
 #pragma pack(push, 2)
 struct SHAPE2D {
-    I16 width; I16 height; I16 s2d_hotspot_x; I16 s2d_hotspot_y;
-    I16 x; I16 y; I8 s2d_plane_color0, s2d_plane_color1_bg, s2d_plane_color2_flip, s2d_plane_color3_flags;
+    short s2d_width;
+    unsigned short s2d_height;
+    unsigned short s2d_hotspot_x;
+    unsigned short s2d_hotspot_y;
+    unsigned short s2d_pos_x;
+    unsigned short s2d_pos_y;
+    unsigned char s2d_plane_color0;
+    unsigned char s2d_plane_color1_bg;
+    unsigned char s2d_plane_color2_flip;
+    unsigned char s2d_plane_color3_flags;
 };
 #pragma pack(pop)
 #endif
@@ -5634,7 +5642,7 @@ struct GAMESTATE {
 	I8 kevinseed[6];
 	I8 game_checkpoint_valid;
 	I8 game_inputmode; 
-	I8 game_3F6autoLoadEvalFlag;
+	I8 game_end_reason;
 	I8 game_track_camera_index[2]; 
 	I8 game_opponent_speed_limit;
 	I8 game_track_object_broken[48];
@@ -7070,9 +7078,55 @@ struct GAMEINFO { I8 game_playercarid[4],game_playermaterial,game_playertransmis
 #endif
 
 #if defined(STUNTS_TU_trkscene)
-/* game/trkscene.c:18; GAMESTATE layout. */
+/* include/gamestat.h; GAMESTATE layout. */
 #pragma pack(push, 2)
-struct GAMESTATE { U8  state_prefix_000[0x3f5]; I8 game_inputmode; };
+struct GAMESTATE {
+    I32 game_debris_x[24];
+    I32 game_debris_y[24];
+    I32 game_debris_z[24];
+    struct VECTOR game_chase_camera_pos[2];
+    struct VECTOR game_chase_camera_prev[2];
+    short game_end_delay_elapsed;
+    short game_end_delay_limit;
+    I32 game_speed_frame_sum;
+    unsigned short game_frame;
+    short game_total_finish;
+    short game_opponent_finish_time;
+    short game_pEndFrame;
+    short game_oEndFrame;
+    short game_penalty;
+    unsigned short game_impactSpeed;
+    unsigned short game_topSpeed;
+    short game_jumpCount;
+    struct CARSTATE playerstate;
+    struct CARSTATE opponentstate;
+    short game_player_route_anchor;
+    short game_player_last_route_node;
+    short game_startcol;
+    short game_startcol2;
+    short game_startrow;
+    short game_startrow2;
+    short game_debris_rot_x[24];
+    short game_debris_rot_y[24];
+    short game_debris_rot_z[24];
+    short game_debris_planar_step[24];
+    char game_debris_vertical_step[48];
+    char kevinseed[6];
+    char game_checkpoint_valid;
+    char game_inputmode;
+    char game_3F6autoLoadEvalFlag;
+    char game_track_camera_index[2];
+    char game_opponent_speed_limit;
+    char game_track_object_broken[48];
+    char game_debris_active;
+    char game_debris_shape_index[24];
+    char game_debris_origin_kind[24];
+    char game_route_recovery_mode;
+    char game_route_confirm_count;
+    char game_player_guidance;
+    char game_opponent_pass_side;
+    char field_45F;
+};
 #pragma pack(pop)
 #endif
 
@@ -7207,9 +7261,18 @@ struct SHAPE2D { I16S width, height, s2d_hotspot_x, s2d_hotspot_y, pos_x, pos_y;
 #endif
 
 #if defined(STUNTS_TU_trkscene)
-/* game/trkscene.c:10; SHAPE3D layout. */
+/* include/shape3d.h; SHAPE3D layout. */
 #pragma pack(push, 2)
-struct SHAPE3D { U16S  numverts; struct VECTOR far *shape3d_verts; U16S  numprimitives; U8  numpaints; U8  reserved; void far *primitives; void far *cull1; void far *cull2; };
+struct SHAPE3D {
+    U16 numverts;
+    struct VECTOR far *verts;
+    U16 numprimitives;
+    char numpaints;
+    char reserved;
+    unsigned char far *primitives;
+    I32 far *cull1;
+    I32 far *cull2;
+};
 #pragma pack(pop)
 #endif
 
@@ -9947,16 +10010,36 @@ struct SCREEN_RECT {
 #endif
 
 #if defined(STUNTS_TU_uires)
-/* game/uires.c:32; SHAPE2D layout. */
+/* include/shp2rec.h; SHAPE2D layout. */
 #pragma pack(push, 2)
-struct SHAPE2D { U16S  words[6]; U8  bytes[4]; };
+struct SHAPE2D {
+    short s2d_width;
+    unsigned short s2d_height;
+    unsigned short s2d_hotspot_x;
+    unsigned short s2d_hotspot_y;
+    unsigned short s2d_pos_x;
+    unsigned short s2d_pos_y;
+    unsigned char s2d_plane_color0;
+    unsigned char s2d_plane_color1_bg;
+    unsigned char s2d_plane_color2_flip;
+    unsigned char s2d_plane_color3_flags;
+};
 #pragma pack(pop)
 #endif
 
 #if defined(STUNTS_TU_uires)
-/* game/uires.c:53; SHAPE3D layout. */
+/* include/shape3d.h; SHAPE3D layout. */
 #pragma pack(push, 2)
-struct SHAPE3D { U16S  numverts; I8 far *verts; U16S  numprimitives; U8  numpaints, reserved; I8 far *primitives; I8 far *cull1; I8 far *cull2; };
+struct SHAPE3D {
+    U16 numverts;
+    struct VECTOR far *verts;
+    U16 numprimitives;
+    char numpaints;
+    char reserved;
+    unsigned char far *primitives;
+    I32 far *cull1;
+    I32 far *cull2;
+};
 #pragma pack(pop)
 #endif
 
@@ -10591,17 +10674,19 @@ struct SCREEN_RECT {
 #endif
 
 #if defined(STUNTS_TU_trackedt)
-/* game/trackedt.c:33; SHAPE2D layout. */
+/* include/shp2rec.h; SHAPE2D layout. */
 #pragma pack(push, 2)
 struct SHAPE2D {
-    I16 s2d_width;
-    I16 s2d_height;
-    unsigned s2d_hotspot_x;
-    unsigned s2d_hotspot_y;
-    unsigned s2d_pos_x;
-    unsigned s2d_pos_y;
-    U8  s2d_plane_color0;
-    U8  s2d_plane_color1_bg;
+    short s2d_width;
+    unsigned short s2d_height;
+    unsigned short s2d_hotspot_x;
+    unsigned short s2d_hotspot_y;
+    unsigned short s2d_pos_x;
+    unsigned short s2d_pos_y;
+    unsigned char s2d_plane_color0;
+    unsigned char s2d_plane_color1_bg;
+    unsigned char s2d_plane_color2_flip;
+    unsigned char s2d_plane_color3_flags;
 };
 #pragma pack(pop)
 #endif
@@ -10661,12 +10746,23 @@ struct SIMD {
 #endif
 
 #if defined(STUNTS_TU_trackedt)
-/* game/trackedt.c:43; SPRITE layout. */
+/* include/sprite.h; SPRITE layout. */
 #pragma pack(push, 2)
 struct SPRITE {
     struct SHAPE2D far *sprite_bitmapptr;
-    U16S  sprite_unk1;
-    U16S  sprite_unk2;
+    unsigned short sprite_unk1;
+    unsigned short sprite_unk2;
+    unsigned short sprite_unk3;
+    U16 *sprite_lineofs;
+    unsigned short sprite_left;
+    unsigned short sprite_right;
+    unsigned short sprite_top;
+    unsigned short sprite_height;
+    unsigned short sprite_pitch;
+    unsigned short sprite_unk4;
+    unsigned short sprite_width2;
+    unsigned short sprite_left2;
+    unsigned short sprite_widthsum;
 };
 #pragma pack(pop)
 #endif
@@ -15214,9 +15310,20 @@ struct SCREEN_RECT {
 #endif
 
 #if defined(STUNTS_TU_shp2res)
-/* lib/shp2res.c:4; SHAPE2D layout. */
+/* include/shp2rec.h; SHAPE2D layout. */
 #pragma pack(push, 2)
-struct SHAPE2D { I16 width,height,s2d_hotspot_x,s2d_hotspot_y,pos_x,pos_y; U8 s2d_plane_color0,s2d_plane_color1_bg,s2d_plane_color2_flip,s2d_plane_color3_flags; };
+struct SHAPE2D {
+    short s2d_width;
+    unsigned short s2d_height;
+    unsigned short s2d_hotspot_x;
+    unsigned short s2d_hotspot_y;
+    unsigned short s2d_pos_x;
+    unsigned short s2d_pos_y;
+    unsigned char s2d_plane_color0;
+    unsigned char s2d_plane_color1_bg;
+    unsigned char s2d_plane_color2_flip;
+    unsigned char s2d_plane_color3_flags;
+};
 #pragma pack(pop)
 #endif
 
@@ -21833,11 +21940,23 @@ struct SIMD {
 #endif
 
 #if defined(STUNTS_TU_mcgawnd)
-/* lib/mcgawnd.c:6; SPRITE layout. */
+/* include/sprite.h; SPRITE layout. */
 #pragma pack(push, 2)
 struct SPRITE {
-    struct SHAPE2D FAR *sprite_bitmapptr;
-    U16S sprite_words[13];
+    struct SHAPE2D far *sprite_bitmapptr;
+    unsigned short sprite_unk1;
+    unsigned short sprite_unk2;
+    unsigned short sprite_unk3;
+    U16 *sprite_lineofs;
+    unsigned short sprite_left;
+    unsigned short sprite_right;
+    unsigned short sprite_top;
+    unsigned short sprite_height;
+    unsigned short sprite_pitch;
+    unsigned short sprite_unk4;
+    unsigned short sprite_width2;
+    unsigned short sprite_left2;
+    unsigned short sprite_widthsum;
 };
 #pragma pack(pop)
 #endif
@@ -25067,9 +25186,18 @@ struct SHAPE2D { I16S width, height, s2d_hotspot_x, s2d_hotspot_y, pos_x, pos_y;
 #endif
 
 #if defined(STUNTS_TU_trkconst)
-/* game/trkconst.c:494; SHAPE3D layout. */
+/* include/shape3d.h; SHAPE3D layout. */
 #pragma pack(push, 2)
-struct SHAPE3D { unsigned char opaque_layout[22]; };
+struct SHAPE3D {
+    U16 numverts;
+    struct VECTOR far *verts;
+    U16 numprimitives;
+    char numpaints;
+    char reserved;
+    unsigned char far *primitives;
+    I32 far *cull1;
+    I32 far *cull2;
+};
 #pragma pack(pop)
 #endif
 

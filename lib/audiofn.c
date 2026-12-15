@@ -112,8 +112,7 @@ U16S SDPAL_mcgadither[VIDEO_MATERIAL_TABLE_COUNT] = {
     0x33CC, 0xB66D, 0x4992, 0xB66D, 0x4992, 0xB66D, 0x4992, 0x0000,
     0x0000
 };
-/* Local view: material_clrlist_ptr; renderer retains its excluded MATERIALCLRLIST pointer. */
-extern I16* material_clrlist_ptr;
+
 I16* material_clrlist_ptr = SDPAL_mcgacol1;
 U16S *material_color_table_pointer = SDPAL_mcgacol1;
 U16S *material_pattern_table_pointer = SDPAL_mcgatype;

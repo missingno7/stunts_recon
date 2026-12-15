@@ -821,8 +821,8 @@ extern char g_drvaudiocode[14]; /* 0x32DAE; state-model; size=14 */
 #ifndef STUNTS_LOCAL_DATA_g_game13dresource
 extern void * g_game13dresource; /* 0x361C4; state-model; size=4 */
 #endif
-#ifndef STUNTS_LOCAL_DATA_g_gsnashape_data
-extern char g_gsnashape_data[5]; /* 0x33967; state-model; size=5 */
+#ifndef STUNTS_LOCAL_DATA_scarname
+extern char scarname[5]; /* 0x33967; state-model; size=5 */
 #endif
 #ifndef STUNTS_LOCAL_DATA_g_hillf
 extern char g_hillf; /* 0x3499B; state-model; size=1 */
@@ -866,8 +866,8 @@ extern short g_planidx2; /* 0x34F4A; state-model; size=2 */
 #ifndef STUNTS_LOCAL_DATA_g_planlist
 extern struct PLANE * g_planlist; /* 0x354C2; state-model; size=4 */
 #endif
-#ifndef STUNTS_LOCAL_DATA_g_player_sound_id
-extern short g_player_sound_id; /* 0x33964; state-model; size=2 */
+#ifndef STUNTS_LOCAL_DATA_car1handle
+extern short car1handle; /* 0x33964; state-model; size=2 */
 #endif
 #ifndef STUNTS_LOCAL_DATA_g_plyr_snd_state
 extern char g_plyr_snd_state; /* 0x32D26; state-model; size=1 */
@@ -1438,8 +1438,8 @@ extern char on_off_dash; /* 0x33950; state-model; size=1 */
 #ifndef STUNTS_LOCAL_DATA_one_through_fourteen_table
 extern unsigned short one_through_fourteen_table[14]; /* 0x307AE; state-model; size=? */
 #endif
-#ifndef STUNTS_LOCAL_DATA_op_eng_sound_id
-extern short op_eng_sound_id; /* 0x3408C; state-model; size=2 */
+#ifndef STUNTS_LOCAL_DATA_car2handle
+extern short car2handle; /* 0x3408C; state-model; size=2 */
 #endif
 #ifndef STUNTS_LOCAL_DATA_openvfile
 extern void * openvfile; /* 0x34A7C; state-model; size=4 */
@@ -1744,8 +1744,8 @@ extern void * ride_audio_sound_res; /* 0x354CA; state-model; size=4 */
 #ifndef STUNTS_LOCAL_DATA_road_elem_ctrz
 extern short road_elem_ctrz; /* 0x349F6; state-model; size=2 */
 #endif
-#ifndef STUNTS_LOCAL_DATA_road_num
-extern short road_num; /* 0x3428E; state-model; size=2 */
+#ifndef STUNTS_LOCAL_DATA_wall
+extern short wall; /* 0x3428E; state-model; size=2 */
 #endif
 #ifndef STUNTS_LOCAL_DATA_road_trk
 extern char * road_trk; /* 0x349D4; state-model; size=4 */
@@ -2178,8 +2178,8 @@ extern char trk_sample_count; /* 0x3616E; state-model; size=1 */
 #ifndef STUNTS_LOCAL_DATA_trkd23adr
 extern unsigned char * trkd23adr; /* 0x363DC; state-model; size=4 */
 #endif
-#ifndef STUNTS_LOCAL_DATA_trklst
-extern struct track_object trklst[215]; /* 0x2D808; state-model; size=3010 */
+#ifndef STUNTS_LOCAL_DATA_objtypes
+extern struct TRACKOBJECT objtypes[215]; /* 0x2D808; state-model; size=3010 */
 #endif
 #ifndef STUNTS_LOCAL_DATA_trkptrpath
 extern struct VECTOR * trkptrpath; /* 0x349DC; state-model; size=4 */
@@ -2250,8 +2250,8 @@ extern int16_t waitm_ms; /* 0x34382; state-model; size=2 */
 #ifndef STUNTS_LOCAL_DATA_wall_facingang
 extern short wall_facingang; /* 0x35D96; state-model; size=2 */
 #endif
-#ifndef STUNTS_LOCAL_DATA_wall_wallelement
-extern short wall_wallelement; /* 0x34A8C; state-model; size=2 */
+#ifndef STUNTS_LOCAL_DATA_wallhgtt
+extern short wallhgtt; /* 0x34A8C; state-model; size=2 */
 #endif
 #ifndef STUNTS_LOCAL_DATA_wallanchor_x
 extern short wallanchor_x; /* 0x32D20; state-model; size=2 */
@@ -4489,8 +4489,8 @@ extern void movehelicopters(void); /* source declaration */
 #ifndef STUNTS_LOCAL_FN_doengine
 extern void doengine(I8 inputByte, I8 isOpponent, struct CARSTATE* carState, struct SIMD* carSetup); /* SOURCE: game/carsim.c; machine ABI evidence: declaration-evidence.json */
 #endif
-#ifndef STUNTS_LOCAL_FN_update_crash_debris
-extern void update_crash_debris(void); /* source declaration */
+#ifndef STUNTS_LOCAL_FN_move_explode
+extern void move_explode(void); /* source declaration */
 #endif
 #ifndef STUNTS_LOCAL_FN_finishgame
 extern void finishgame(I16 crashMode, I16 isOpponent); /* SOURCE: game/carsim.c; machine ABI evidence: declaration-evidence.json */
@@ -4502,7 +4502,7 @@ extern void drawworld(I8 page, struct RECTANGLE* clip); /* SOURCE: game/render.c
 extern void movesim(void); /* 0x07008; target evidence: void far update_gamestate(void); */
 #endif
 #ifndef STUNTS_LOCAL_FN_dohandling
-extern void dohandling(struct CARSTATE *car, struct SIMD *simd, I16 isOpponent); /* SOURCE: game/carsim.c; machine ABI evidence: declaration-evidence.json */
+extern void dohandling(struct CARSTATE *car, struct SIMD *simd, I16 isPlayer); /* SOURCE: game/carsim.c; machine ABI evidence: declaration-evidence.json */
 #endif
 #ifndef STUNTS_LOCAL_FN_movecar
 extern void movecar(struct CARSTATE* activeCarState, struct SIMD* activeCarSetup, struct CARSTATE* otherCarState, struct SIMD* otherCarSetup, I8 isOpponent); /* SOURCE: game/carsim.c; machine ABI evidence: declaration-evidence.json */

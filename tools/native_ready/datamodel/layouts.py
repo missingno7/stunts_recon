@@ -15,7 +15,7 @@ CANONICAL = {
     "GAMESTATE": "game/carsim.c", "CARSTATE": "include/car.h",
     "GAMEINFO": "include/gamerec.h", "SIMD": "include/carstate.h",
     "TRACKOBJECT": "include/trkobj.h", "TRKOBJINFO": "game/trkscene.c",
-    "SHAPE3D": "game/trkscene.c", "SHAPE2D": "include/shp2rec.h",
+    "SHAPE3D": "include/shape3d.h", "SHAPE2D": "include/shp2rec.h",
     "SPRITE": "include/sprite.h", "VECTOR": "include/math3d.h",
     "VECTORLONG": "include/math3d.h", "POINT2D": "include/math3d.h",
     "MATRIX": "include/matrix.h", "MAT3": "include/math3d.h",

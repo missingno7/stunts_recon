@@ -1,8 +1,7 @@
 #include "files.h"
 #include "types.h"
 /* Cache or load shape resources, parse their run-length encoded image data, and size the resulting pages. */
-/* Local view: SHAPE2D; struct.count is 10; another unit uses 6. */
-struct SHAPE2D { I16 width,height,s2d_hotspot_x,s2d_hotspot_y,pos_x,pos_y; U8 s2d_plane_color0,s2d_plane_color1_bg,s2d_plane_color2_flip,s2d_plane_color3_flags; };
+#include "shp2rec.h"
 #include "math3d.h"
 #include "viewstat.h"
 #include "game.h"
@@ -87,7 +86,7 @@ void shapepack(void FAR *memchunk, void FAR *mempages)
         }
         literal_from = src;
         literal_cnt = 0;
-        page_remaining = shape->width * shape->height;
+        page_remaining = shape->s2d_width * (I16)shape->s2d_height;
 
         while (page_remaining != 0) {
             repeat = parse_shape2d_helper3((I8 FAR *)src);

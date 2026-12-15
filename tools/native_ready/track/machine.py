@@ -322,7 +322,7 @@ class Machine:
         image = self.oracle.load_image
         descriptors = catalog()["elements_and_internal_descriptors"]
         terrain = catalog()["terrain"]
-        address = self.symbols["_trklst"]["load_address"]
+        address = self.symbols["_objtypes"]["load_address"]
         scene2 = self.symbols["_scene2"]["load_address"]
         scene3 = self.symbols["_scene3"]["load_address"]
         shapes = self.address("g_shapes3d")

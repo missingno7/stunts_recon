@@ -15,8 +15,7 @@ char textrespfxchr;
 int msecoordx;
 int pos_y_ms;
 
-/* Local view: SHAPE2D; struct.count is 2; another unit uses 6. */
-struct SHAPE2D { U16S  words[6]; U8  bytes[4]; };
+#include "shp2rec.h"
 /* Local view: SPRITE; struct.count is 4; another unit uses 2. */
 struct SPRITE { struct SHAPE2D far *sprite_bitmapptr; U16S  words[3]; U16  *lineofs; U16S  words2[9]; };
 #include "input.h"
@@ -24,8 +23,7 @@ struct SPRITE far *mouse_unk_sprite_ptr;
 #include "video.h"
 
 #include "shapes3d.h"
-/* Local view: SHAPE3D; struct.count is 8; another unit uses 7. */
-struct SHAPE3D { U16S  numverts; I8 far *verts; U16S  numprimitives; U8  numpaints, reserved; I8 far *primitives; I8 far *cull1; I8 far *cull2; };
+#include "shape3d.h"
 
 int g_animphase;
 int g_hovercolor_idle;
@@ -773,8 +771,7 @@ I16 far hurrykey(I16 value)
 {
 return mykey(value); }
 
-/* Local view: openresource; renderer retains its byte-pointer resource prototype. */
-extern void far *far openresource(I8 *);
+
 /* Loads a resource file and releases it when the requested text resource is absent. */
 void far *openresource(I8 *filename)
 {

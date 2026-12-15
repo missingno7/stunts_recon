@@ -356,7 +356,7 @@ extern char far logo(void);
 extern struct RECTANGLE *far sink(int, int, int);
 extern int far thicknessxp(int, int);
 extern unsigned short far unlockedmemory(void);
-extern void far update_crash_debris(void);
+extern void far move_explode(void);
 extern int far vec_normalInnerProduct(int, int, int, struct VECTOR far *);
 extern int far vsyncstate(void);
 extern int far waitbios(long);

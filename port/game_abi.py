@@ -2,6 +2,15 @@
 import re
 
 
+def adapt_scene_table_indices(source: str) -> str:
+    """Resolve recovered track-object indices across the separate native tables."""
+    if __package__:
+        from .render.scene_table_adapter import adapt_scene_table_indices as adapt
+    else:
+        from render.scene_table_adapter import adapt_scene_table_indices as adapt
+    return adapt(source)
+
+
 def adapt_word_sentinels(source: str, unit: str) -> str:
     """Retain equality with the DOS unsigned-int literal 0xffff.
 
@@ -261,7 +270,7 @@ def host_view_contracts(source: str) -> str:
     views = []
     if unit in {"frontend.c", "carsim.c", "render.c",
                 "trkscene.c", "race.c", "polygon.c", "trackedt.c"}:
-        vertex_field = "verts" if unit == "polygon.c" else "shape3d_verts"
+        vertex_field = "verts" if unit in {"polygon.c", "trkscene.c"} else "shape3d_verts"
         views.append(("SHAPE3D", 22, {vertex_field: 2}))
     if unit in {"frontend.c", "carsim.c", "render.c", "polygon.c"}:
         views.extend((("MATRIX", 18, {}),

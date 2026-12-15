@@ -99,16 +99,16 @@ piece is valid. The count belongs to the base descriptor. Sources are `include/t
 | File element `00..B5` | `00` empty, `02/03` reserved car bodies, remaining codes ordinary anchor descriptors. No local TRK used the car slots. |
 | File bytes `B6..FC` | `compiletrack` overwrites these cells with code 4. File import can retain the original bytes with a diagnostic. |
 | File bytes `FD..FF` | Continuations checked by the footprint validator. They are read as 0 only during the start scan. The bytes remain in the map for later lookups. |
-| `trklst[182..197]` | Runtime slope variants. These index routes, visuals and collision model dispatch after substitution. |
-| `trklst[198..211]` | Corkscrew sections, loop top, tunnel top and pipe top overlays. Several share the primary element's model ID. Overlay collision still comes from the primary model dispatch. |
-| `trklst[212..213]` | Left/right guide sign descriptors. The runtime index is 212 plus sign kind. |
-| Composite index 214 | Straight fence, `trklst[214]`, shapes `fenc/zfen`. |
+| `objtypes[182..197]` | Runtime slope variants. These index routes, visuals and collision model dispatch after substitution. |
+| `objtypes[198..211]` | Corkscrew sections, loop top, tunnel top and pipe top overlays. Several share the primary element's model ID. Overlay collision still comes from the primary model dispatch. |
+| `objtypes[212..213]` | Left/right guide sign descriptors. The runtime index is 212 plus sign kind. |
+| Composite index 214 | Straight fence, `objtypes[214]`, shapes `fenc/zfen`. |
 | Composite index 215 | Corner fence, declared `scene2[0]`, shapes `cfen/zcfe`. In terrain space 0 normally suppresses the terrain draw. |
 | Composite indices 222–225 | `scene2[7..10]`, slope overlays on the internal `C2..C5` road substitutions. |
 | Terrain index `0..18` | Direct `scene2` lookup with the terrain conventions above. |
 | Debris index `0..12` | Direct `scene3` lookup of per-car fragments, explosions and sign/flag debris. |
 
-**VERIFIED_MACHINE.** In the locked image `trklst`, `scene2` and `scene3` start at load offsets
+**VERIFIED_MACHINE.** In the locked image `objtypes`, `scene2` and `scene3` start at load offsets
 `0x2D808`, `0x2E3CA` and `0x2E4D4`. The probe verifies the first four record words for each of the
 five used cross-table visual indices, including the shape pointers and yaw. Neither the 216–221
 interval nor a flat extension into `scene3` has an observed composite visual consumer on valid

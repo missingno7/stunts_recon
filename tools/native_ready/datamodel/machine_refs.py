@@ -12,7 +12,7 @@ ROUTINES = (
     "movesim", "gotosim", "movecar", "moveplayer", "moveopponent", "initsim",
     "initcar", "doengine", "dohandling", "dosteering", "doshock", "getpinfo",
     "move_on_plane", "findcar", "finishgame", "movehelicopters",
-    "update_crash_debris", "move_explode", "init_explode", "gettlistpoint", "getsimdata",
+    "move_explode", "init_explode", "gettlistpoint", "getsimdata",
     "mysetseeds", "mygetseeds", "myrandom",
 )
 

@@ -631,10 +631,10 @@
             "carsim",
             "frontend"
           ],
-          "name": "_g_player_sound_id",
+          "name": "_car1handle",
           "size": 2,
           "size_basis": {
-            "declaration": "I16 g_player_sound_id;",
+            "declaration": "I16 car1handle;",
             "kind": "declared-type"
           }
         },
@@ -655,10 +655,10 @@
           "declarers": [
             "frontend"
           ],
-          "name": "_g_gsnashape_data",
+          "name": "_scarname",
           "size": 5,
           "size_basis": {
-            "declaration": "char g_gsnashape_data[5];",
+            "declaration": "char scarname[5];",
             "kind": "declared-type"
           }
         },
@@ -680,10 +680,10 @@
             "carsim",
             "frontend"
           ],
-          "name": "_op_eng_sound_id",
+          "name": "_car2handle",
           "size": 2,
           "size_basis": {
-            "declaration": "I16 op_eng_sound_id;",
+            "declaration": "I16 car2handle;",
             "kind": "declared-type"
           }
         },
@@ -704,10 +704,10 @@
             "frontend",
             "trkscene"
           ],
-          "name": "_road_num",
+          "name": "_wall",
           "size": 2,
           "size_basis": {
-            "declaration": "short road_num;",
+            "declaration": "short wall;",
             "kind": "declared-type"
           }
         },
@@ -1650,10 +1650,10 @@
             "frontend",
             "trkscene"
           ],
-          "name": "_wall_wallelement",
+          "name": "_wallhgtt",
           "size": 2,
           "size_basis": {
-            "declaration": "short wall_wallelement;",
+            "declaration": "short wallhgtt;",
             "kind": "declared-type"
           }
         },

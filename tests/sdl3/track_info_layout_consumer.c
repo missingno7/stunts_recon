@@ -3,7 +3,7 @@
 #include "stunts_track_views.h"
 
 extern struct TRKOBJINFO shapeinfos[120];
-extern struct TRACKOBJECT trklst[215];
+extern struct TRACKOBJECT objtypes[215];
 extern unsigned char shapedata42_10[1236];
 extern size_t port_track_producer_stride(void);
 extern size_t port_track_producer_link_offset(void);
@@ -34,7 +34,7 @@ int main(void)
             resolved != shapedata42_10 + (index <= 105 ? 1086 : 1002))
             return 3;
         for (entry = 0; entry < 215; ++entry)
-            if (trklst[entry].ss_trkObjInfoPtr == info)
+            if (objtypes[entry].ss_trkObjInfoPtr == info)
                 found = 1;
         if (!found)
             return 4;

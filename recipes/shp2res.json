@@ -654,8 +654,8 @@
     },
     {
       "path": "include/game.h",
-      "sha256": "6ce4537b21870db8e0156b1a498c536db9febecac9d739dc83fbd5cbe360a6a1",
-      "size": 11942
+      "sha256": "2f4464a59f359d49175165956c03709ab00dad4c32fb274349a8a09c34ba181b",
+      "size": 11935
     },
     {
       "path": "include/gamerec.h",
@@ -688,6 +688,11 @@
       "size": 1439
     },
     {
+      "path": "include/shp2rec.h",
+      "sha256": "1c27bcda99005667c59675d0cc1cb1f3d6dc6b6cd8984c0ae449a7cf3b9c06c9",
+      "size": 503
+    },
+    {
       "path": "include/types.h",
       "sha256": "ee3c95010d95f2bcb0d86f9a877a3ee1f1e495dbab382f33a83b9cf9e456b7db",
       "size": 1277
@@ -705,6 +710,12 @@
     {
       "line": 45,
       "path": "include/files.h",
+      "pragma": "pack",
+      "value": null
+    },
+    {
+      "line": 4,
+      "path": "include/shp2rec.h",
       "pragma": "pack",
       "value": null
     },

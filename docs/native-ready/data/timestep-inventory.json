@@ -1549,7 +1549,7 @@
   },
   {
     "location": "game/carsim.c:2671-2677",
-    "symbol": "update_crash_debris.game_debris_x",
+    "symbol": "move_explode.game_debris_x",
     "expression": "rotate planar step and add x,z once",
     "hz_10": "10 additions/s",
     "hz_20": "20 additions/s",
@@ -1561,7 +1561,7 @@
   },
   {
     "location": "game/carsim.c:2678-2683",
-    "symbol": "update_crash_debris.game_debris_y",
+    "symbol": "move_explode.game_debris_y",
     "expression": "vertical -=19 then y+=vertical",
     "hz_10": "twice",
     "hz_20": "once",
@@ -1573,7 +1573,7 @@
   },
   {
     "location": "game/carsim.c:2684-2693",
-    "symbol": "update_crash_debris.keepAlive",
+    "symbol": "move_explode.keepAlive",
     "expression": "kill when player y plus debris y <0",
     "hz_10": "10 checks/s",
     "hz_20": "20 checks/s",
@@ -1585,7 +1585,7 @@
   },
   {
     "location": "game/carsim.c:2688-2689",
-    "symbol": "update_crash_debris.game_debris_rot_x",
+    "symbol": "move_explode.game_debris_rot_x",
     "expression": "surviving x and y angles +=16",
     "hz_10": "160/s",
     "hz_20": "320/s",

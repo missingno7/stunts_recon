@@ -97,8 +97,7 @@ extern I16 far messagebox();
 /* Local view: ADD_OBJECT_TO_BUFFER; return is unsigned word; another unit uses void. */
 extern U16  far ADD_OBJECT_TO_BUFFER(struct TRANSFORMEDSHAPE3D *);
 
-/* Local view: update_car_speed; parameters[0] is signed word; another unit uses signed byte. */
-extern void far doengine(I16, I16, struct CARSTATE *, struct SIMD *);
+extern void doengine(char, char, struct CARSTATE*, struct SIMD*);
 
 #include "mousebuf.h"
 /* Local views precede the shared UI interfaces to preserve communal first sightings. */
@@ -117,7 +116,7 @@ char buf_g_path[94];
 
 struct GAMEINFO globalgamesettings;
 char textstr[40];
-char g_gsnashape_data[5];
+char scarname[5];
 
 void far *g_miscfile_ptr;
 void far *resource_ptropp;
@@ -177,12 +176,12 @@ char audiooppflag;
 short x_course_part;
 short wallanchor_x;
 char gm_playmode;
-int op_eng_sound_id;
-int g_player_sound_id;
+int car2handle;
+int car1handle;
 struct PLANE far* g_planlist;
 int g_trackpiecescounter;
 long veh_z;
-short road_num;
+short wall;
 int pln_rotate_z;
 char *table_lookup;
 short frmcs_time;
@@ -194,7 +193,7 @@ int car_roty_pln;
 short element_min_wall;
 char sndpendingstate;
 char idxtrk;
-short wall_wallelement;
+short wallhgtt;
 short pl_i;
 int anglerotate_car;
 char g_hillf;
@@ -1033,7 +1032,7 @@ void far addhighs(U16S  score, I8 far *text, U8  carStyle)
         if (globalgamesettings.game_opponenttype != 0) {
             strcpy((I8 *)current.bytes + HIG_RECORD_OFFSET_OPPONENT_TEXT, opptext_label);
             current.bytes[HIG_RECORD_OFFSET_OPPONENT_SEPARATOR] = '/';
-            strcpy((I8 *)current.bytes + HIG_RECORD_OFFSET_OPPONENT_CAR_TEXT, g_gsnashape_data);
+            strcpy((I8 *)current.bytes + HIG_RECORD_OFFSET_OPPONENT_CAR_TEXT, scarname);
         } else {
             strcpy((I8 *)current.bytes + HIG_RECORD_OFFSET_OPPONENT_TEXT, " ");
         }

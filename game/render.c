@@ -170,8 +170,7 @@ extern unsigned short elaptm1;
 /* Local view: material_clrlist_ptr; pointer is struct MATERIALCLRLIST; another unit uses signed word. */
 extern struct MATERIALCLRLIST *material_clrlist_ptr;
 
-/* Local view: messagebox; return is unsigned word; another unit uses signed word. */
-extern U16S  messagebox(I16 unk1, I16 unk2, void far* textresptr, U16S  unk3, U16S  unk4, I16 arg, void* unk5, I16 unk6);
+extern I16 far messagebox(I16 type, I16 check, I8 far *message, I16 x, I16 y, U16 frame_arg, I16 *disabled, I8 initial);
 
 /* Local view: SHAPE3D; struct.count is 7; another unit uses 8. */
 struct SHAPE3D {
@@ -188,8 +187,7 @@ struct SHAPE3D {
 
 /* Local view: ADD_OBJECT_TO_BUFFER; return is signed byte; another unit uses unsigned word. */
 I8 ADD_OBJECT_TO_BUFFER(struct TRANSFORMEDSHAPE3D* arg_transshapeptr);
-/* Local view: test_pln; frontend owns unsigned char; trkscene owns char. */
-extern I8 test_pln;
+extern U8 test_pln;
 
 //extern struct TRANSFORMEDSHAPE3D transshapeunk;
 
@@ -209,14 +207,11 @@ struct SPRITE { void far *image; U16S  words[13]; };
 #include "skybox.h"
 #include "trig.h"
 
-/* Local view: sprite_make_window; return.pointer is void; another unit uses struct SPRITE. */
-extern void far *sprite_make_window(I16, I16, I16);
+extern void far *far sprite_make_window(int, int, int);
 
-/* Local view: file_load_resource_file; return.pointer is signed byte; another unit uses void. */
-extern I8 far *openresource(I8 *);
+extern void far *far openresource(I8 *);
 
-/* Local view: sprite_free_window; parameters[0].pointer is void; another unit uses struct SPRITE. */
-extern void far removewindow(void far *);
+extern void far removewindow(struct SPRITE far *);
 #include "timer.h"
 #include "memory.h"
 
@@ -618,7 +613,7 @@ void drawworld(I8 page, struct RECTANGLE* clip) {
 					terrain_list[si] = tile_ground;
 					lod_levels[si] = tile_table[si * 3 + 2];
 					if (track_elem != 0 && renderlevel != 0 &&
-						trklst[track_elem].ss_physicalModel >= 0x40 &&
+						objtypes[track_elem].ss_physicalModel >= 0x40 &&
 						(tx != car_x_tile || trow != car_z_tile))
 					{
 						track_elem = 0;
@@ -627,7 +622,7 @@ void drawworld(I8 page, struct RECTANGLE* clip) {
 					south_tab[si] = trow;
 					elem_list[si] = track_elem;
 					if (track_elem != 0) {
-						j = trklst[track_elem].ss_multiTileFlag;
+						j = objtypes[track_elem].ss_multiTileFlag;
 						if (j != 0) {
 							tile_east2 = tx - cam_tx;
 							drow = trow - cam_tz;
@@ -768,7 +763,7 @@ void drawworld(I8 page, struct RECTANGLE* clip) {
 		tile_lod = lod_levels[si];
 		start_bias = 0;
 		if (track_elem != 0) {
-			trkobj = &trklst[track_elem];
+			trkobj = &objtypes[track_elem];
 			switch (trkobj->ss_multiTileFlag) {
 			case 0:
 				nfences = 1;
@@ -839,7 +834,7 @@ void drawworld(I8 page, struct RECTANGLE* clip) {
 			}
 
 			if (j2 != -1) {
-				ovl = &trklst[fence_codes[j2]];
+				ovl = &objtypes[fence_codes[j2]];
 				cur_shps->shapeptr = (tile_lod == 0) ? ovl->ss_shapePtr : ovl->ss_loShapePtr;
 				cur_shps->pos.x = trackctrpos2[tile_east2] - viewpoint.x;
 				cur_shps->pos.y = -viewpoint.y;
@@ -945,7 +940,7 @@ void drawworld(I8 page, struct RECTANGLE* clip) {
 		g_ts_num = 0;
 		g_curr_tsp = cur_shps;
 		if (track_elem != 0) {
-			trkobj = &trklst[track_elem];
+			trkobj = &objtypes[track_elem];
 			if ((trkobj->ss_multiTileFlag & 1) != 0) {
 				obj_zpos = r_zp[trow];
 				drow = trow + 1;
@@ -1004,7 +999,7 @@ void drawworld(I8 page, struct RECTANGLE* clip) {
 			}
 
 			if (trkobj->ss_ssOvelay != 0) {
-				ovl = &trklst[trkobj->ss_ssOvelay];
+				ovl = &objtypes[trkobj->ss_ssOvelay];
 				if (tile_lod != 0) {
 					cur_shps[1].shapeptr = ovl->ss_loShapePtr;
 				} else {
@@ -1114,7 +1109,7 @@ void drawworld(I8 page, struct RECTANGLE* clip) {
 						}
 					}
 				} else {
-					trkobj = &trklst[212 + trkd23adr[checkpoint_no]];
+					trkobj = &objtypes[212 + trkd23adr[checkpoint_no]];
 					g_curr_tsp->pos.x = trksign[checkpoint_no * 3 + 0] - viewpoint.x;
 					g_curr_tsp->pos.y = trksign[checkpoint_no * 3 + 1] - viewpoint.y;
 					g_curr_tsp->pos.z = trksign[checkpoint_no * 3 + 2] - viewpoint.z;
@@ -1155,7 +1150,7 @@ void drawworld(I8 page, struct RECTANGLE* clip) {
 				}
 			}
 
-			trkobj = &trklst[2];//0x1C / sizeof(struct TRACKOBJECT)];
+			trkobj = &objtypes[2];//0x1C / sizeof(struct TRACKOBJECT)];
 			g_curr_tsp->pos.x = (core.playerstate.car_posWorld1.lx >> WORLD_COORDINATE_SHIFT) - viewpoint.x;
 			g_curr_tsp->pos.y = (core.playerstate.car_posWorld1.ly >> WORLD_COORDINATE_SHIFT) - viewpoint.y;
 			g_curr_tsp->pos.z = (core.playerstate.car_posWorld1.lz >> WORLD_COORDINATE_SHIFT) - viewpoint.z;
@@ -1206,7 +1201,7 @@ void drawworld(I8 page, struct RECTANGLE* clip) {
 					}
 				}
 			}
-			trkobj = &trklst[3];//0x2A / sizeof(struct TRACKOBJECT)];
+			trkobj = &objtypes[3];//0x2A / sizeof(struct TRACKOBJECT)];
 			g_curr_tsp->pos.x = (core.opponentstate.car_posWorld1.lx >> WORLD_COORDINATE_SHIFT) - viewpoint.x;
 			g_curr_tsp->pos.y = (core.opponentstate.car_posWorld1.ly >> WORLD_COORDINATE_SHIFT) - viewpoint.y;
 			g_curr_tsp->pos.z = (core.opponentstate.car_posWorld1.lz >> WORLD_COORDINATE_SHIFT) - viewpoint.z;
@@ -1886,7 +1881,7 @@ void drawblimpworld(void)
             }
 
             if (elem != 0) {
-                track_obj = &trklst[elem];
+                track_obj = &objtypes[elem];
                 obj_z = (track_obj->ss_multiTileFlag & 1) ? r_zp[row_idx] : row_ctr_zs[row_idx];
                 if (track_obj->ss_multiTileFlag & 2)
                     obj_x_pos = xcols[tile_col + 1];
@@ -1919,7 +1914,7 @@ void drawblimpworld(void)
                 }
 
                 if (track_obj->ss_ssOvelay != 0) {
-                    overlay = &trklst[track_obj->ss_ssOvelay];
+                    overlay = &objtypes[track_obj->ss_ssOvelay];
                     if (overlay->ss_loShapePtr != 0) {
                         transformed.shapeptr = overlay->ss_loShapePtr;
                         transformed.pos = vector;

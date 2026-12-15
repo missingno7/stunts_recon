@@ -53,7 +53,7 @@ def load_catalog(image: OracleImage) -> Catalog:
     def address(name):
         return symbols["_" + name]["load_address"]
 
-    first = address("trklst")
+    first = address("objtypes")
     if (address("scene2"), address("scene3")) != (first + 215 * 14, first + 234 * 14):
         raise ValueError("unexpected DOS scene table layout")
     shape_base = address("g_shapes3d") - data["frame_load_address"]

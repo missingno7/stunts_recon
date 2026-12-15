@@ -11,8 +11,7 @@ import unittest
 from tests.test_sdl3_scene_layout import (
     ROOT, PORT_INCLUDE, selected_view, scene_array, legacy_target_widths,
 )
-from port.game_abi import adapt_aggregate_views
-from port.render.scene_table_adapter import TRACK_TABLE_LOOKUP, adapt_scene_table_indices
+from port.game_abi import adapt_aggregate_views, adapt_scene_table_indices
 
 
 class SceneTableIndexTests(unittest.TestCase):
@@ -22,7 +21,7 @@ class SceneTableIndexTests(unittest.TestCase):
         environment = os.environ.copy()
         environment["PATH"] = str(compiler.parent) + os.pathsep + environment.get("PATH", "")
         historical = (ROOT / "game/trkconst.c").read_text(encoding="latin-1")
-        track = re.search(r"struct TRACKOBJECT trklst\[215\] = \{.*?^\};",
+        track = re.search(r"struct TRACKOBJECT objtypes\[215\] = \{.*?^\};",
                           historical, re.S | re.M).group(0)
         # The data owner's info record and the shared pointer view have the
         # same measured footprint; make that boundary explicit under -Werror.
@@ -38,11 +37,13 @@ class SceneTableIndexTests(unittest.TestCase):
         source = (ROOT / "game/render.c").read_text(encoding="utf-8")
         adapted = adapt_scene_table_indices(source)
         self.assertEqual(adapted.count("port_track_object_at("), 12)
-        self.assertNotIn("&trklst[fence_codes[j2]]", adapted)
+        self.assertNotIn("&objtypes[fence_codes[j2]]", adapted)
+        lookup = adapted[adapted.index("static struct TRACKOBJECT *port_track_object_at"):
+                         adapted.index("void drawworld(I8 page, struct RECTANGLE* clip) {")]
 
         data_layout = json.loads((ROOT / "layout/data-symbols.json").read_text())
         symbols = data_layout["symbols"]
-        start = symbols["_trklst"]["load_address"]
+        start = symbols["_objtypes"]["load_address"]
         self.assertEqual(symbols["_scene2"]["load_address"], start + 215 * 14)
         self.assertEqual(symbols["_scene3"]["load_address"], start + 234 * 14)
         shape_near = symbols["_g_shapes3d"]["load_address"] - data_layout["frame_load_address"]
@@ -71,9 +72,9 @@ class SceneTableIndexTests(unittest.TestCase):
                 '#include "views.h"\n#include <stdio.h>\n#include <stdlib.h>\n'
                 'struct SHAPE3D { unsigned short marker; };\n'
                 'extern struct SHAPE3D g_shapes3d[130];\n'
-                'extern struct TRACKOBJECT trklst[215], scene2[19], scene3[13];\n'
+                'extern struct TRACKOBJECT objtypes[215], scene2[19], scene3[13];\n'
                 'static void abortmessage(const I8 *s, ...) { (void)s; exit(99); }\n' +
-                TRACK_TABLE_LOOKUP + r'''
+                lookup + r'''
 static int model(struct SHAPE3D *p) { return p ? (int)(p - g_shapes3d) : -1; }
 int main(void) {
     for (unsigned i=0; i<247; ++i) {

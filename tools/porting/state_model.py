@@ -1241,7 +1241,7 @@ def enum_unit_lifetime_replay(name, typ, owner_subsystem, readers, writers, addr
         reason = "This is the configuration copy restored after the menu flow; it is setup/UI state, not per-frame simulation state."
     elif n in {"terheight", "signsizeinfo", "sfpostsizeinfo", "pointsizeinfo",
                 "gravity", "speed_recovery_divisors", "collision_point_x_signs",
-                "collision_point_y_signs", "trklst", "road_elem_ctrz", "ophys_7"}:
+                "collision_point_y_signs", "objtypes", "road_elem_ctrz", "ophys_7"}:
         replay_class, preserve = "deterministic_track_or_vehicle_simulation_input", True
         reason = "Accepted simulation/track routines read this table or value to place cars, resolve collision/grip, or interpret the selected track-object geometry; preserve or reproduce the exact backing input for replay."
     elif owner_subsystem == "timer_platform":
@@ -2036,7 +2036,7 @@ def write_markdown(model, output_dir=DOCS):
             f"{r['replay_determinism']['class']} / {r['replay_determinism']['preserve_bit_exactly']}",
             readers, writers, ev])) + " |")
     out += ["", "## Accepted C struct/union types", "",
-            "Each row is an accepted translation-unit layout. Repeated tags remain separate because declarations differ between TUs; the 1014-byte `GAMESTATE` view in `game/trkscene.c:2` stays distinct from the 1120-byte live checkpoint. The JSON stores every member declaration and evidence line; `size_bytes` is measured by an isolated canonical MSC compile of `sizeof(tag)` bracket arrays, where the probe completed successfully.", "",
+            "Each row is an accepted translation-unit layout. Repeated tags remain separate because declarations differ between TUs. Shared records such as `GAMESTATE` in `include/gamestat.h` are described in the canonical record inventory. The JSON stores every member declaration and evidence line; `size_bytes` is measured by an isolated canonical MSC compile of `sizeof(tag)` bracket arrays, where the probe completed successfully.", "",
             "| Tag | Accepted TU variant | Size | Instances at addresses | Owner subsystem | Readers | Writers | Units | Lifetime | Replay class / exact? | Evidence |", "|---|---|---:|---|---|---|---|---|---|---|---|"]
     for t in model["struct_types"]:
         for v in t["variants"]:

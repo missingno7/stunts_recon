@@ -13128,11 +13128,6 @@
         "segment": "_DATA"
       },
       {
-        "name": "_car_wheel_offsets",
-        "offset": 9552,
-        "segment": "_DATA"
-      },
-      {
         "name": "_loopBae_InnXBounds0",
         "offset": 9218,
         "segment": "_DATA"
@@ -13158,13 +13153,13 @@
         "segment": "_DATA"
       },
       {
-        "name": "_aCar0",
-        "offset": 9470,
+        "name": "_loopSurface_XBounds0",
+        "offset": 9176,
         "segment": "_DATA"
       },
       {
-        "name": "_loopSurface_XBounds0",
-        "offset": 9176,
+        "name": "_car_wheel_offsets",
+        "offset": 9552,
         "segment": "_DATA"
       },
       {
@@ -13173,7 +13168,12 @@
         "segment": "_DATA"
       },
       {
-        "name": "_trklst",
+        "name": "_aCar0",
+        "offset": 9470,
+        "segment": "_DATA"
+      },
+      {
+        "name": "_objtypes",
         "offset": 5704,
         "segment": "_DATA"
       },
@@ -14427,6 +14427,7 @@
       "_loopBase_ZBounds0": 9204,
       "_loopSurface_XBounds0": 9176,
       "_loopSurface_ZBounds0": 9162,
+      "_objtypes": 5704,
       "_scene2": 8714,
       "_scene3": 8980,
       "_shape_template_points_a": 9344,
@@ -14440,8 +14441,7 @@
       "_shapedata42_4": 778,
       "_shapedata42_6": 1522,
       "_shapedata42_7": 2194,
-      "_shapeinfos": 4024,
-      "_trklst": 5704
+      "_shapeinfos": 4024
     },
     "reference_files": [
       "src/restunts/asmorig/seg001.asm",
@@ -14473,6 +14473,11 @@
       "size": 120
     },
     {
+      "path": "include/shape3d.h",
+      "sha256": "72ceddf48624a5c749ba5d73e08aed57c6deba2874e36d8572b7d4be29dafbcd",
+      "size": 385
+    },
+    {
       "path": "include/shapes3d.h",
       "sha256": "dcccffe18a51a7bd06da874b051076aa7e5d671033ca7a6f7ec8e688c9334d44",
       "size": 7995
@@ -14484,8 +14489,8 @@
     },
     {
       "path": "include/track.h",
-      "sha256": "a43b5ca2e9051eb9e0ae2f91072571dbf8cb08e15230fd4dfb9ad930bf7caafb",
-      "size": 6944
+      "sha256": "b410053f3c530af4e7bcc0d38712fdb6536f987d685adc9b182e6747dd468b72",
+      "size": 6934
     },
     {
       "path": "include/trkobj.h",
@@ -14578,6 +14583,12 @@
     {
       "line": 85,
       "path": "include/track.h",
+      "pragma": "pack",
+      "value": null
+    },
+    {
+      "line": 5,
+      "path": "include/shape3d.h",
       "pragma": "pack",
       "value": null
     },
@@ -14787,6 +14798,7 @@
     "_loopBase_ZBounds0": 14,
     "_loopSurface_XBounds0": 28,
     "_loopSurface_ZBounds0": 14,
+    "_objtypes": 3010,
     "_scene2": 266,
     "_scene3": 182,
     "_shape_template_points_a": 6,
@@ -14800,8 +14812,7 @@
     "_shapedata42_4": 702,
     "_shapedata42_6": 672,
     "_shapedata42_7": 510,
-    "_shapeinfos": 1680,
-    "_trklst": 3010
+    "_shapeinfos": 1680
   },
   "required_pointer_sites": [
     4718,

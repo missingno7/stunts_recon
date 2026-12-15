@@ -116,7 +116,7 @@ def verify():
 
         # Test each landing-free debris axis at rotation zero, plus the
         # asymmetric large-drop limiter with torque either side of its gate.
-        out, _ = call('update_crash_debris', [],
+        out, _ = call('move_explode', [],
                       {base: identity, CORE+0x38e: pack('<h', 500),
                        CORE+0x3be: pack('<h', 120)},
                       region=MemoryRegion('out', DS, CORE, 0x460))

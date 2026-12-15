@@ -19,10 +19,10 @@
             "signed": true,
             "direct_writer_leads": [
               "game/carsim.c:init_explode",
-              "game/carsim.c:update_crash_debris"
+              "game/carsim.c:move_explode"
             ],
             "direct_reader_leads": [
-              "game/carsim.c:update_crash_debris",
+              "game/carsim.c:move_explode",
               "game/render.c:drawworld"
             ]
           },
@@ -38,10 +38,10 @@
             "signed": true,
             "direct_writer_leads": [
               "game/carsim.c:init_explode",
-              "game/carsim.c:update_crash_debris"
+              "game/carsim.c:move_explode"
             ],
             "direct_reader_leads": [
-              "game/carsim.c:update_crash_debris",
+              "game/carsim.c:move_explode",
               "game/render.c:drawworld"
             ]
           },
@@ -57,10 +57,10 @@
             "signed": true,
             "direct_writer_leads": [
               "game/carsim.c:init_explode",
-              "game/carsim.c:update_crash_debris"
+              "game/carsim.c:move_explode"
             ],
             "direct_reader_leads": [
-              "game/carsim.c:update_crash_debris",
+              "game/carsim.c:move_explode",
               "game/render.c:drawworld"
             ]
           },
@@ -292,11 +292,11 @@
               "game/carsim.c:findcar",
               "game/carsim.c:finishgame",
               "game/carsim.c:initsim",
+              "game/carsim.c:move_explode",
               "game/carsim.c:moveopponent",
               "game/carsim.c:moveplayer",
               "game/carsim.c:movesim",
               "game/carsim.c:myupdatesfx",
-              "game/carsim.c:update_crash_debris",
               "game/frontend.c:selectcar",
               "game/race.c:dodash",
               "game/race.c:doreplay",
@@ -437,10 +437,10 @@
             "signed": true,
             "direct_writer_leads": [
               "game/carsim.c:init_explode",
-              "game/carsim.c:update_crash_debris"
+              "game/carsim.c:move_explode"
             ],
             "direct_reader_leads": [
-              "game/carsim.c:update_crash_debris",
+              "game/carsim.c:move_explode",
               "game/render.c:drawworld"
             ]
           },
@@ -456,10 +456,10 @@
             "signed": true,
             "direct_writer_leads": [
               "game/carsim.c:init_explode",
-              "game/carsim.c:update_crash_debris"
+              "game/carsim.c:move_explode"
             ],
             "direct_reader_leads": [
-              "game/carsim.c:update_crash_debris",
+              "game/carsim.c:move_explode",
               "game/render.c:drawworld"
             ]
           },
@@ -477,7 +477,7 @@
               "game/carsim.c:init_explode"
             ],
             "direct_reader_leads": [
-              "game/carsim.c:update_crash_debris",
+              "game/carsim.c:move_explode",
               "game/render.c:drawworld"
             ]
           },
@@ -494,11 +494,11 @@
             "direct_writer_leads": [
               "game/carsim.c:init_explode",
               "game/carsim.c:initsim",
-              "game/carsim.c:update_crash_debris"
+              "game/carsim.c:move_explode"
             ],
             "direct_reader_leads": [
               "game/carsim.c:init_explode",
-              "game/carsim.c:update_crash_debris",
+              "game/carsim.c:move_explode",
               "game/render.c:drawworld"
             ]
           },
@@ -514,16 +514,16 @@
             "signed": true,
             "direct_writer_leads": [
               "game/carsim.c:init_explode",
-              "game/carsim.c:update_crash_debris"
+              "game/carsim.c:move_explode"
             ],
             "direct_reader_leads": [
-              "game/carsim.c:update_crash_debris"
+              "game/carsim.c:move_explode"
             ],
             "semantic_review": {
               "meaning": "Signed per-fragment vertical velocity step",
               "units": "raw legacy step",
               "values": "24 signed 16-bit values; 48-byte declaration elsewhere is a byte view",
-              "citation": "game/carsim.c:init_explode; game/carsim.c:update_crash_debris",
+              "citation": "game/carsim.c:init_explode; game/carsim.c:move_explode",
               "evidence_class": "VERIFIED_SOURCE"
             }
           },
@@ -602,7 +602,7 @@
             }
           },
           {
-            "name": "game_3F6autoLoadEvalFlag",
+            "name": "game_end_reason",
             "offset": 1014,
             "size": 1,
             "element_bytes": 1,
@@ -611,22 +611,12 @@
             "signed": true,
             "direct_writer_leads": [
               "game/carsim.c:finishgame",
-              "game/carsim.c:initsim",
-              "game/race.c:doreplay"
+              "game/carsim.c:initsim"
             ],
             "direct_reader_leads": [
               "game/carsim.c:finishgame",
-              "game/carsim.c:movesim",
-              "game/race.c:moveeverything",
-              "game/race.c:run_game"
-            ],
-            "semantic_review": {
-              "meaning": "Player race end reason",
-              "units": null,
-              "values": "0 running, 1 crash, 2 speed-suppressing crash, 3 finish, 4 immediate end. Crash input 5 maps to 1 after speed suppression.",
-              "citation": "game/carsim.c:finishgame; game/race.c:run_game",
-              "evidence_class": "VERIFIED_SOURCE"
-            }
+              "game/carsim.c:movesim"
+            ]
           },
           {
             "name": "game_track_camera_index",
@@ -705,7 +695,7 @@
             "direct_writer_leads": [
               "game/carsim.c:init_explode",
               "game/carsim.c:initsim",
-              "game/carsim.c:update_crash_debris"
+              "game/carsim.c:move_explode"
             ],
             "direct_reader_leads": [
               "game/carsim.c:movesim",
@@ -2183,36 +2173,6 @@
           "source": "game/render.c",
           "line": 24,
           "evidence_class": "DERIVED"
-        },
-        {
-          "size": 1014,
-          "alignment": 1,
-          "fields": [
-            {
-              "name": "state_prefix_000",
-              "offset": 0,
-              "size": 1013,
-              "element_bytes": 1,
-              "extents": [
-                1013
-              ],
-              "declaration": "U8",
-              "signed": false
-            },
-            {
-              "name": "game_inputmode",
-              "offset": 1013,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "I8",
-              "signed": true
-            }
-          ],
-          "padding": [],
-          "source": "game/trkscene.c",
-          "line": 18,
-          "evidence_class": "DERIVED"
         }
       ],
       "initialization": "initsim; partial reset by mode",
@@ -2235,12 +2195,12 @@
             "direct_reader_leads": [
               "game/carsim.c:dohandling",
               "game/carsim.c:findcar",
+              "game/carsim.c:move_explode",
               "game/carsim.c:movecar",
               "game/carsim.c:moveopponent",
               "game/carsim.c:moveplayer",
               "game/carsim.c:movesim",
               "game/carsim.c:myupdatesfx",
-              "game/carsim.c:update_crash_debris",
               "game/race.c:movehelicopters",
               "game/race.c:run_game",
               "game/render.c:drawlogo",
@@ -5319,7 +5279,7 @@
         ],
         "padding": [],
         "source": "game/trkscene.c",
-        "line": 13,
+        "line": 12,
         "evidence_class": "DERIVED"
       },
       "other_views": [
@@ -5566,124 +5526,6 @@
             }
           ],
           "padding": [],
-          "source": "game/race.c",
-          "line": 50,
-          "evidence_class": "DERIVED"
-        },
-        {
-          "size": 14,
-          "alignment": 2,
-          "fields": [
-            {
-              "name": "si_noOfBlocks",
-              "offset": 0,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "I8",
-              "signed": true
-            },
-            {
-              "name": "si_entryPoint",
-              "offset": 1,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "I8",
-              "signed": true
-            },
-            {
-              "name": "si_exitPoint",
-              "offset": 2,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "I8",
-              "signed": true
-            },
-            {
-              "name": "si_entryType",
-              "offset": 3,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "I8",
-              "signed": true
-            },
-            {
-              "name": "si_exitType",
-              "offset": 4,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "I8",
-              "signed": true
-            },
-            {
-              "name": "si_arrowType",
-              "offset": 5,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "I8",
-              "signed": true
-            },
-            {
-              "name": "si_arrowOrient",
-              "offset": 6,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16S",
-              "signed": true
-            },
-            {
-              "name": "si_cameraDataOffset",
-              "offset": 8,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16S *",
-              "signed": null
-            },
-            {
-              "name": "si_opp1",
-              "offset": 10,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "I8",
-              "signed": true
-            },
-            {
-              "name": "si_opp2",
-              "offset": 11,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "I8",
-              "signed": true
-            },
-            {
-              "name": "si_opp3",
-              "offset": 12,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "I8",
-              "signed": true
-            },
-            {
-              "name": "si_oppSpedCode",
-              "offset": 13,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "I8",
-              "signed": true
-            }
-          ],
-          "padding": [],
           "source": "game/render.c",
           "line": 108,
           "evidence_class": "DERIVED"
@@ -5704,7 +5546,7 @@
             "size": 2,
             "element_bytes": 2,
             "extents": [],
-            "declaration": "U16S",
+            "declaration": "unsigned int",
             "signed": false,
             "direct_reader_leads": [
               "game/polygon.c:ADD_OBJECT_TO_BUFFER",
@@ -5715,7 +5557,7 @@
             ]
           },
           {
-            "name": "shape3d_verts",
+            "name": "verts",
             "offset": 2,
             "size": 4,
             "element_bytes": 4,
@@ -5723,9 +5565,12 @@
             "declaration": "struct VECTOR far *",
             "signed": null,
             "direct_reader_leads": [
-              "game/render.c:drawworld",
+              "game/polygon.c:ADD_OBJECT_TO_BUFFER",
               "game/trkscene.c:init_3dcars",
               "game/trkscene.c:remove_3dcars"
+            ],
+            "direct_writer_leads": [
+              "game/uires.c:makeobjdef"
             ]
           },
           {
@@ -5734,7 +5579,7 @@
             "size": 2,
             "element_bytes": 2,
             "extents": [],
-            "declaration": "U16S",
+            "declaration": "unsigned int",
             "signed": false,
             "direct_writer_leads": [
               "game/uires.c:makeobjdef"
@@ -5749,8 +5594,8 @@
             "size": 1,
             "element_bytes": 1,
             "extents": [],
-            "declaration": "U8",
-            "signed": false,
+            "declaration": "char",
+            "signed": true,
             "direct_reader_leads": [
               "game/polygon.c:ADD_OBJECT_TO_BUFFER"
             ],
@@ -5771,8 +5616,8 @@
             "size": 1,
             "element_bytes": 1,
             "extents": [],
-            "declaration": "U8",
-            "signed": false,
+            "declaration": "char",
+            "signed": true,
             "semantic_review": {
               "meaning": "Untouched runtime byte adjacent to numpaints",
               "units": null,
@@ -5787,7 +5632,7 @@
             "size": 4,
             "element_bytes": 4,
             "extents": [],
-            "declaration": "void far *",
+            "declaration": "unsigned char far *",
             "signed": null,
             "direct_reader_leads": [
               "game/polygon.c:ADD_OBJECT_TO_BUFFER"
@@ -5802,7 +5647,7 @@
             "size": 4,
             "element_bytes": 4,
             "extents": [],
-            "declaration": "void far *",
+            "declaration": "long far *",
             "signed": null,
             "direct_reader_leads": [
               "game/polygon.c:ADD_OBJECT_TO_BUFFER"
@@ -5817,7 +5662,7 @@
             "size": 4,
             "element_bytes": 4,
             "extents": [],
-            "declaration": "void far *",
+            "declaration": "long far *",
             "signed": null,
             "direct_reader_leads": [
               "game/polygon.c:ADD_OBJECT_TO_BUFFER"
@@ -5828,93 +5673,11 @@
           }
         ],
         "padding": [],
-        "source": "game/trkscene.c",
-        "line": 9,
+        "source": "include/shape3d.h",
+        "line": 6,
         "evidence_class": "DERIVED"
       },
       "other_views": [
-        {
-          "size": 22,
-          "alignment": 2,
-          "fields": [
-            {
-              "name": "numverts",
-              "offset": 0,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "unsigned int",
-              "signed": false
-            },
-            {
-              "name": "verts",
-              "offset": 2,
-              "size": 4,
-              "element_bytes": 4,
-              "extents": [],
-              "declaration": "struct VECTOR far *",
-              "signed": null
-            },
-            {
-              "name": "numprimitives",
-              "offset": 6,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "unsigned int",
-              "signed": false
-            },
-            {
-              "name": "numpaints",
-              "offset": 8,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "char",
-              "signed": true
-            },
-            {
-              "name": "reserved",
-              "offset": 9,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "char",
-              "signed": true
-            },
-            {
-              "name": "primitives",
-              "offset": 10,
-              "size": 4,
-              "element_bytes": 4,
-              "extents": [],
-              "declaration": "unsigned char far *",
-              "signed": null
-            },
-            {
-              "name": "cull1",
-              "offset": 14,
-              "size": 4,
-              "element_bytes": 4,
-              "extents": [],
-              "declaration": "long far *",
-              "signed": null
-            },
-            {
-              "name": "cull2",
-              "offset": 18,
-              "size": 4,
-              "element_bytes": 4,
-              "extents": [],
-              "declaration": "long far *",
-              "signed": null
-            }
-          ],
-          "padding": [],
-          "source": "include/shape3d.h",
-          "line": 6,
-          "evidence_class": "DERIVED"
-        },
         {
           "size": 22,
           "alignment": 2,
@@ -6058,110 +5821,7 @@
           ],
           "padding": [],
           "source": "game/render.c",
-          "line": 177,
-          "evidence_class": "DERIVED"
-        },
-        {
-          "size": 22,
-          "alignment": 1,
-          "fields": [
-            {
-              "name": "opaque_layout",
-              "offset": 0,
-              "size": 22,
-              "element_bytes": 1,
-              "extents": [
-                22
-              ],
-              "declaration": "unsigned char",
-              "signed": false
-            }
-          ],
-          "padding": [],
-          "source": "game/trkconst.c",
-          "line": 491,
-          "evidence_class": "DERIVED"
-        },
-        {
-          "size": 22,
-          "alignment": 2,
-          "fields": [
-            {
-              "name": "numverts",
-              "offset": 0,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "U16S",
-              "signed": false
-            },
-            {
-              "name": "verts",
-              "offset": 2,
-              "size": 4,
-              "element_bytes": 4,
-              "extents": [],
-              "declaration": "I8 far *",
-              "signed": null
-            },
-            {
-              "name": "numprimitives",
-              "offset": 6,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "U16S",
-              "signed": false
-            },
-            {
-              "name": "numpaints",
-              "offset": 8,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "U8",
-              "signed": false
-            },
-            {
-              "name": "reserved",
-              "offset": 9,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "U8",
-              "signed": false
-            },
-            {
-              "name": "primitives",
-              "offset": 10,
-              "size": 4,
-              "element_bytes": 4,
-              "extents": [],
-              "declaration": "I8 far *",
-              "signed": null
-            },
-            {
-              "name": "cull1",
-              "offset": 14,
-              "size": 4,
-              "element_bytes": 4,
-              "extents": [],
-              "declaration": "I8 far *",
-              "signed": null
-            },
-            {
-              "name": "cull2",
-              "offset": 18,
-              "size": 4,
-              "element_bytes": 4,
-              "extents": [],
-              "declaration": "I8 far *",
-              "signed": null
-            }
-          ],
-          "padding": [],
-          "source": "game/uires.c",
-          "line": 28,
+          "line": 176,
           "evidence_class": "DERIVED"
         }
       ],
@@ -6185,6 +5845,8 @@
             "direct_reader_leads": [
               "game/race.c:dodash",
               "game/trackedt.c:trackedit",
+              "lib/expandsz.c:file_load_shape2d_expandedsize",
+              "lib/shp2res.c:shapepack",
               "lib/unflipsz.c:file_get_unflip_size"
             ]
           },
@@ -6199,6 +5861,8 @@
             "direct_reader_leads": [
               "game/race.c:dodash",
               "game/trackedt.c:trackedit",
+              "lib/expandsz.c:file_load_shape2d_expandedsize",
+              "lib/shp2res.c:shapepack",
               "lib/unflipsz.c:file_get_unflip_size"
             ]
           },
@@ -6354,7 +6018,7 @@
           ],
           "padding": [],
           "source": "game/frontend.c",
-          "line": 144,
+          "line": 143,
           "evidence_class": "DERIVED"
         },
         {
@@ -6418,321 +6082,7 @@
           ],
           "padding": [],
           "source": "game/render.c",
-          "line": 206,
-          "evidence_class": "DERIVED"
-        },
-        {
-          "size": 14,
-          "alignment": 2,
-          "fields": [
-            {
-              "name": "s2d_width",
-              "offset": 0,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16",
-              "signed": true
-            },
-            {
-              "name": "s2d_height",
-              "offset": 2,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16",
-              "signed": true
-            },
-            {
-              "name": "s2d_hotspot_x",
-              "offset": 4,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "unsigned",
-              "signed": false
-            },
-            {
-              "name": "s2d_hotspot_y",
-              "offset": 6,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "unsigned",
-              "signed": false
-            },
-            {
-              "name": "s2d_pos_x",
-              "offset": 8,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "unsigned",
-              "signed": false
-            },
-            {
-              "name": "s2d_pos_y",
-              "offset": 10,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "unsigned",
-              "signed": false
-            },
-            {
-              "name": "s2d_plane_color0",
-              "offset": 12,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "U8",
-              "signed": false
-            },
-            {
-              "name": "s2d_plane_color1_bg",
-              "offset": 13,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "U8",
-              "signed": false
-            }
-          ],
-          "padding": [],
-          "source": "game/trackedt.c",
-          "line": 16,
-          "evidence_class": "DERIVED"
-        },
-        {
-          "size": 16,
-          "alignment": 2,
-          "fields": [
-            {
-              "name": "words",
-              "offset": 0,
-              "size": 12,
-              "element_bytes": 2,
-              "extents": [
-                6
-              ],
-              "declaration": "U16S",
-              "signed": false
-            },
-            {
-              "name": "bytes",
-              "offset": 12,
-              "size": 4,
-              "element_bytes": 1,
-              "extents": [
-                4
-              ],
-              "declaration": "U8",
-              "signed": false
-            }
-          ],
-          "padding": [],
-          "source": "game/uires.c",
-          "line": 19,
-          "evidence_class": "DERIVED"
-        },
-        {
-          "size": 16,
-          "alignment": 2,
-          "fields": [
-            {
-              "name": "width",
-              "offset": 0,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16",
-              "signed": true
-            },
-            {
-              "name": "height",
-              "offset": 2,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16",
-              "signed": true
-            },
-            {
-              "name": "s2d_hotspot_x",
-              "offset": 4,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16",
-              "signed": true
-            },
-            {
-              "name": "s2d_hotspot_y",
-              "offset": 6,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16",
-              "signed": true
-            },
-            {
-              "name": "x",
-              "offset": 8,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16",
-              "signed": true
-            },
-            {
-              "name": "y",
-              "offset": 10,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16",
-              "signed": true
-            },
-            {
-              "name": "s2d_plane_color0",
-              "offset": 12,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "I8",
-              "signed": true
-            },
-            {
-              "name": "s2d_plane_color1_bg",
-              "offset": 13,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "I8",
-              "signed": true
-            },
-            {
-              "name": "s2d_plane_color2_flip",
-              "offset": 14,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "I8",
-              "signed": true
-            },
-            {
-              "name": "s2d_plane_color3_flags",
-              "offset": 15,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "I8",
-              "signed": true
-            }
-          ],
-          "padding": [],
-          "source": "lib/expandsz.c",
-          "line": 8,
-          "evidence_class": "DERIVED"
-        },
-        {
-          "size": 16,
-          "alignment": 2,
-          "fields": [
-            {
-              "name": "width",
-              "offset": 0,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16",
-              "signed": true
-            },
-            {
-              "name": "height",
-              "offset": 2,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16",
-              "signed": true
-            },
-            {
-              "name": "s2d_hotspot_x",
-              "offset": 4,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16",
-              "signed": true
-            },
-            {
-              "name": "s2d_hotspot_y",
-              "offset": 6,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16",
-              "signed": true
-            },
-            {
-              "name": "pos_x",
-              "offset": 8,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16",
-              "signed": true
-            },
-            {
-              "name": "pos_y",
-              "offset": 10,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "I16",
-              "signed": true
-            },
-            {
-              "name": "s2d_plane_color0",
-              "offset": 12,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "U8",
-              "signed": false
-            },
-            {
-              "name": "s2d_plane_color1_bg",
-              "offset": 13,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "U8",
-              "signed": false
-            },
-            {
-              "name": "s2d_plane_color2_flip",
-              "offset": 14,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "U8",
-              "signed": false
-            },
-            {
-              "name": "s2d_plane_color3_flags",
-              "offset": 15,
-              "size": 1,
-              "element_bytes": 1,
-              "extents": [],
-              "declaration": "U8",
-              "signed": false
-            }
-          ],
-          "padding": [],
-          "source": "lib/shp2res.c",
-          "line": 5,
+          "line": 204,
           "evidence_class": "DERIVED"
         },
         {
@@ -7065,44 +6415,7 @@
           ],
           "padding": [],
           "source": "game/render.c",
-          "line": 208,
-          "evidence_class": "DERIVED"
-        },
-        {
-          "size": 8,
-          "alignment": 2,
-          "fields": [
-            {
-              "name": "sprite_bitmapptr",
-              "offset": 0,
-              "size": 4,
-              "element_bytes": 4,
-              "extents": [],
-              "declaration": "struct SHAPE2D far *",
-              "signed": null
-            },
-            {
-              "name": "sprite_unk1",
-              "offset": 4,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "U16S",
-              "signed": false
-            },
-            {
-              "name": "sprite_unk2",
-              "offset": 6,
-              "size": 2,
-              "element_bytes": 2,
-              "extents": [],
-              "declaration": "U16S",
-              "signed": false
-            }
-          ],
-          "padding": [],
-          "source": "game/trackedt.c",
-          "line": 27,
+          "line": 206,
           "evidence_class": "DERIVED"
         },
         {
@@ -7152,37 +6465,7 @@
           ],
           "padding": [],
           "source": "game/uires.c",
-          "line": 21,
-          "evidence_class": "DERIVED"
-        },
-        {
-          "size": 30,
-          "alignment": 2,
-          "fields": [
-            {
-              "name": "sprite_bitmapptr",
-              "offset": 0,
-              "size": 4,
-              "element_bytes": 4,
-              "extents": [],
-              "declaration": "struct SHAPE2D FAR *",
-              "signed": null
-            },
-            {
-              "name": "sprite_words",
-              "offset": 4,
-              "size": 26,
-              "element_bytes": 2,
-              "extents": [
-                13
-              ],
-              "declaration": "U16S",
-              "signed": false
-            }
-          ],
-          "padding": [],
-          "source": "lib/mcgawnd.c",
-          "line": 6,
+          "line": 20,
           "evidence_class": "DERIVED"
         }
       ],
@@ -7275,11 +6558,11 @@
             "declaration": "long",
             "signed": true,
             "direct_reader_leads": [
+              "game/carsim.c:move_explode",
               "game/carsim.c:movecar",
               "game/carsim.c:moveopponent",
               "game/carsim.c:moveplayer",
               "game/carsim.c:myupdatesfx",
-              "game/carsim.c:update_crash_debris",
               "game/race.c:movehelicopters",
               "game/race.c:run_game",
               "game/render.c:drawlogo",
@@ -8080,7 +7363,16 @@
               50
             ],
             "declaration": "unsigned char",
-            "signed": false
+            "signed": false,
+            "direct_reader_leads": [
+              "game/frontend.c:addhighs",
+              "game/frontend.c:genhline",
+              "game/frontend.c:readhighs"
+            ],
+            "direct_writer_leads": [
+              "game/frontend.c:addhighs",
+              "game/frontend.c:readhighs"
+            ]
           },
           {
             "name": "marker",

@@ -51,7 +51,7 @@ struct GAMESTATE {
 	I8 kevinseed[6];
 	I8 game_checkpoint_valid;
 	I8 game_inputmode;
-	I8 game_3F6autoLoadEvalFlag;
+	I8 game_end_reason;
 	I8 game_track_camera_index[2];
 	I8 game_opponent_speed_limit;
 	I8 game_track_object_broken[48];
@@ -114,10 +114,8 @@ extern I16 far messagebox();
 #define ENGINE_RPM_5000 5000
 #define ENGINE_RPM_DELTA_LIMIT 2000
 
-/* Local view: g_cursurfacekindvalue; frontend owns unsigned char; trkscene owns char. */
-extern I8 g_cursurfacekindvalue;
-/* Local view: test_pln; frontend owns unsigned char; trkscene owns char. */
-extern I8 test_pln;
+extern U8 g_cursurfacekindvalue;
+extern U8 test_pln;
 /* Local view: ADD_OBJECT_TO_BUFFER; return is void; another unit uses unsigned word. */
 extern void ADD_OBJECT_TO_BUFFER(struct TRANSFORMSHAPE3D* shape);
 
@@ -506,7 +504,7 @@ retry:
 		wheelCrd.y = curWhl->ly >> WORLD_COORDINATE_SCALE_SHIFT;
 		wheelCrd.z = curWhl->lz >> WORLD_COORDINATE_SCALE_SHIFT;
 		if (core.game_inputmode == 2) {
-			road_num = -1;
+			wall = -1;
 			g_cursurfacekindvalue = 1;
 			pl_i = 0;
 			plncurrptr = g_planlist;
@@ -521,7 +519,7 @@ retry:
 			nextpos_normalip = wheelCrd.y;
 		else
 			nextpos_normalip = plane_distance(pl_i, wheelCrd.x, wheelCrd.y, wheelCrd.z);
-		if (road_num != -1 && nextpos_normalip > element_min_wall && nextpos_normalip < wall_wallelement) {
+		if (wall != -1 && nextpos_normalip > element_min_wall && nextpos_normalip < wallhgtt) {
 			oldVec.x = activeCarState->car_whlWorldCrds1[w].x - wallanchor_x;
 			oldVec.y = 0;
 			oldVec.z = activeCarState->car_whlWorldCrds1[w].z - wallanchor_z;
@@ -813,9 +811,9 @@ wheels_done:
 	if (core.game_inputmode != 2) {
 		if (inrepflg == 0) {
 			if (isOpponent != 0)
-				audio_dispatch_car_events(activeCarState->car_audio_flags, op_eng_sound_id);
+				audio_dispatch_car_events(activeCarState->car_audio_flags, car2handle);
 			else
-				audio_dispatch_car_events(activeCarState->car_audio_flags, g_player_sound_id);
+				audio_dispatch_car_events(activeCarState->car_audio_flags, car1handle);
 		}
 		rotMat = makematrix(-anglerotate_car, -yrotrotveh, -rotxvehicle, 0);
 		for (w = 0; w < 4; w++) {
@@ -1027,7 +1025,7 @@ void initsim(I16S arg)
 		core.game_checkpoint_valid = 1;
 		core.game_end_delay_limit = 1;
 		core.game_inputmode = zeroValue;
-		core.game_3F6autoLoadEvalFlag = zeroValue;
+		core.game_end_reason = zeroValue;
 		core.game_end_delay_elapsed = zeroValue;
 		core.game_player_last_route_node = zeroValue;
 		core.game_track_camera_index[0] = zeroValue;
@@ -1176,7 +1174,7 @@ void movesim()
 	}
 
 	core.game_frame++;
-	if (core.game_3F6autoLoadEvalFlag != 0 && core.game_end_delay_elapsed < core.game_end_delay_limit) {
+	if (core.game_end_reason != 0 && core.game_end_delay_elapsed < core.game_end_delay_limit) {
 		core.game_end_delay_elapsed++;
 		if (core.game_end_delay_elapsed == core.game_end_delay_limit && sigframe == 0) {
 			if (core.playerstate.car_crashBmpFlag == 1 && core.playerstate.car_speed2 != 0) {
@@ -1195,7 +1193,7 @@ void movesim()
 
 		movehelicopters();
 		if (core.game_debris_active != 0) {
-			update_crash_debris();
+			move_explode();
 		}
 
 		myupdatesfx();
@@ -1463,8 +1461,8 @@ I8 findcar(I16 *trackIndex, I16 *penaltyCounter)
     I8 multiCell;
     I8 right_col;
 
-    carCol = (I8)(core.playerstate.car_posWorld1.lx >> 16);
-    playerRow = (I8)(0x1D - (I8)(core.playerstate.car_posWorld1.lz >> 16));
+    carCol = core.playerstate.car_posWorld1.lx >> 16;
+    playerRow = 0x1D - (I8)(core.playerstate.car_posWorld1.lz >> 16);
     if ((carCol == core.game_startcol || carCol == core.game_startcol2) &&
         (playerRow == core.game_startrow || playerRow == core.game_startrow2)) {
         *penaltyCounter = 0;
@@ -1499,7 +1497,7 @@ I8 findcar(I16 *trackIndex, I16 *penaltyCounter)
             }
             mark[mapIdx] = 1;
             row = tdfrompathrow22[mapIdx];
-            multiCell = trklst[(U8 )road_trk[mapIdx]].ss_multiTileFlag;
+            multiCell = objtypes[(U8 )road_trk[mapIdx]].ss_multiTileFlag;
             last_row = (multiCell & 1) ? row + 1 : row;
             tileX = g_column_of_trkdata21_pth[mapIdx];
             right_col = (multiCell & 2) ? tileX + 1 : tileX;
@@ -1720,7 +1718,7 @@ downshift:
 		core.game_topSpeed = carState->car_speed2;
 }
 
-void dohandling(struct CARSTATE *car, struct SIMD *simd, I16 isOpponent)
+void dohandling(struct CARSTATE *car, struct SIMD *simd, I16 isPlayer)
 {
     I16 speed;
     U16  demandedGrip;
@@ -1769,7 +1767,7 @@ void dohandling(struct CARSTATE *car, struct SIMD *simd, I16 isOpponent)
     car->car_demandedGrip = demandedGrip;
     car->car_surfacegrip_sum = totalGrip;
 
-    if (isOpponent != 0) {
+    if (isPlayer != 0) {
         if (car->car_steeringAngle == 0) {
             scratch = (U8 )car->car_rotate.x;
             if (scratch > 127)
@@ -2062,14 +2060,14 @@ void myupdatesfx(void)
         if (sndpendingstate != 0) {
             g_audio_frms_ix = sndposrecord;
             if ((g_plyr_snd_state & 6) != 0)
-                audio_op_unk7(g_player_sound_id);
+                audio_op_unk7(car1handle);
             if ((g_plyr_snd_state & 1) != 0)
-                audio_function2(g_player_sound_id);
+                audio_function2(car1handle);
             if (globalgamesettings.game_opponenttype != 0) {
                 if ((audiooppflag & 6) != 0)
-                    audio_op_unk7(op_eng_sound_id);
+                    audio_op_unk7(car2handle);
                 if ((audiooppflag & 1) != 0)
-                    audio_function2(op_eng_sound_id);
+                    audio_function2(car2handle);
             }
             sndpendingstate = 0;
             g_plyr_snd_state = 0;
@@ -2144,11 +2142,11 @@ void myupdatesfx(void)
     for (carIndex = 0; carIndex < carCount; carIndex++) {
         if (carIndex != 0) {
             selectedCar = &core.opponentstate;
-            audioId = op_eng_sound_id;
+            audioId = car2handle;
             soundMode = audiooppflag;
         } else {
             selectedCar = &core.playerstate;
-            audioId = g_player_sound_id;
+            audioId = car1handle;
             soundMode = g_plyr_snd_state;
         }
         if (selectedCar->car_audio_flags & 1) {
@@ -2202,12 +2200,12 @@ void audio_dispatch_car_events(I8 flags, I16S audioId)
 /* Applies a recorded audio frame to the player and opponent. */
 void myupdatesfx1(struct AUDIO_CAR_FRAME *record, I16S value)
 {
-    audio_op_unk2(g_player_sound_id, record->player_rpm,
+    audio_op_unk2(car1handle, record->player_rpm,
         record->player_offsets[0], record->player_offsets[1],
         record->player_offsets[2], record->player_offsets[3],
         record->player_offsets[4], record->player_offsets[5], value);
     if (globalgamesettings.game_opponenttype != 0)
-        audio_op_unk2(op_eng_sound_id, record->opponent_rpm,
+        audio_op_unk2(car2handle, record->opponent_rpm,
             record->opponent_offsets[0], record->opponent_offsets[1],
             record->opponent_offsets[2], record->opponent_offsets[3],
             record->opponent_offsets[4], record->opponent_offsets[5], value);
@@ -2235,7 +2233,7 @@ I8 gettlistpoint(I16 trackIndex, struct TRACKRESULT *result, I8 side,
     entry = road_trk[trackIndex];
     objectIndex = td_18_ref[trackIndex] & 0x0f;
     isConnected = td_18_ref[trackIndex] & 0x10;
-    trackElemObject = &trklst[entry];
+    trackElemObject = &objtypes[entry];
     infoBase = (struct TRKOBJINFO far *)trackElemObject->ss_trkObjInfoPtr;
     objectInfo = infoBase + objectIndex;
     linkPresent = 0;
@@ -2492,17 +2490,17 @@ void finishgame(I16 crashMode, I16 isOpponent)
 		}
 		if (inrepflg == 0 && sndpendingstate != 0) {
 			if (isOpponent == 0)
-				audio_function2_wrap(g_player_sound_id);
+				audio_function2_wrap(car1handle);
 			else
-				audio_function2_wrap(op_eng_sound_id);
+				audio_function2_wrap(car2handle);
 		}
 		break;
 	case 2:
 		if (inrepflg == 0 && sndpendingstate != 0) {
 			if (isOpponent == 0)
-				audio_function2_wrap(g_player_sound_id);
+				audio_function2_wrap(car1handle);
 			else
-				audio_function2_wrap(op_eng_sound_id);
+				audio_function2_wrap(car2handle);
 		}
 		var_cState->car_crashBmpFlag = 2;
 		suppress_car_speed = 1;
@@ -2529,8 +2527,8 @@ void finishgame(I16 crashMode, I16 isOpponent)
 		core.game_oEndFrame = core.game_frame;
 	else
 		core.game_pEndFrame = core.game_frame;
-	if (core.game_3F6autoLoadEvalFlag == 0 && isOpponent == 0)
-		core.game_3F6autoLoadEvalFlag = crashMode;
+	if (core.game_end_reason == 0 && isOpponent == 0)
+		core.game_end_reason = crashMode;
 	if ((didrace & 4) == 0)
 		race_stats = *(struct GAMESTATE_SNAPSHOT *)&core.game_speed_frame_sum;
 }
@@ -2660,7 +2658,7 @@ void init_explode(I16 mode, I16S angle, I16S speed)
 
 /* Updates crash debris using frame-rate dependent timing. */
 
-void update_crash_debris(void)
+void move_explode(void)
 {
     struct MATRIX *matrixPointer;
     I8 keepAlive = 0;
@@ -2709,7 +2707,7 @@ void getsimdata(void far *carresptr, I16 is_opponent)
         for (i = 0; i < 0x40; i++) {
             trackdata_05_opp_aerotbl[i] = ((I32)ophys_7.aero_resistance * i * i) >> 9;
         }
-        strcpyfar(g_gsnashape_data, getres(carresptr, "gsna"));
+        strcpyfar(scarname, getres(carresptr, "gsna"));
     }
 }
 
@@ -2718,8 +2716,8 @@ I8 g_plyr_snd_state;
 I8 audiooppflag;
 I16 wallanchor_z;
 I16S far* trackdata_penalty_related;
-I16 g_player_sound_id;
-I16 op_eng_sound_id;
+I16 car1handle;
+I16 car2handle;
 struct MATRIX matrix_transform_view;
 I16 rotxvehicle;
 struct GAMESTATE core;

@@ -3250,7 +3250,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0b00",
-      "frame": "_trklst",
+      "frame": "_objtypes",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -3258,8 +3258,8 @@
       "offset": 2422,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_trklst",
-      "target_index": 196,
+      "target": "_objtypes",
+      "target_index": 195,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -3267,7 +3267,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0c00",
-      "frame": "_trklst",
+      "frame": "_objtypes",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -3275,8 +3275,8 @@
       "offset": 2342,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_trklst",
-      "target_index": 196,
+      "target": "_objtypes",
+      "target_index": 195,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -3607,7 +3607,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_trklst",
+      "frame": "_objtypes",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -3615,8 +3615,8 @@
       "offset": 3742,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_trklst",
-      "target_index": 196,
+      "target": "_objtypes",
+      "target_index": 195,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -4321,7 +4321,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_trklst",
+      "frame": "_objtypes",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -4329,8 +4329,8 @@
       "offset": 4654,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_trklst",
-      "target_index": 196,
+      "target": "_objtypes",
+      "target_index": 195,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -5112,7 +5112,7 @@
       "segment": "UNIT_TEXT",
       "self_relative": false,
       "target": "_terheight",
-      "target_index": 195,
+      "target_index": 196,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -6293,7 +6293,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_trklst",
+      "frame": "_objtypes",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -6301,8 +6301,8 @@
       "offset": 5049,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_trklst",
-      "target_index": 196,
+      "target": "_objtypes",
+      "target_index": 195,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -6820,7 +6820,7 @@
     {
       "displacement": 0,
       "encoded_addend": "1c00",
-      "frame": "_trklst",
+      "frame": "_objtypes",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -6828,8 +6828,8 @@
       "offset": 6543,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_trklst",
-      "target_index": 196,
+      "target": "_objtypes",
+      "target_index": 195,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -7772,7 +7772,7 @@
     {
       "displacement": 0,
       "encoded_addend": "980b",
-      "frame": "_trklst",
+      "frame": "_objtypes",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -7780,8 +7780,8 @@
       "offset": 5938,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_trklst",
-      "target_index": 196,
+      "target": "_objtypes",
+      "target_index": 195,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -8775,7 +8775,7 @@
     {
       "displacement": 0,
       "encoded_addend": "2a00",
-      "frame": "_trklst",
+      "frame": "_objtypes",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -8783,8 +8783,8 @@
       "offset": 7228,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_trklst",
-      "target_index": 196,
+      "target": "_objtypes",
+      "target_index": 195,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -9897,7 +9897,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_trklst",
+      "frame": "_objtypes",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -9905,8 +9905,8 @@
       "offset": 8366,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_trklst",
-      "target_index": 196,
+      "target": "_objtypes",
+      "target_index": 195,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -10620,7 +10620,7 @@
       "segment": "UNIT_TEXT",
       "self_relative": false,
       "target": "_terheight",
-      "target_index": 195,
+      "target_index": 196,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -14623,7 +14623,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_trklst",
+      "frame": "_objtypes",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -14631,8 +14631,8 @@
       "offset": 11985,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_trklst",
-      "target_index": 196,
+      "target": "_objtypes",
+      "target_index": 195,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -14768,7 +14768,7 @@
       "segment": "UNIT_TEXT",
       "self_relative": false,
       "target": "_terheight",
-      "target_index": 195,
+      "target_index": 196,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -16680,7 +16680,7 @@
     {
       "displacement": 0,
       "encoded_addend": "0000",
-      "frame": "_trklst",
+      "frame": "_objtypes",
       "frame_index": 0,
       "frame_kind": "target",
       "frame_method": 5,
@@ -16688,8 +16688,8 @@
       "offset": 12486,
       "segment": "UNIT_TEXT",
       "self_relative": false,
-      "target": "_trklst",
-      "target_index": 196,
+      "target": "_objtypes",
+      "target_index": 195,
       "target_kind": "external",
       "target_method": 2,
       "width": 2
@@ -24421,8 +24421,8 @@
       "_viewyshift",
       "_roadupcheck",
       "_gm_playmode",
+      "_objtypes",
       "_terheight",
-      "_trklst",
       "_get_0",
       "_resbuftext",
       "_trksign",
@@ -24830,8 +24830,8 @@
     },
     {
       "path": "include/audio.h",
-      "sha256": "f55dc9de82a90817d80548e5e356a2f88db3327d87a197bdea0e62fffc2ce056",
-      "size": 16773
+      "sha256": "5d492fa5bb410c347b7e9124931a8a028f33351c97b962b7067f5fe22e11ce47",
+      "size": 16761
     },
     {
       "path": "include/car.h",
@@ -24850,8 +24850,8 @@
     },
     {
       "path": "include/game.h",
-      "sha256": "6ce4537b21870db8e0156b1a498c536db9febecac9d739dc83fbd5cbe360a6a1",
-      "size": 11942
+      "sha256": "2f4464a59f359d49175165956c03709ab00dad4c32fb274349a8a09c34ba181b",
+      "size": 11935
     },
     {
       "path": "include/gamerec.h",
@@ -24930,8 +24930,8 @@
     },
     {
       "path": "include/track.h",
-      "sha256": "a43b5ca2e9051eb9e0ae2f91072571dbf8cb08e15230fd4dfb9ad930bf7caafb",
-      "size": 6944
+      "sha256": "b410053f3c530af4e7bcc0d38712fdb6536f987d685adc9b182e6747dd468b72",
+      "size": 6934
     },
     {
       "path": "include/trig.h",
@@ -24950,8 +24950,8 @@
     },
     {
       "path": "include/ui.h",
-      "sha256": "838276f16c4fc56db94d41d46fdc1c05c70b1e4fba756373612e59660cf33995",
-      "size": 14184
+      "sha256": "b925f24a0c7331238b0032f142f3c76cf486c05d7c8c98762cda00680e56e2f5",
+      "size": 14176
     },
     {
       "path": "include/video.h",

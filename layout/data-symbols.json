@@ -8006,6 +8006,18 @@
       "name_provenance": "pressure-constrained reconstruction name; binding alias only, not a recovered name",
       "storage": "initialized"
     },
+    "_car1handle": {
+      "clone_of": "_word_43964",
+      "load_address": 211300,
+      "name_provenance": "link-hash-constrained reconstruction name; LINK c_common allocation order depends on every communal spelling; binding alias only, not a recovered name",
+      "storage": "bss"
+    },
+    "_car2handle": {
+      "clone_of": "_word_4408C",
+      "load_address": 213132,
+      "name_provenance": "link-hash-constrained reconstruction name; LINK c_common allocation order depends on every communal spelling; binding alias only, not a recovered name",
+      "storage": "bss"
+    },
     "_car2resptr": {
       "load_address": 218288,
       "reference_label": "car2resptr",
@@ -9718,12 +9730,6 @@
       "width": 4,
       "width_provenance": "reference-label-span: dseg.asm:41135-41136"
     },
-    "_g_gsnashape_data": {
-      "clone_of": "_gsna_string",
-      "load_address": 211303,
-      "name_provenance": "link-hash-constrained reconstruction name; LINK c_common allocation order depends on every communal spelling; binding alias only, not a recovered name",
-      "storage": "bss"
-    },
     "_g_hillf": {
       "clone_of": "_hillFlag",
       "load_address": 215451,
@@ -9854,12 +9860,6 @@
       "storage": "bss",
       "width": 4,
       "width_provenance": "reference-label-span: dseg.asm:38062-38063"
-    },
-    "_g_player_sound_id": {
-      "clone_of": "_word_43964",
-      "load_address": 211300,
-      "name_provenance": "link-hash-constrained reconstruction name; LINK c_common allocation order depends on every communal spelling; binding alias only, not a recovered name",
-      "storage": "bss"
     },
     "_g_plyr_snd_state": {
       "clone_of": "_byte_42D26",
@@ -12921,6 +12921,14 @@
       "name_provenance": "link-hash-constrained reconstruction name; LINK c_common allocation order depends on every communal spelling; binding alias only, not a recovered name",
       "storage": "bss"
     },
+    "_objtypes": {
+      "clone_of": "_trkObjectList",
+      "load_address": 186376,
+      "name_provenance": "pressure-constrained reconstruction name; binding alias only, not a recovered name",
+      "storage": "initialized",
+      "width": 3010,
+      "width_provenance": "reference-label-span: dseg.asm:9701-12711"
+    },
     "_ocarvec": {
       "clone_of": "_oppcarshapevec",
       "load_address": 208132,
@@ -13024,12 +13032,6 @@
     "_on_off_dash": {
       "clone_of": "_dashb_toggle",
       "load_address": 211280,
-      "name_provenance": "link-hash-constrained reconstruction name; LINK c_common allocation order depends on every communal spelling; binding alias only, not a recovered name",
-      "storage": "bss"
-    },
-    "_op_eng_sound_id": {
-      "clone_of": "_word_4408C",
-      "load_address": 213132,
       "name_provenance": "link-hash-constrained reconstruction name; LINK c_common allocation order depends on every communal spelling; binding alias only, not a recovered name",
       "storage": "bss"
     },
@@ -14604,12 +14606,6 @@
       "name_provenance": "link-hash-constrained reconstruction name; LINK c_common allocation order depends on every communal spelling; binding alias only, not a recovered name",
       "storage": "bss"
     },
-    "_road_num": {
-      "clone_of": "_wallindex",
-      "load_address": 213646,
-      "name_provenance": "link-hash-constrained reconstruction name; LINK c_common allocation order depends on every communal spelling; binding alias only, not a recovered name",
-      "storage": "bss"
-    },
     "_road_tile_shapes": {
       "clone_of": "_word_32888",
       "load_address": 206984,
@@ -14732,6 +14728,12 @@
       "storage": "bss",
       "width": 4,
       "width_provenance": "reference-label-span: dseg.asm:35403-35404"
+    },
+    "_scarname": {
+      "clone_of": "_gsna_string",
+      "load_address": 211303,
+      "name_provenance": "link-hash-constrained reconstruction name; LINK c_common allocation order depends on every communal spelling; binding alias only, not a recovered name",
+      "storage": "bss"
     },
     "_scene2": {
       "clone_of": "_sceneshapes2",
@@ -17490,14 +17492,6 @@
       "width": 4,
       "width_provenance": "reference-label-span: dseg.asm:41657-41658"
     },
-    "_trklst": {
-      "clone_of": "_trkObjectList",
-      "load_address": 186376,
-      "name_provenance": "pressure-constrained reconstruction name; binding alias only, not a recovered name",
-      "storage": "initialized",
-      "width": 3010,
-      "width_provenance": "reference-label-span: dseg.asm:9701-12711"
-    },
     "_trkobjs": {
       "clone_of": "_trkObjectList",
       "load_address": 186376,
@@ -18772,6 +18766,12 @@
       "width": 2,
       "width_provenance": "reference-label-span: dseg.asm:33829-33830"
     },
+    "_wall": {
+      "clone_of": "_wallindex",
+      "load_address": 213646,
+      "name_provenance": "link-hash-constrained reconstruction name; LINK c_common allocation order depends on every communal spelling; binding alias only, not a recovered name",
+      "storage": "bss"
+    },
     "_wallHeight": {
       "load_address": 215692,
       "storage": "bss"
@@ -18794,12 +18794,6 @@
       "name_provenance": "link-hash-constrained reconstruction name; LINK c_common allocation order depends on every communal spelling; binding alias only, not a recovered name",
       "storage": "bss"
     },
-    "_wall_wallelement": {
-      "clone_of": "_wallHeight",
-      "load_address": 215692,
-      "name_provenance": "link-hash-constrained reconstruction name; LINK c_common allocation order depends on every communal spelling; binding alias only, not a recovered name",
-      "storage": "bss"
-    },
     "_wallanchor_x": {
       "clone_of": "_wallStartX",
       "load_address": 208160,
@@ -18809,6 +18803,12 @@
     "_wallanchor_z": {
       "clone_of": "_wallStartZ",
       "load_address": 208172,
+      "name_provenance": "link-hash-constrained reconstruction name; LINK c_common allocation order depends on every communal spelling; binding alias only, not a recovered name",
+      "storage": "bss"
+    },
+    "_wallhgtt": {
+      "clone_of": "_wallHeight",
+      "load_address": 215692,
       "name_provenance": "link-hash-constrained reconstruction name; LINK c_common allocation order depends on every communal spelling; binding alias only, not a recovered name",
       "storage": "bss"
     },

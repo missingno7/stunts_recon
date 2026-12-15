@@ -3593,8 +3593,8 @@
       "declaration": "extern void update_audio_voice_state(void);",
       "machine_prototype": null
     },
-    "update_crash_debris": {
-      "declaration": "extern void update_crash_debris(void);",
+    "move_explode": {
+      "declaration": "extern void move_explode(void);",
       "machine_prototype": null
     },
     "usebuffer": {

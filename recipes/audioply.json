@@ -5328,8 +5328,8 @@
     },
     {
       "path": "include/audio.h",
-      "sha256": "f55dc9de82a90817d80548e5e356a2f88db3327d87a197bdea0e62fffc2ce056",
-      "size": 16773
+      "sha256": "5d492fa5bb410c347b7e9124931a8a028f33351c97b962b7067f5fe22e11ce47",
+      "size": 16761
     },
     {
       "path": "include/audpool.h",
@@ -5348,8 +5348,8 @@
     },
     {
       "path": "include/game.h",
-      "sha256": "6ce4537b21870db8e0156b1a498c536db9febecac9d739dc83fbd5cbe360a6a1",
-      "size": 11942
+      "sha256": "2f4464a59f359d49175165956c03709ab00dad4c32fb274349a8a09c34ba181b",
+      "size": 11935
     },
     {
       "path": "include/gamerec.h",

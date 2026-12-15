@@ -174,7 +174,7 @@ def build_catalog():
         }
 
     descriptors, aliases = [], {}
-    for code, fields in enumerate(_fields(source, "trklst", 215, 10)):
+    for code, fields in enumerate(_fields(source, "objtypes", 215, 10)):
         row = descriptor(fields)
         key = tuple(fields)
         if key in aliases:
@@ -217,7 +217,7 @@ def build_catalog():
         terrain.append(row)
     return {
         "schema_version": 1,
-        "sources": ["game/trkconst.c:trklst,scene2,shapeinfos,aBarn",
+        "sources": ["game/trkconst.c:objtypes,scene2,shapeinfos,aBarn",
                     "game/trkscene.c:compiletrack,roadupcheck,getpinfo", "game/trackedt.c:trackedit"],
         "notes": ["Names are English labels derived from resource identifiers and dispatch behavior.",
                   "Yaw uses 1024 units per turn. Rectangle dimensions are columns, editor rows.",

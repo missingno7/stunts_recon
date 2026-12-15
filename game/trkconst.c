@@ -487,11 +487,10 @@ struct track_object_info shapeinfos[120] = {
   {1, 6, 9, 0, 1, 29, 256, shapedata42_10 + 606, 0, 0, 0, 12},
 };
 
-/* Local view: SHAPE3D; struct.count is 1; another unit uses 7. */
-struct SHAPE3D { unsigned char opaque_layout[22]; };
+#include "shape3d.h"
 
 
-struct TRACKOBJECT trklst[215] = {
+struct TRACKOBJECT objtypes[215] = {
   {0, 0, &g_shapes3d[30], &g_shapes3d[30], 0, 0, 0, 0, 64, 0},
   {&shapeinfos[2], 0, &g_shapes3d[12], &g_shapes3d[13], 4, 0, 0, 0, 0, 0},
   {0, 0, &g_shapes3d[126], &g_shapes3d[128], 0, 0, 0, 0, 64, 0},

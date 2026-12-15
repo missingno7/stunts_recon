@@ -3,12 +3,12 @@
 import re
 
 TRACK_TABLE_LOOKUP = r'''
-/* DOS: trklst 186376..189386, scene2 189386..189652,
+/* DOS: objtypes 186376..189386, scene2 189386..189652,
    scene3 189652..189834; all records have a 14-byte DOS stride.
    Native globals retain those records but have no adjacency contract. */
 static struct TRACKOBJECT *port_track_object_at(unsigned index)
 {
-    if (index < 215u) return &trklst[index];
+    if (index < 215u) return &objtypes[index];
     if (index < 234u) return &scene2[index - 215u];
     if (index < 247u) return &scene3[index - 234u];
     abortmessage((const I8 *)"Invalid DOS track-object index: %u", index);
@@ -24,7 +24,7 @@ def adapt_scene_table_indices(source: str) -> str:
     start = source.index(signature)
     body = source[start:]
     edits = []
-    for match in re.finditer(r"\btrklst\[", body):
+    for match in re.finditer(r"\bobjtypes\[", body):
         opening = match.end() - 1
         depth = 1
         closing = opening + 1
