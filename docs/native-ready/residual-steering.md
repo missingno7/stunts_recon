@@ -26,13 +26,21 @@ The recorded candidate source paths in the scratch receipts can be submitted aga
 
 ## Round 2
 
-**VERIFIED_SOURCE.** The 69 original category-6 entries received concrete trials with the pinned compiler. These included an existing shared header, earlier and later include positions, explicit shared member access and producer prototype copies. Removing the opaque GAMESTATE tail byte left the tested race OBJ identical. The meaning of the byte remains open.
+**VERIFIED_SOURCE.** The 69 original category-6 entries received concrete trials with the pinned compiler. These included an existing shared header, earlier and later include positions, explicit shared member access and producer prototype copies. Round 3 corrected the tail-byte control. The edited header changes the race OMF when the byte is removed. An explicit one-byte array preserves the reviewed objects, and the byte’s meaning remains open.
 
 The current data has 31 category-6 entries. Published rows appear in `resolved_round2`. Current rows retain their source references and trial witnesses. The category-2 placement claims refer to the tested formulations in the cited proof logs. [Round 2 source quality](source-quality.md#round-2)
 
 The mixed `audio_init_chunk` prototypes are category 4. The accepted provider uses a six-slot prefix and the caller uses seven word slots. A legacy-compatible boundary must preserve the slot interpretation while the native API can use a typed set of arguments.
 
 **UNKNOWN.** The accepted last byte of GAMESTATE at offset 0x45F still has no verified purpose. A race compilation check removes the byte without changing the race object. Check every load and save boundary before deciding how a native serializer should write it. An opaque byte is safe for the legacy buffer and allows native work on the known members.
+
+## Round 3
+
+**VERIFIED_SOURCE.** The full goto census records 152 sites and 15 published replacements. Each retained goto has a tested variant with an object, jump-form or compiler-resource witness. A whole-function dispatch is a control for the shared region. Its rejection leaves smaller arrangements open. Retain the incoming test, target phase and side-effect order when choosing a native loop or branch.
+
+**VERIFIED_SOURCE.** The inventory records all 40 original block-scope externs, including 0 moves accepted by the whole-image proof. The 61 local view trials record the first changed member, declaration or object. All 31 prior category-6 sites received a trial. The current category-6 count is 23.
+
+**UNKNOWN.** The matching compiler's heap limits prevent some full switch refactorings from producing an object. The current labelled regions retain their established control. A smaller refactoring needs a separate trial matching the observable trace and preserving cleanup, repeated reads and update order. The known edges let a native implementation proceed while their historical source form remains open. [Round 3 source quality](source-quality.md#round-3)
 
 ## Native recommendation
 

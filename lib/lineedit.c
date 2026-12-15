@@ -236,7 +236,7 @@ void FAR read_line_helper(void)
         return;
 
     if ((I16)strlen(line_input_text_buffer) < line_input_cursor_slot)
-        line_input_cursor_slot = (I16)strlen(line_input_text_buffer);
+        line_input_cursor_slot = strlen(line_input_text_buffer);
 
     width = textnpixels(line_input_text_buffer + line_input_cursor_slot, 1);
     if (width == 0)

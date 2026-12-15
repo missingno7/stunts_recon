@@ -1159,11 +1159,11 @@ restore:
 
 void movesim()
 {
-	I8 var_carInputByte;
+	I8 replay_input_byte;
 	register I16 tmp;
 
-	var_carInputByte = g_tdreplay16buf[core.game_frame];
-	if (var_carInputByte != 0) {
+	replay_input_byte = g_tdreplay16buf[core.game_frame];
+	if (replay_input_byte != 0) {
 		core.game_inputmode = 1;
 	}
 	if ((core.game_frame % g_cvxintvl) == 0) {
@@ -1186,7 +1186,7 @@ void movesim()
 	}
 
 	if (core.game_inputmode != 0) {
-		moveplayer(var_carInputByte);
+		moveplayer(replay_input_byte);
 		if (globalgamesettings.game_opponenttype != 0) {
 			moveopponent();
 		}
@@ -1497,7 +1497,7 @@ I8 findcar(I16 *trackIndex, I16 *penaltyCounter)
             }
             mark[mapIdx] = 1;
             row = tdfrompathrow22[mapIdx];
-            multiCell = objtypes[(U8 )road_trk[mapIdx]].ss_multiTileFlag;
+            multiCell = objtypes[road_trk[mapIdx]].ss_multiTileFlag;
             last_row = (multiCell & 1) ? row + 1 : row;
             tileX = g_column_of_trkdata21_pth[mapIdx];
             right_col = (multiCell & 2) ? tileX + 1 : tileX;
@@ -2459,17 +2459,17 @@ void movelogo(void) { moveopponent(); }
 void finishgame(I16 crashMode, I16 isOpponent)
 {
 	I8 suppress_car_speed;
-	struct CARSTATE* var_cState;
+	struct CARSTATE* crashed_car;
 
 	switch (isOpponent) {
 	case 0:
-		var_cState = &core.playerstate;
+		crashed_car = &core.playerstate;
 		break;
 	case 1:
-		var_cState = &core.opponentstate;
+		crashed_car = &core.opponentstate;
 		break;
 	}
-	if (var_cState->car_crashBmpFlag != 0)
+	if (crashed_car->car_crashBmpFlag != 0)
 		return;
 
 	suppress_car_speed = 0;
@@ -2482,10 +2482,10 @@ void finishgame(I16 crashMode, I16 isOpponent)
 		crashMode = 1;
 		suppress_car_speed = 1;
 	case 1:
-		var_cState->car_crashBmpFlag = 1;
-		init_explode(isOpponent, var_cState->car_rotate.x, 0);
+		crashed_car->car_crashBmpFlag = 1;
+		init_explode(isOpponent, crashed_car->car_rotate.x, 0);
 		if (isOpponent == 0) {
-			core.game_impactSpeed = var_cState->car_speed2;
+			core.game_impactSpeed = crashed_car->car_speed2;
 			core.game_end_delay_limit = rate_frame << 2;
 		}
 		if (inrepflg == 0 && sndpendingstate != 0) {
@@ -2502,15 +2502,15 @@ void finishgame(I16 crashMode, I16 isOpponent)
 			else
 				audio_function2_wrap(car2handle);
 		}
-		var_cState->car_crashBmpFlag = 2;
+		crashed_car->car_crashBmpFlag = 2;
 		suppress_car_speed = 1;
 		if (isOpponent == 0) {
-			core.game_impactSpeed = var_cState->car_speed2;
+			core.game_impactSpeed = crashed_car->car_speed2;
 			core.game_end_delay_limit = rate_frame << 2;
 		}
 		break;
 	case 3:
-		var_cState->car_crashBmpFlag = 3;
+		crashed_car->car_crashBmpFlag = 3;
 		if (isOpponent == 0) {
 			core.game_total_finish = core.game_frame + core.game_penalty + elaptm1;
 			core.game_end_delay_limit = rate_frame;
@@ -2520,8 +2520,8 @@ void finishgame(I16 crashMode, I16 isOpponent)
 		break;
 	}
 	if (suppress_car_speed != 0) {
-		var_cState->car_speed2 = 0;
-		var_cState->car_speed = 0;
+		crashed_car->car_speed2 = 0;
+		crashed_car->car_speed = 0;
 	}
 	if (isOpponent != 0)
 		core.game_oEndFrame = core.game_frame;

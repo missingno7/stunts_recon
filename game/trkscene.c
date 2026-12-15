@@ -136,671 +136,670 @@ void getpinfo(struct VECTOR *position, struct VECTOR *nextPosition)
 	trackCol = position->x >> 10;
 	trkR = position->z >> 10;
 	physModel = -1;
-	if (trackCol < 0 || trackCol > 29 || trkR < 0 || trkR > 29)
-		goto select_plan;
-
-	x_course_part = trackctrpos2[trackCol];
-	road_elem_ctrz = z_ctr_pos[trkR];
-	cellTerr = td15p_9[lnoffsets[trkR] + trackCol];
-	if (cellTerr != 0) {
-		switch (cellTerr) {
-		case 6:
-			hgthgt = terheight[1];
-			break;
-		case 2:
-			step = 0x80;
-			goto slope;
-		case 3:
-			step = -0x280;
-			goto slope;
-		case 4:
-			step = -0x180;
-			goto slope;
-		case 5:
-			step = -0x80;
-		slope:
-			locElemCrds.x = position->x - x_course_part;
-			locElemCrds.z = position->z - road_elem_ctrz;
-			side = fixedmult(intcos(step), locElemCrds.x) +
-				fixedmult(intsin(step), locElemCrds.z);
-			if (side < 0)
+	if (trackCol >= 0 && trackCol <= 29 && trkR >= 0 && trkR <= 29) {
+		x_course_part = trackctrpos2[trackCol];
+		road_elem_ctrz = z_ctr_pos[trkR];
+		cellTerr = td15p_9[lnoffsets[trkR] + trackCol];
+		if (cellTerr != 0) {
+			switch (cellTerr) {
+			case 6:
+				hgthgt = terheight[1];
+				break;
+			case 2:
+				step = 0x80;
+				goto slope;
+			case 3:
+				step = -0x280;
+				goto slope;
+			case 4:
+				step = -0x180;
+				goto slope;
+			case 5:
+				step = -0x80;
+			slope:
+				locElemCrds.x = position->x - x_course_part;
+				locElemCrds.z = position->z - road_elem_ctrz;
+				side = fixedmult(intcos(step), locElemCrds.x) +
+					fixedmult(intsin(step), locElemCrds.z);
+				if (side < 0)
+					g_cursurfacekindvalue = 5;
+				break;
+			case 1:
 				g_cursurfacekindvalue = 5;
-			break;
-		case 1:
-			g_cursurfacekindvalue = 5;
-			break;
+				break;
+			}
 		}
-	}
 
-	tileElem = td14tb[gterrtrk[trkR] + trackCol];
-	if (tileElem == 0)
-		goto finish;
-	if (tileElem >= 0xfd) {
-		switch (tileElem) {
-		case 0xfd:
-			tileElem = td14tb[gterrtrk[trkR + 1] + trackCol - 1];
-			if (objtypes[tileElem].ss_multiTileFlag & 1)
-				road_elem_ctrz = postable[trkR + 1];
-			if (objtypes[tileElem].ss_multiTileFlag & 2)
-				x_course_part = xcols[trackCol];
-			break;
-		case 0xfe:
-			tileElem = td14tb[gterrtrk[trkR + 1] + trackCol];
-			if (objtypes[tileElem].ss_multiTileFlag & 1)
-				road_elem_ctrz = postable[trkR + 1];
-			if (objtypes[tileElem].ss_multiTileFlag & 2)
-				x_course_part = xcols[trackCol + 1];
-			break;
-		case 0xff:
-			tileElem = td14tb[gterrtrk[trkR] + trackCol - 1];
+		tileElem = td14tb[gterrtrk[trkR] + trackCol];
+		if (tileElem == 0)
+			goto finish;
+		if (tileElem >= 0xfd) {
+			switch (tileElem) {
+			case 0xfd:
+				tileElem = td14tb[gterrtrk[trkR + 1] + trackCol - 1];
+				if (objtypes[tileElem].ss_multiTileFlag & 1)
+					road_elem_ctrz = postable[trkR + 1];
+				if (objtypes[tileElem].ss_multiTileFlag & 2)
+					x_course_part = xcols[trackCol];
+				break;
+			case 0xfe:
+				tileElem = td14tb[gterrtrk[trkR + 1] + trackCol];
+				if (objtypes[tileElem].ss_multiTileFlag & 1)
+					road_elem_ctrz = postable[trkR + 1];
+				if (objtypes[tileElem].ss_multiTileFlag & 2)
+					x_course_part = xcols[trackCol + 1];
+				break;
+			case 0xff:
+				tileElem = td14tb[gterrtrk[trkR] + trackCol - 1];
+				if (objtypes[tileElem].ss_multiTileFlag & 1)
+					road_elem_ctrz = postable[trkR];
+				if (objtypes[tileElem].ss_multiTileFlag & 2)
+					x_course_part = xcols[trackCol];
+				break;
+			}
+		} else if (objtypes[tileElem].ss_multiTileFlag != 0) {
 			if (objtypes[tileElem].ss_multiTileFlag & 1)
 				road_elem_ctrz = postable[trkR];
 			if (objtypes[tileElem].ss_multiTileFlag & 2)
-				x_course_part = xcols[trackCol];
-			break;
+				x_course_part = xcols[trackCol + 1];
 		}
-	} else if (objtypes[tileElem].ss_multiTileFlag != 0) {
-		if (objtypes[tileElem].ss_multiTileFlag & 1)
-			road_elem_ctrz = postable[trkR];
-		if (objtypes[tileElem].ss_multiTileFlag & 2)
-			x_course_part = xcols[trackCol + 1];
-	}
 
-	locElemCrds.x = position->x - x_course_part;
-	locElemCrds.z = position->z - road_elem_ctrz;
-	nextPositionElemCrds.x = nextPosition->x - x_course_part;
-	nextPositionElemCrds.z = nextPosition->z - road_elem_ctrz;
-	if (tileElem != 0 && cellTerr >= 7 && cellTerr < 11)
-		tileElem = roadupcheck(cellTerr, tileElem);
+		locElemCrds.x = position->x - x_course_part;
+		locElemCrds.z = position->z - road_elem_ctrz;
+		nextPositionElemCrds.x = nextPosition->x - x_course_part;
+		nextPositionElemCrds.z = nextPosition->z - road_elem_ctrz;
+		if (tileElem != 0 && cellTerr >= 7 && cellTerr < 11)
+			tileElem = roadupcheck(cellTerr, tileElem);
 
-	o = &objtypes[tileElem];
-	physModel = o->ss_physicalModel;
-	elementAngle = o->ss_rotY;
-	switch (elementAngle) {
-	case 0:
-		break;
-	case 0x300:
-		localX = locElemCrds.x;
-		locElemCrds.x = locElemCrds.z;
-		locElemCrds.z = -localX;
-		localX = nextPositionElemCrds.x;
-		nextPositionElemCrds.x = nextPositionElemCrds.z;
-		nextPositionElemCrds.z = -localX;
-		break;
-	case 0x200:
-		locElemCrds.z = -locElemCrds.z;
-		locElemCrds.x = -locElemCrds.x;
-		nextPositionElemCrds.z = -nextPositionElemCrds.z;
-		nextPositionElemCrds.x = -nextPositionElemCrds.x;
-		break;
-	case 0x100:
-		localX = locElemCrds.x;
-		locElemCrds.x = -locElemCrds.z;
-		locElemCrds.z = localX;
-		localX = nextPositionElemCrds.x;
-		nextPositionElemCrds.x = -nextPositionElemCrds.z;
-		nextPositionElemCrds.z = localX;
-		break;
-	}
-	/* MSC 5.10 emits this unused store; removing it changes the object. */
-	angAngle = 0;
-	surfType = o->ss_surfaceType + 1;
-	if ((I8S )surfType < 1)
-		surfType = 1;
-	absLocalCrds.x = locElemCrds.x < 0 ? -locElemCrds.x : locElemCrds.x;
-	absLocalCrds.z = locElemCrds.z < 0 ? -locElemCrds.z : locElemCrds.z;
-	switch (physModel) {
-	case 0:
-		if (core.game_inputmode == 0 && locElemCrds.x > 0) {
-			if (locElemCrds.z < -380) pl_i = 0x83;
-			else if (locElemCrds.z < -300) pl_i = 0x84;
-		}
-	case 1:
-		if (absLocalCrds.x < 0x78) g_cursurfacekindvalue = surfType;
-		break;
-	case 12:
-		if (absLocalCrds.x < 0x78 || absLocalCrds.z < 0x78) g_cursurfacekindvalue = surfType;
-		break;
-	case 5:
-		locElemCrds.x = -locElemCrds.x;
-	case 4:
-		g_cursurfacekindvalue = surfType;
-		if (locElemCrds.x > 0) {
-			locElemCrds.z = -locElemCrds.z;
-			locElemCrds.x = -locElemCrds.x;
-		}
-	case 3:
-		turnRadius = inthypot(locElemCrds.x + 0x400, locElemCrds.z + 0x400);
-		if (turnRadius > 0x588 && turnRadius < 0x678) g_cursurfacekindvalue = surfType;
-		break;
-	case 6:
-		if (absLocalCrds.x < 0x78) {
-			g_cursurfacekindvalue = surfType;
+		o = &objtypes[tileElem];
+		physModel = o->ss_physicalModel;
+		elementAngle = o->ss_rotY;
+		switch (elementAngle) {
+		case 0:
 			break;
-		}
-	case 2:
-		turnRadius = inthypot(locElemCrds.x + 0x200, locElemCrds.z + 0x200);
-		if (turnRadius > 0x188 && turnRadius < 0x278) g_cursurfacekindvalue = surfType;
-		break;
-	case 7:
-		if (absLocalCrds.x < 0x78) g_cursurfacekindvalue = surfType;
-		else {
-			turnRadius = inthypot(0x200 - locElemCrds.x, locElemCrds.z + 0x200);
-			if (turnRadius > 0x188 && turnRadius < 0x278) g_cursurfacekindvalue = surfType;
-		}
-		break;
-	case 8:
-		if (locElemCrds.x >= 0x188 && locElemCrds.x <= 0x278) g_cursurfacekindvalue = surfType;
-		else {
-			turnRadius = inthypot(locElemCrds.x + 0x400, locElemCrds.z + 0x400);
-			if (turnRadius > 0x588 && turnRadius < 0x678) g_cursurfacekindvalue = surfType;
-		}
-		break;
-	case 9:
-		if (locElemCrds.x >= -0x278 && locElemCrds.x <= -0x188) g_cursurfacekindvalue = surfType;
-		else {
-			turnRadius = inthypot(0x400 - locElemCrds.x, locElemCrds.z + 0x400);
-			if (turnRadius > 0x588 && turnRadius < 0x678) g_cursurfacekindvalue = surfType;
-		}
-		break;
-	case 10:
-		baseIndex = locElemCrds.x < 0 ? -locElemCrds.x : locElemCrds.x;
-		for (step = 0; highEntrZBounds0[step + 1] < locElemCrds.z; ++step) { }
-		if (highEntrXInnBounds0[step + 1] == highEntrXInnBounds0[step])
-			localX = highEntrXInnBounds0[step];
-		else
-			localX = highEntrXInnBounds0[step] +
-				(I32)(highEntrXInnBounds0[step + 1] - highEntrXInnBounds0[step]) *
-				(locElemCrds.z - highEntrZBounds0[step]) /
-				(highEntrZBounds0[step + 1] - highEntrZBounds0[step]);
-		if (highEntrXOutBounds0[step + 1] == highEntrXOutBounds0[step])
-			side = highEntrXOutBounds0[step];
-		else
-			side = highEntrXOutBounds0[step] +
-				(I32)(highEntrXOutBounds0[step + 1] - highEntrXOutBounds0[step]) *
-				(locElemCrds.z - highEntrZBounds0[step]) /
-				(highEntrZBounds0[step + 1] - highEntrZBounds0[step]);
-		if (baseIndex > localX && baseIndex < side) {
-			g_cursurfacekindvalue = surfType;
-			break;
-		}
-		if (locElemCrds.z < 0 || baseIndex > 0x78) break;
-		pl_i = 1;
-		if (locElemCrds.z >= 0x14e) {
-			if (nextPositionElemCrds.x <= -0x78) wall = 0xbc;
-			else if (nextPositionElemCrds.x >= 0x78) wall = 0xba;
-		} else if (nextPositionElemCrds.x >= 0) wall = 0xbb;
-		else wall = 0xbd;
-		break;
-	case 11:
-		if (absLocalCrds.x > 0x168) break;
-		if (absLocalCrds.x > 0x78) g_cursurfacekindvalue = surfType;
-		else {
-			pl_i = 1;
-			if (nextPositionElemCrds.x <= -0x78) wall = 0xbc;
-			else if (nextPositionElemCrds.x >= 0x78) wall = 0xba;
-		}
-		break;
-	case 16:
-		if (locElemCrds.z > 0) test_pln = 0;
-		else if (nextPositionElemCrds.z >= 0) wall = 0x66;
-		goto ramp_common;
-	case 17:
-		if (nextPositionElemCrds.z >= 0x1dc) wall = 0x67;
-	ramp_common:
-		if ((nextPositionElemCrds.x < 0 ? -nextPositionElemCrds.x : nextPositionElemCrds.x) < 0x78) {
-			pl_i = 3;
-			g_cursurfacekindvalue = surfType;
-			if (wall != -1 || locElemCrds.z < 0 || absLocalCrds.x < 0x78) break;
-			wallhgtt = 0x2a;
-			element_min_wall = -12;
-			if (locElemCrds.x < 0) wall = 0x64;
-			else wall = 0x65;
-		} else {
-			if (test_pln == 0 || absLocalCrds.x > 0x78) break;
-			pl_i = 3;
-			if (wall != -1) break;
-			wallOrientationState = 0x200;
-			if (locElemCrds.x < 0) wall = 0x64;
-			else wall = 0x65;
-		}
-		break;
-	case 22:
-		if (position->y - hgthgt > 0x186) {
-			test_pln = 0;
-			goto elevated_road;
-		}
-		if (absLocalCrds.z <= 0x78) g_cursurfacekindvalue = surfType;
-		break;
-	case 18: case 19:
-		if (position->y - hgthgt > 0x186) {
-			test_pln = 0;
-			goto elevated_road;
-		}
-		break;
-	case 20:
-	elevated_road:
-		if ((nextPositionElemCrds.x < 0 ? -nextPositionElemCrds.x : nextPositionElemCrds.x) <= 0x78) {
-			pl_i = 2;
-			g_cursurfacekindvalue = surfType;
-			if (test_pln != 0) {
-				if (nextPositionElemCrds.z >= 0x1dc) wall = 0x67;
-				else if (nextPositionElemCrds.z <= -0x1dc) wall = 0x68;
-			}
-			if (absLocalCrds.x < 0x78) break;
-			wallhgtt = 0x2a;
-			if (locElemCrds.x < 0) wall = 0x64;
-			else wall = 0x65;
-		} else {
-			if (test_pln == 0 || absLocalCrds.x > 0x78) break;
-			pl_i = 2;
-			wallhgtt = 0x2a;
-			wallOrientationState = 0x200;
-			if (nextPositionElemCrds.x < 0) wall = 0x64;
-			else wall = 0x65;
-		}
-		break;
-	case 21:
-		if (position->y - hgthgt <= 0x186) break;
-		turnRadius = inthypot(locElemCrds.x + 0x400, locElemCrds.z + 0x400) - 0x600;
-		if (turnRadius <= -0x96 || turnRadius >= 0x96) break;
-		g_cursurfacekindvalue = surfType;
-		pl_i = 2;
-		test_pln = 0;
-		if (turnRadius >= -0x6c && turnRadius <= 0x6c) break;
-		side = (intatan(locElemCrds.x + 0x400, locElemCrds.z + 0x400) & ANGLE_QUADRANT_OFFSET_MASK) * 0x12;
-		localX = 0x11 - (side >> 8);
-		wallhgtt = 0x2a;
-		element_min_wall = -12;
-		if (turnRadius < 0) wall = localX + 0x69;
-		else wall = localX + 0x7b;
-		break;
-	case 24:
-		baseIndex = 0x23;
-		localX = 0;
-		step = -0x2a0;
-		goto bank_entrance_common;
-	case 23:
-		baseIndex = 0x19;
-		localX = 1;
-		step = 0xa0;
-	bank_entrance_common:
-		if (absLocalCrds.x > 0x78) break;
-		if (localX == 0 && nextPositionElemCrds.x <= -0x78) {
-			wallOrientationState = 0x200;
-			wall = 0x64;
-		} else if (localX != 0 && nextPositionElemCrds.x >= 0x78) {
-			wallOrientationState = 0x200;
-			wall = 0x65;
-		}
-		g_cursurfacekindvalue = surfType;
-		if (locElemCrds.z < -0x14e) pl_i = baseIndex;
-		else if (locElemCrds.z >= 0x14e) pl_i = baseIndex + 9;
-		else {
-			if (locElemCrds.z < -0xa8) { pl_i = baseIndex + 1; localX = 0; }
-			else if (locElemCrds.z < 0) { pl_i = baseIndex + 3; localX = 1; }
-			else if (locElemCrds.z < 0xa8) { pl_i = baseIndex + 5; localX = 2; }
-			else if (locElemCrds.z < 0x14e) { pl_i = baseIndex + 7; localX = 3; }
-			side = fixedmult(intcos(step), locElemCrds.x) +
-				fixedmult(intsin(step), locElemCrds.z - bkRdEntr_triang_zAdjust[localX]);
-			if (side > 0) ++pl_i;
-		}
-		break;
-	case 25:
-		if (absLocalCrds.x > 0x78) break;
-		g_cursurfacekindvalue = surfType;
-		pl_i = 6;
-		if (nextPositionElemCrds.x < 0x78) break;
-		wallOrientationState = 0x200;
-		wall = 0x65;
-		break;
-	case 26:
-		turnRadius = inthypot(locElemCrds.x + 0x400, locElemCrds.z + 0x400) - 0x600;
-		if (turnRadius <= -0x78 || turnRadius >= 0x7e) break;
-		side = (intatan(locElemCrds.x + 0x400, locElemCrds.z + 0x400) & ANGLE_QUADRANT_OFFSET_MASK) * 0x12;
-		localX = 0x11 - (side >> 8);
-		pl_i = localX + 7;
-		g_cursurfacekindvalue = surfType;
-		if (turnRadius <= 0x66) break;
-		wallOrientationState = 0x200;
-		wall = localX + 0x7b;
-		test_pln = 0;
-		break;
-	case 27:
-		if (locElemCrds.z < 0) {
-			baseIndex = 0x33;
-			effElemCrds.x = -locElemCrds.x;
-			effElemCrds.z = -locElemCrds.z;
-		} else {
-			baseIndex = 0x2d;
-			effElemCrds.x = locElemCrds.x;
-			effElemCrds.z = locElemCrds.z;
-		}
-		if (effElemCrds.z > loopSurface_ZBounds0[3] - 1) {
-			if (effElemCrds.z > loopSurface_ZBounds0[3] + 0x64) goto loop_base;
-			localX = loopSurface_ZBounds0[3] - 1;
-		} else localX = effElemCrds.z;
-		for (step = 0; loopSurface_ZBounds0[step + 1] < localX; ++step) { }
-		if (position->y - hgthgt > 0x20c) {
-			step = 5 - step;
-			if (loopSurface_XBounds0[step] <= effElemCrds.x && loopSurface_XBounds0[step + 1] + 0x190 >= effElemCrds.x) {
-				if (loopSurface_XBounds0[step + 1] >= effElemCrds.x || loopSurface_XBounds0[step] + 0x190 <= effElemCrds.x) {
-					side = (I32)(loopSurface_XBounds0[step] - loopSurface_XBounds0[step + 1]) *
-						(loopSurface_ZBounds0[step] - localX) /
-						(loopSurface_ZBounds0[step + 1] - loopSurface_ZBounds0[step]);
-					if (loopSurface_XBounds0[step] + side >= effElemCrds.x || loopSurface_XBounds0[step] + side + 0x190 <= effElemCrds.x) break;
-				}
-				pl_i = baseIndex + step;
-				g_cursurfacekindvalue = surfType;
-				test_pln = 0;
-			}
-			break;
-		}
-		if (step > 1 && position->y - hgthgt < 0x64) goto loop_base;
-		if (loopSurface_XBounds0[step] <= effElemCrds.x && loopSurface_XBounds0[step + 1] + 0x190 >= effElemCrds.x) {
-			if (loopSurface_XBounds0[step + 1] >= effElemCrds.x || loopSurface_XBounds0[step] + 0x190 <= effElemCrds.x) {
-				if (loopSurface_XBounds0[step + 1] == loopSurface_XBounds0[step]) goto loop_base;
-				side = (I32)(loopSurface_XBounds0[step] - loopSurface_XBounds0[step + 1]) *
-					(loopSurface_ZBounds0[step] - localX) /
-					(loopSurface_ZBounds0[step + 1] - loopSurface_ZBounds0[step]);
-				if (loopSurface_XBounds0[step] + side >= effElemCrds.x || loopSurface_XBounds0[step] + side + 0x190 <= effElemCrds.x) goto loop_base;
-			}
-			pl_i = baseIndex + step;
-			g_cursurfacekindvalue = surfType;
-			test_pln = 0;
-			break;
-		}
-loop_base:
-		for (step = 0; effElemCrds.z > loopBase_ZBounds0[step + 1]; ++step) { }
-		localX = loopBae_InnXBounds0[step] +
-			(I32)(loopBae_InnXBounds0[step + 1] - loopBae_InnXBounds0[step]) *
-			(effElemCrds.z - loopBase_ZBounds0[step]) /
-			(loopBase_ZBounds0[step + 1] - loopBase_ZBounds0[step]);
-		side = loopBase_OutXBounds0[step] +
-			(I32)(loopBase_OutXBounds0[step + 1] - loopBase_OutXBounds0[step]) *
-			(effElemCrds.z - loopBase_ZBounds0[step]) /
-			(loopBase_ZBounds0[step + 1] - loopBase_ZBounds0[step]);
-		if (effElemCrds.x >= localX && effElemCrds.x <= side) g_cursurfacekindvalue = surfType;
-		break;
-	case 28:
-		if (position->y - hgthgt >= 0x90 ||
-			nextPosition->y - hgthgt >= 0x90) {
-			if (absLocalCrds.x >= 0x10e) break;
-			g_cursurfacekindvalue = surfType;
-			pl_i = 0x85;
-			break;
-		}
-		if (absLocalCrds.x < 0x78) g_cursurfacekindvalue = surfType;
-		if (locElemCrds.x >= 0x78 && locElemCrds.x <= 0x10e) {
-			wallhgtt = 0x90;
-			if (nextPositionElemCrds.z <= -0x200) wall = 0x9a;
-			else if (nextPositionElemCrds.z >= 0x200) wall = 0x99;
-			else if (nextPositionElemCrds.x <= 0x78) wall = 0x98;
-			else if (nextPositionElemCrds.x >= 0x10e) wall = 0x96;
-			break;
-		}
-		if (locElemCrds.x <= -0x78 && locElemCrds.x >= -0x10e) {
-			wallhgtt = 0x90;
-			if (nextPositionElemCrds.z <= -0x200) wall = 0x9a;
-			else if (nextPositionElemCrds.z >= 0x200) wall = 0x99;
-			else if (nextPositionElemCrds.x >= -0x78) wall = 0x97;
-			else if (nextPositionElemCrds.x <= -0x10e) wall = 0x95;
-		}
-		break;
-	case 29:
-		if ((nextPositionElemCrds.x < 0 ? -nextPositionElemCrds.x : nextPositionElemCrds.x) >= 0x73 &&
-		    absLocalCrds.x <= 0xa4) {
-			wallhgtt = 0x97;
-			if (nextPositionElemCrds.x > 0) wall = 0x9f;
-			else wall = 0xa0;
-			break;
-		}
-		if (absLocalCrds.x >= 0x73 || position->y - hgthgt >= 0xab) break;
-		g_cursurfacekindvalue = surfType;
-		if (absLocalCrds.x < 0x1f) {
-			pl_i = 0x46;
-			break;
-		}
-		if (locElemCrds.x < -0x54) { pl_i = 0x49; localX = -0x64; step = -5; }
-		else if (locElemCrds.x < 0) { pl_i = 0x47; localX = -0x39; step = -8; }
-		else if (locElemCrds.x > 0x54) { pl_i = 0x4d; localX = 0x64; step = 5; }
-		else { pl_i = 0x4b; localX = 0x39; step = 8; }
-		side = fixedmult(intcos(step), locElemCrds.x - localX) +
-			fixedmult(intsin(step), locElemCrds.z);
-		if (side < 0) ++pl_i;
-		break;
-	case 31:
-		side = 1;
-		goto pipe_body;
-	case 30:
-		side = 0;
-	pipe_body:
-		if ((nextPositionElemCrds.x < 0 ? -nextPositionElemCrds.x : nextPositionElemCrds.x) >= 0xa4 && absLocalCrds.x <= 0xa4) {
-			wallhgtt = 0x97;
-			if (nextPositionElemCrds.x > 0) wall = 0x9b;
-			else wall = 0x9c;
-			break;
-		}
-		if (absLocalCrds.x >= 0xa4) break;
-		if (position->y - hgthgt >= 0x109) break;
-		if (absLocalCrds.x < 0x82) g_cursurfacekindvalue = surfType;
-		if (position->y - hgthgt > 0x97) localX = 1;
-		else localX = 0;
-		if (side && !localX && absLocalCrds.x <= 0x54 && absLocalCrds.z <= 0x4b) {
-			pl_i = 0x45;
-			if (nextPositionElemCrds.z <= -0x4b) wall = 0x9d;
-			else if (nextPositionElemCrds.z >= 0x4b) wall = 0x9e;
-		} else if (position->y - hgthgt > 0x58 && !localX) {
-			if (locElemCrds.x < 0) pl_i = 0x3c;
-			else pl_i = 0x42;
-		} else if (absLocalCrds.x < 0x1f) {
-			if (localX) pl_i = 0x3f;
-			else pl_i = 0x39;
-		} else if (locElemCrds.x < -0x54) {
-			if (localX) pl_i = 0x3d;
-			else pl_i = 0x3b;
-		} else if (locElemCrds.x < 0) {
-			if (localX) pl_i = 0x3e;
-			else pl_i = 0x3a;
-		} else if (locElemCrds.x > 0x54) {
-			if (localX) pl_i = 0x41;
-			else pl_i = 0x43;
-		} else {
-			if (localX) pl_i = 0x40;
-			else pl_i = 0x44;
-		}
-		break;
-	case 35:
-		if (absLocalCrds.x >= 0x96) break;
-		if (position->y - hgthgt >= 0x109) break;
-		g_cursurfacekindvalue = surfType;
-		if (position->y - hgthgt > 0x97) localX = 1;
-		else localX = 0;
-		side = 0;
-		if (position->y - hgthgt > 0x58 && !localX) {
-			if (locElemCrds.x < 0) side = 3;
-			else side = 9;
-		} else if (absLocalCrds.x < 0x1f) {
-			if (localX) side = 6;
-		} else if (locElemCrds.x < -0x54) {
-			if (localX) side = 4;
-			else side = 2;
-		} else if (locElemCrds.x < 0) {
-			if (localX) side = 5;
-			else side = 1;
-		} else if (locElemCrds.x > 0x54) {
-			if (localX) side = 8;
-			else side = 0xa;
-		} else {
-			if (localX) side = 7;
-			else side = 0xb;
-		}
-		if (side != 0 && corkLR_negZBound[side] < locElemCrds.z && corkLR_posZBound[side] > locElemCrds.z)
-			pl_i = side + 0x39;
-		if (pl_i == 0 && absLocalCrds.z < 0x200) {
-			wall = 0xb9;
-			g_corkscrew_type_flag = 1;
-			wallhgtt = 0x75;
-		}
-		break;
-	case 32:
-		localX = -locElemCrds.x;
-		side = 0x4f;
-		wallHi = 0x32;
-		wallIx = 0x4b;
-		goto cork_ud_common;
-	case 33:
-		localX = locElemCrds.x;
-		side = 0x69;
-		wallHi = 0;
-		wallIx = 0x19;
-	cork_ud_common:
-		g_corkscrew_type_flag = 1;
-		if (locElemCrds.z < 0 && position->y - hgthgt < 0x64 && localX > 0) {
-			if (localX >= 0x278 || localX <= 0x188) break;
-			g_cursurfacekindvalue = surfType;
-			pl_i = side;
-			break;
-		}
-		if (locElemCrds.z > 0 && position->y - hgthgt > 0x15e && localX < 0x2b4 && localX > 0x14c) {
-			wallhgtt = 0x2a;
-			element_min_wall = -12;
-			wall = (localX > 0x200 ? wallHi : wallIx) + 0x18;
-			g_cursurfacekindvalue = surfType;
-			pl_i = side + 0x19;
-			test_pln = 0;
-			break;
-		}
-		turnRadius = inthypot(localX, locElemCrds.z);
-		if (turnRadius <= 0x14c || turnRadius >= 0x2b4) break;
-		step = ((0x100 - intatan(localX, locElemCrds.z)) & FAST_TRIG_ANGLE_MASK) * 0x18 >> 10;
-		pl_i = side + step + 1;
-		g_cursurfacekindvalue = surfType;
-		test_pln = 0;
-		wallhgtt = 0x2a;
-		element_min_wall = -12;
-		if (turnRadius - 0x200 > 0x5a) wall = wallHi + step;
-		else if (turnRadius - 0x200 < -0x5a) wall = wallIx + step;
-		break;
-	case 34:
-		if (absLocalCrds.x < 0x78) g_cursurfacekindvalue = surfType;
-		if (locElemCrds.x >= 0x17 && locElemCrds.x <= 0x61 && locElemCrds.z > -0x10f && locElemCrds.z < -0xf1) {
-			wallhgtt = 0x2a;
-			if (nextPositionElemCrds.z < -0x10f) wall = 0x91;
-			else if (nextPositionElemCrds.z > -0xf1) wall = 0x92;
-			else if (nextPositionElemCrds.x < 0x17) wall = 0x94;
-			else if (nextPositionElemCrds.x > 0x61) wall = 0x93;
-		} else if (locElemCrds.x <= -0x17 && locElemCrds.x >= -0x61 && locElemCrds.z < 0x10f && locElemCrds.z > 0xf1) {
-			wallhgtt = 0x2a;
-			if (nextPositionElemCrds.z > 0x10f) wall = 0x8d;
-			else if (nextPositionElemCrds.z < 0xf1) wall = 0x8e;
-			else if (nextPositionElemCrds.x > -0x17) wall = 0x8f;
-			else if (nextPositionElemCrds.x < -0x61) wall = 0x90;
-		}
-		break;
-	case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43:
-	case 44: case 45: case 46: case 47: case 48: case 49: case 50: case 51:
-	case 52: case 53: case 54: case 55: case 56: case 57: case 58: case 59:
-	case 60: case 61: case 62: case 63: case 64:
-		break;
-	case 65:
-		if (absLocalCrds.x > 0x96 || absLocalCrds.z > 0x96) break;
-		wallhgtt = 0x1a9;
-		if (nextPositionElemCrds.z <= -0x96) wall = 0xa1;
-		else if (nextPositionElemCrds.z >= 0x96) wall = 0xa2;
-		else if (nextPositionElemCrds.x >= 0x96) wall = 0xa3;
-		else if (nextPositionElemCrds.x <= -0x96) wall = 0xa4;
-		break;
-	case 66:
-		if (locElemCrds.x < -0xc8 || locElemCrds.x > 0x104 || absLocalCrds.z > 0x50) break;
-		wallhgtt = 0xe6;
-		if (nextPositionElemCrds.z <= -0x50) wall = 0xa5;
-		else if (nextPositionElemCrds.z >= 0x50) wall = 0xa8;
-		else if (nextPositionElemCrds.x <= -0xc8) wall = 0xa6;
-		else if (nextPositionElemCrds.x >= 0x104) wall = 0xa7;
-		break;
-	case 67:
-		if (absLocalCrds.x > 0xb4 || absLocalCrds.z > 0x64) break;
-		wallhgtt = 0xf8;
-		if (nextPositionElemCrds.z <= -0x64) wall = 0xa9;
-		else if (nextPositionElemCrds.z >= 0x64) wall = 0xac;
-		else if (nextPositionElemCrds.x <= -0xb4) wall = 0xab;
-		else if (nextPositionElemCrds.x >= 0xb4) wall = 0xaa;
-		break;
-	case 68:
-		if (absLocalCrds.x > 0xc8 || absLocalCrds.z > 0xc8) break;
-		wallhgtt = 0x226;
-		if (nextPositionElemCrds.z <= -0xc8) wall = 0xad;
-		else if (nextPositionElemCrds.z >= 0xc8) wall = 0xae;
-		else if (nextPositionElemCrds.x <= -0xc8) wall = 0xaf;
-		else if (nextPositionElemCrds.x >= 0xc8) wall = 0xb0;
-		break;
-	case 69:
-		if (absLocalCrds.x > 0x72 || absLocalCrds.z > 0x72) break;
-		wallhgtt = 0x1ef;
-		if (nextPositionElemCrds.z <= -0x72) wall = 0xb4;
-		else if (nextPositionElemCrds.z >= 0x72) wall = 0xb2;
-		else if (nextPositionElemCrds.x <= -0x72) wall = 0xb1;
-		else if (nextPositionElemCrds.x >= 0x72) wall = 0xb3;
-		break;
-	case 70:
-		if (locElemCrds.x < -0xaa || locElemCrds.x > 0x104 || absLocalCrds.z > 0x6e) break;
-		wallhgtt = 0xe6;
-		if (nextPositionElemCrds.z <= -0x6e) wall = 0xb5;
-		else if (nextPositionElemCrds.z >= 0x6e) wall = 0xb8;
-		else if (nextPositionElemCrds.x <= -0xaa) wall = 0xb7;
-		else if (nextPositionElemCrds.x >= 0x104) wall = 0xb6;
-		break;
-	case 71: case 72: case 73: case 74:
-		break;
-	default:
-		break;
-	}
-
-finish:
-	if (cellTerr >= 7) {
-		locElemCrds.x = position->x - trackctrpos2[trackCol];
-		locElemCrds.z = position->z - z_ctr_pos[trkR];
-		switch (cellTerr) {
-		case 7: case 11: case 15:
-			elementAngle = 0;
-			break;
-		case 8: case 12: case 16:
-			elementAngle = 0x300;
+		case 0x300:
 			localX = locElemCrds.x;
 			locElemCrds.x = locElemCrds.z;
 			locElemCrds.z = -localX;
+			localX = nextPositionElemCrds.x;
+			nextPositionElemCrds.x = nextPositionElemCrds.z;
+			nextPositionElemCrds.z = -localX;
 			break;
-		case 9: case 13: case 17:
-			elementAngle = 0x200;
+		case 0x200:
 			locElemCrds.z = -locElemCrds.z;
 			locElemCrds.x = -locElemCrds.x;
+			nextPositionElemCrds.z = -nextPositionElemCrds.z;
+			nextPositionElemCrds.x = -nextPositionElemCrds.x;
 			break;
-		case 10: case 14: case 18:
-			elementAngle = 0x100;
+		case 0x100:
 			localX = locElemCrds.x;
 			locElemCrds.x = -locElemCrds.z;
 			locElemCrds.z = localX;
+			localX = nextPositionElemCrds.x;
+			nextPositionElemCrds.x = -nextPositionElemCrds.z;
+			nextPositionElemCrds.z = localX;
 			break;
 		}
-		switch (cellTerr) {
-		case 7: case 8: case 9: case 10:
-			if (pl_i == 0) pl_i = 3;
+		/* MSC 5.10 emits this unused store; removing it changes the object. */
+		angAngle = 0;
+		surfType = o->ss_surfaceType + 1;
+		if ((I8S )surfType < 1)
+			surfType = 1;
+		absLocalCrds.x = locElemCrds.x < 0 ? -locElemCrds.x : locElemCrds.x;
+		absLocalCrds.z = locElemCrds.z < 0 ? -locElemCrds.z : locElemCrds.z;
+		switch (physModel) {
+		case 0:
+			if (core.game_inputmode == 0 && locElemCrds.x > 0) {
+				if (locElemCrds.z < -380) pl_i = 0x83;
+				else if (locElemCrds.z < -300) pl_i = 0x84;
+			}
+		case 1:
+			if (absLocalCrds.x < 0x78) g_cursurfacekindvalue = surfType;
 			break;
-		case 11: case 12: case 13: case 14:
-			side = fixedmult(intcos(ANGLE_NEGATIVE_EIGHTH_TURN_U16), locElemCrds.x) +
-				fixedmult(intsin(ANGLE_NEGATIVE_EIGHTH_TURN_U16), locElemCrds.z);
-			if (side < 0) pl_i = 4;
+		case 12:
+			if (absLocalCrds.x < 0x78 || absLocalCrds.z < 0x78) g_cursurfacekindvalue = surfType;
 			break;
-		case 15: case 16: case 17: case 18:
-			side = fixedmult(intcos(ANGLE_NEGATIVE_EIGHTH_TURN_U16), locElemCrds.x) +
-				fixedmult(intsin(ANGLE_NEGATIVE_EIGHTH_TURN_U16), locElemCrds.z);
-			if (side > 0) pl_i = 5;
-			else hgthgt = 0x1c2;
+		case 5:
+			locElemCrds.x = -locElemCrds.x;
+		case 4:
+			g_cursurfacekindvalue = surfType;
+			if (locElemCrds.x > 0) {
+				locElemCrds.z = -locElemCrds.z;
+				locElemCrds.x = -locElemCrds.x;
+			}
+		case 3:
+			turnRadius = inthypot(locElemCrds.x + 0x400, locElemCrds.z + 0x400);
+			if (turnRadius > 0x588 && turnRadius < 0x678) g_cursurfacekindvalue = surfType;
 			break;
+		case 6:
+			if (absLocalCrds.x < 0x78) {
+				g_cursurfacekindvalue = surfType;
+				break;
+			}
+		case 2:
+			turnRadius = inthypot(locElemCrds.x + 0x200, locElemCrds.z + 0x200);
+			if (turnRadius > 0x188 && turnRadius < 0x278) g_cursurfacekindvalue = surfType;
+			break;
+		case 7:
+			if (absLocalCrds.x < 0x78) g_cursurfacekindvalue = surfType;
+			else {
+				turnRadius = inthypot(0x200 - locElemCrds.x, locElemCrds.z + 0x200);
+				if (turnRadius > 0x188 && turnRadius < 0x278) g_cursurfacekindvalue = surfType;
+			}
+			break;
+		case 8:
+			if (locElemCrds.x >= 0x188 && locElemCrds.x <= 0x278) g_cursurfacekindvalue = surfType;
+			else {
+				turnRadius = inthypot(locElemCrds.x + 0x400, locElemCrds.z + 0x400);
+				if (turnRadius > 0x588 && turnRadius < 0x678) g_cursurfacekindvalue = surfType;
+			}
+			break;
+		case 9:
+			if (locElemCrds.x >= -0x278 && locElemCrds.x <= -0x188) g_cursurfacekindvalue = surfType;
+			else {
+				turnRadius = inthypot(0x400 - locElemCrds.x, locElemCrds.z + 0x400);
+				if (turnRadius > 0x588 && turnRadius < 0x678) g_cursurfacekindvalue = surfType;
+			}
+			break;
+		case 10:
+			baseIndex = locElemCrds.x < 0 ? -locElemCrds.x : locElemCrds.x;
+			for (step = 0; highEntrZBounds0[step + 1] < locElemCrds.z; ++step) { }
+			if (highEntrXInnBounds0[step + 1] == highEntrXInnBounds0[step])
+				localX = highEntrXInnBounds0[step];
+			else
+				localX = highEntrXInnBounds0[step] +
+					(I32)(highEntrXInnBounds0[step + 1] - highEntrXInnBounds0[step]) *
+					(locElemCrds.z - highEntrZBounds0[step]) /
+					(highEntrZBounds0[step + 1] - highEntrZBounds0[step]);
+			if (highEntrXOutBounds0[step + 1] == highEntrXOutBounds0[step])
+				side = highEntrXOutBounds0[step];
+			else
+				side = highEntrXOutBounds0[step] +
+					(I32)(highEntrXOutBounds0[step + 1] - highEntrXOutBounds0[step]) *
+					(locElemCrds.z - highEntrZBounds0[step]) /
+					(highEntrZBounds0[step + 1] - highEntrZBounds0[step]);
+			if (baseIndex > localX && baseIndex < side) {
+				g_cursurfacekindvalue = surfType;
+				break;
+			}
+			if (locElemCrds.z < 0 || baseIndex > 0x78) break;
+			pl_i = 1;
+			if (locElemCrds.z >= 0x14e) {
+				if (nextPositionElemCrds.x <= -0x78) wall = 0xbc;
+				else if (nextPositionElemCrds.x >= 0x78) wall = 0xba;
+			} else if (nextPositionElemCrds.x >= 0) wall = 0xbb;
+			else wall = 0xbd;
+			break;
+		case 11:
+			if (absLocalCrds.x > 0x168) break;
+			if (absLocalCrds.x > 0x78) g_cursurfacekindvalue = surfType;
+			else {
+				pl_i = 1;
+				if (nextPositionElemCrds.x <= -0x78) wall = 0xbc;
+				else if (nextPositionElemCrds.x >= 0x78) wall = 0xba;
+			}
+			break;
+		case 16:
+			if (locElemCrds.z > 0) test_pln = 0;
+			else if (nextPositionElemCrds.z >= 0) wall = 0x66;
+			goto ramp_common;
+		case 17:
+			if (nextPositionElemCrds.z >= 0x1dc) wall = 0x67;
+		ramp_common:
+			if ((nextPositionElemCrds.x < 0 ? -nextPositionElemCrds.x : nextPositionElemCrds.x) < 0x78) {
+				pl_i = 3;
+				g_cursurfacekindvalue = surfType;
+				if (wall != -1 || locElemCrds.z < 0 || absLocalCrds.x < 0x78) break;
+				wallhgtt = 0x2a;
+				element_min_wall = -12;
+				if (locElemCrds.x < 0) wall = 0x64;
+				else wall = 0x65;
+			} else {
+				if (test_pln == 0 || absLocalCrds.x > 0x78) break;
+				pl_i = 3;
+				if (wall != -1) break;
+				wallOrientationState = 0x200;
+				if (locElemCrds.x < 0) wall = 0x64;
+				else wall = 0x65;
+			}
+			break;
+		case 22:
+			if (position->y - hgthgt > 0x186) {
+				test_pln = 0;
+				goto elevated_road;
+			}
+			if (absLocalCrds.z <= 0x78) g_cursurfacekindvalue = surfType;
+			break;
+		case 18: case 19:
+			if (position->y - hgthgt > 0x186) {
+				test_pln = 0;
+				goto elevated_road;
+			}
+			break;
+		case 20:
+		elevated_road:
+			if ((nextPositionElemCrds.x < 0 ? -nextPositionElemCrds.x : nextPositionElemCrds.x) <= 0x78) {
+				pl_i = 2;
+				g_cursurfacekindvalue = surfType;
+				if (test_pln != 0) {
+					if (nextPositionElemCrds.z >= 0x1dc) wall = 0x67;
+					else if (nextPositionElemCrds.z <= -0x1dc) wall = 0x68;
+				}
+				if (absLocalCrds.x < 0x78) break;
+				wallhgtt = 0x2a;
+				if (locElemCrds.x < 0) wall = 0x64;
+				else wall = 0x65;
+			} else {
+				if (test_pln == 0 || absLocalCrds.x > 0x78) break;
+				pl_i = 2;
+				wallhgtt = 0x2a;
+				wallOrientationState = 0x200;
+				if (nextPositionElemCrds.x < 0) wall = 0x64;
+				else wall = 0x65;
+			}
+			break;
+		case 21:
+			if (position->y - hgthgt <= 0x186) break;
+			turnRadius = inthypot(locElemCrds.x + 0x400, locElemCrds.z + 0x400) - 0x600;
+			if (turnRadius <= -0x96 || turnRadius >= 0x96) break;
+			g_cursurfacekindvalue = surfType;
+			pl_i = 2;
+			test_pln = 0;
+			if (turnRadius >= -0x6c && turnRadius <= 0x6c) break;
+			side = (intatan(locElemCrds.x + 0x400, locElemCrds.z + 0x400) & ANGLE_QUADRANT_OFFSET_MASK) * 0x12;
+			localX = 0x11 - (side >> 8);
+			wallhgtt = 0x2a;
+			element_min_wall = -12;
+			if (turnRadius < 0) wall = localX + 0x69;
+			else wall = localX + 0x7b;
+			break;
+		case 24:
+			baseIndex = 0x23;
+			localX = 0;
+			step = -0x2a0;
+			goto bank_entrance_common;
+		case 23:
+			baseIndex = 0x19;
+			localX = 1;
+			step = 0xa0;
+		bank_entrance_common:
+			if (absLocalCrds.x > 0x78) break;
+			if (localX == 0 && nextPositionElemCrds.x <= -0x78) {
+				wallOrientationState = 0x200;
+				wall = 0x64;
+			} else if (localX != 0 && nextPositionElemCrds.x >= 0x78) {
+				wallOrientationState = 0x200;
+				wall = 0x65;
+			}
+			g_cursurfacekindvalue = surfType;
+			if (locElemCrds.z < -0x14e) pl_i = baseIndex;
+			else if (locElemCrds.z >= 0x14e) pl_i = baseIndex + 9;
+			else {
+				if (locElemCrds.z < -0xa8) { pl_i = baseIndex + 1; localX = 0; }
+				else if (locElemCrds.z < 0) { pl_i = baseIndex + 3; localX = 1; }
+				else if (locElemCrds.z < 0xa8) { pl_i = baseIndex + 5; localX = 2; }
+				else if (locElemCrds.z < 0x14e) { pl_i = baseIndex + 7; localX = 3; }
+				side = fixedmult(intcos(step), locElemCrds.x) +
+					fixedmult(intsin(step), locElemCrds.z - bkRdEntr_triang_zAdjust[localX]);
+				if (side > 0) ++pl_i;
+			}
+			break;
+		case 25:
+			if (absLocalCrds.x > 0x78) break;
+			g_cursurfacekindvalue = surfType;
+			pl_i = 6;
+			if (nextPositionElemCrds.x < 0x78) break;
+			wallOrientationState = 0x200;
+			wall = 0x65;
+			break;
+		case 26:
+			turnRadius = inthypot(locElemCrds.x + 0x400, locElemCrds.z + 0x400) - 0x600;
+			if (turnRadius <= -0x78 || turnRadius >= 0x7e) break;
+			side = (intatan(locElemCrds.x + 0x400, locElemCrds.z + 0x400) & ANGLE_QUADRANT_OFFSET_MASK) * 0x12;
+			localX = 0x11 - (side >> 8);
+			pl_i = localX + 7;
+			g_cursurfacekindvalue = surfType;
+			if (turnRadius <= 0x66) break;
+			wallOrientationState = 0x200;
+			wall = localX + 0x7b;
+			test_pln = 0;
+			break;
+		case 27:
+			if (locElemCrds.z < 0) {
+				baseIndex = 0x33;
+				effElemCrds.x = -locElemCrds.x;
+				effElemCrds.z = -locElemCrds.z;
+			} else {
+				baseIndex = 0x2d;
+				effElemCrds.x = locElemCrds.x;
+				effElemCrds.z = locElemCrds.z;
+			}
+			if (effElemCrds.z > loopSurface_ZBounds0[3] - 1) {
+				if (effElemCrds.z > loopSurface_ZBounds0[3] + 0x64) goto loop_base;
+				localX = loopSurface_ZBounds0[3] - 1;
+			} else localX = effElemCrds.z;
+			for (step = 0; loopSurface_ZBounds0[step + 1] < localX; ++step) { }
+			if (position->y - hgthgt > 0x20c) {
+				step = 5 - step;
+				if (loopSurface_XBounds0[step] <= effElemCrds.x && loopSurface_XBounds0[step + 1] + 0x190 >= effElemCrds.x) {
+					if (loopSurface_XBounds0[step + 1] >= effElemCrds.x || loopSurface_XBounds0[step] + 0x190 <= effElemCrds.x) {
+						side = (I32)(loopSurface_XBounds0[step] - loopSurface_XBounds0[step + 1]) *
+							(loopSurface_ZBounds0[step] - localX) /
+							(loopSurface_ZBounds0[step + 1] - loopSurface_ZBounds0[step]);
+						if (loopSurface_XBounds0[step] + side >= effElemCrds.x || loopSurface_XBounds0[step] + side + 0x190 <= effElemCrds.x) break;
+					}
+					pl_i = baseIndex + step;
+					g_cursurfacekindvalue = surfType;
+					test_pln = 0;
+				}
+				break;
+			}
+			if (step <= 1 || position->y - hgthgt >= 0x64) {
+				if (loopSurface_XBounds0[step] <= effElemCrds.x && loopSurface_XBounds0[step + 1] + 0x190 >= effElemCrds.x) {
+					if (loopSurface_XBounds0[step + 1] >= effElemCrds.x || loopSurface_XBounds0[step] + 0x190 <= effElemCrds.x) {
+						if (loopSurface_XBounds0[step + 1] == loopSurface_XBounds0[step]) goto loop_base;
+						side = (I32)(loopSurface_XBounds0[step] - loopSurface_XBounds0[step + 1]) *
+							(loopSurface_ZBounds0[step] - localX) /
+							(loopSurface_ZBounds0[step + 1] - loopSurface_ZBounds0[step]);
+						if (loopSurface_XBounds0[step] + side >= effElemCrds.x || loopSurface_XBounds0[step] + side + 0x190 <= effElemCrds.x) goto loop_base;
+					}
+					pl_i = baseIndex + step;
+					g_cursurfacekindvalue = surfType;
+					test_pln = 0;
+					break;
+				}
+			}
+	loop_base:
+			for (step = 0; effElemCrds.z > loopBase_ZBounds0[step + 1]; ++step) { }
+			localX = loopBae_InnXBounds0[step] +
+				(I32)(loopBae_InnXBounds0[step + 1] - loopBae_InnXBounds0[step]) *
+				(effElemCrds.z - loopBase_ZBounds0[step]) /
+				(loopBase_ZBounds0[step + 1] - loopBase_ZBounds0[step]);
+			side = loopBase_OutXBounds0[step] +
+				(I32)(loopBase_OutXBounds0[step + 1] - loopBase_OutXBounds0[step]) *
+				(effElemCrds.z - loopBase_ZBounds0[step]) /
+				(loopBase_ZBounds0[step + 1] - loopBase_ZBounds0[step]);
+			if (effElemCrds.x >= localX && effElemCrds.x <= side) g_cursurfacekindvalue = surfType;
+			break;
+		case 28:
+			if (position->y - hgthgt >= 0x90 ||
+				nextPosition->y - hgthgt >= 0x90) {
+				if (absLocalCrds.x >= 0x10e) break;
+				g_cursurfacekindvalue = surfType;
+				pl_i = 0x85;
+				break;
+			}
+			if (absLocalCrds.x < 0x78) g_cursurfacekindvalue = surfType;
+			if (locElemCrds.x >= 0x78 && locElemCrds.x <= 0x10e) {
+				wallhgtt = 0x90;
+				if (nextPositionElemCrds.z <= -0x200) wall = 0x9a;
+				else if (nextPositionElemCrds.z >= 0x200) wall = 0x99;
+				else if (nextPositionElemCrds.x <= 0x78) wall = 0x98;
+				else if (nextPositionElemCrds.x >= 0x10e) wall = 0x96;
+				break;
+			}
+			if (locElemCrds.x <= -0x78 && locElemCrds.x >= -0x10e) {
+				wallhgtt = 0x90;
+				if (nextPositionElemCrds.z <= -0x200) wall = 0x9a;
+				else if (nextPositionElemCrds.z >= 0x200) wall = 0x99;
+				else if (nextPositionElemCrds.x >= -0x78) wall = 0x97;
+				else if (nextPositionElemCrds.x <= -0x10e) wall = 0x95;
+			}
+			break;
+		case 29:
+			if ((nextPositionElemCrds.x < 0 ? -nextPositionElemCrds.x : nextPositionElemCrds.x) >= 0x73 &&
+			    absLocalCrds.x <= 0xa4) {
+				wallhgtt = 0x97;
+				if (nextPositionElemCrds.x > 0) wall = 0x9f;
+				else wall = 0xa0;
+				break;
+			}
+			if (absLocalCrds.x >= 0x73 || position->y - hgthgt >= 0xab) break;
+			g_cursurfacekindvalue = surfType;
+			if (absLocalCrds.x < 0x1f) {
+				pl_i = 0x46;
+				break;
+			}
+			if (locElemCrds.x < -0x54) { pl_i = 0x49; localX = -0x64; step = -5; }
+			else if (locElemCrds.x < 0) { pl_i = 0x47; localX = -0x39; step = -8; }
+			else if (locElemCrds.x > 0x54) { pl_i = 0x4d; localX = 0x64; step = 5; }
+			else { pl_i = 0x4b; localX = 0x39; step = 8; }
+			side = fixedmult(intcos(step), locElemCrds.x - localX) +
+				fixedmult(intsin(step), locElemCrds.z);
+			if (side < 0) ++pl_i;
+			break;
+		case 31:
+			side = 1;
+			goto pipe_body;
+		case 30:
+			side = 0;
+		pipe_body:
+			if ((nextPositionElemCrds.x < 0 ? -nextPositionElemCrds.x : nextPositionElemCrds.x) >= 0xa4 && absLocalCrds.x <= 0xa4) {
+				wallhgtt = 0x97;
+				if (nextPositionElemCrds.x > 0) wall = 0x9b;
+				else wall = 0x9c;
+				break;
+			}
+			if (absLocalCrds.x >= 0xa4) break;
+			if (position->y - hgthgt >= 0x109) break;
+			if (absLocalCrds.x < 0x82) g_cursurfacekindvalue = surfType;
+			if (position->y - hgthgt > 0x97) localX = 1;
+			else localX = 0;
+			if (side && !localX && absLocalCrds.x <= 0x54 && absLocalCrds.z <= 0x4b) {
+				pl_i = 0x45;
+				if (nextPositionElemCrds.z <= -0x4b) wall = 0x9d;
+				else if (nextPositionElemCrds.z >= 0x4b) wall = 0x9e;
+			} else if (position->y - hgthgt > 0x58 && !localX) {
+				if (locElemCrds.x < 0) pl_i = 0x3c;
+				else pl_i = 0x42;
+			} else if (absLocalCrds.x < 0x1f) {
+				if (localX) pl_i = 0x3f;
+				else pl_i = 0x39;
+			} else if (locElemCrds.x < -0x54) {
+				if (localX) pl_i = 0x3d;
+				else pl_i = 0x3b;
+			} else if (locElemCrds.x < 0) {
+				if (localX) pl_i = 0x3e;
+				else pl_i = 0x3a;
+			} else if (locElemCrds.x > 0x54) {
+				if (localX) pl_i = 0x41;
+				else pl_i = 0x43;
+			} else {
+				if (localX) pl_i = 0x40;
+				else pl_i = 0x44;
+			}
+			break;
+		case 35:
+			if (absLocalCrds.x >= 0x96) break;
+			if (position->y - hgthgt >= 0x109) break;
+			g_cursurfacekindvalue = surfType;
+			if (position->y - hgthgt > 0x97) localX = 1;
+			else localX = 0;
+			side = 0;
+			if (position->y - hgthgt > 0x58 && !localX) {
+				if (locElemCrds.x < 0) side = 3;
+				else side = 9;
+			} else if (absLocalCrds.x < 0x1f) {
+				if (localX) side = 6;
+			} else if (locElemCrds.x < -0x54) {
+				if (localX) side = 4;
+				else side = 2;
+			} else if (locElemCrds.x < 0) {
+				if (localX) side = 5;
+				else side = 1;
+			} else if (locElemCrds.x > 0x54) {
+				if (localX) side = 8;
+				else side = 0xa;
+			} else {
+				if (localX) side = 7;
+				else side = 0xb;
+			}
+			if (side != 0 && corkLR_negZBound[side] < locElemCrds.z && corkLR_posZBound[side] > locElemCrds.z)
+				pl_i = side + 0x39;
+			if (pl_i == 0 && absLocalCrds.z < 0x200) {
+				wall = 0xb9;
+				g_corkscrew_type_flag = 1;
+				wallhgtt = 0x75;
+			}
+			break;
+		case 32:
+			localX = -locElemCrds.x;
+			side = 0x4f;
+			wallHi = 0x32;
+			wallIx = 0x4b;
+			goto cork_ud_common;
+		case 33:
+			localX = locElemCrds.x;
+			side = 0x69;
+			wallHi = 0;
+			wallIx = 0x19;
+		cork_ud_common:
+			g_corkscrew_type_flag = 1;
+			if (locElemCrds.z < 0 && position->y - hgthgt < 0x64 && localX > 0) {
+				if (localX >= 0x278 || localX <= 0x188) break;
+				g_cursurfacekindvalue = surfType;
+				pl_i = side;
+				break;
+			}
+			if (locElemCrds.z > 0 && position->y - hgthgt > 0x15e && localX < 0x2b4 && localX > 0x14c) {
+				wallhgtt = 0x2a;
+				element_min_wall = -12;
+				wall = (localX > 0x200 ? wallHi : wallIx) + 0x18;
+				g_cursurfacekindvalue = surfType;
+				pl_i = side + 0x19;
+				test_pln = 0;
+				break;
+			}
+			turnRadius = inthypot(localX, locElemCrds.z);
+			if (turnRadius <= 0x14c || turnRadius >= 0x2b4) break;
+			step = ((0x100 - intatan(localX, locElemCrds.z)) & FAST_TRIG_ANGLE_MASK) * 0x18 >> 10;
+			pl_i = side + step + 1;
+			g_cursurfacekindvalue = surfType;
+			test_pln = 0;
+			wallhgtt = 0x2a;
+			element_min_wall = -12;
+			if (turnRadius - 0x200 > 0x5a) wall = wallHi + step;
+			else if (turnRadius - 0x200 < -0x5a) wall = wallIx + step;
+			break;
+		case 34:
+			if (absLocalCrds.x < 0x78) g_cursurfacekindvalue = surfType;
+			if (locElemCrds.x >= 0x17 && locElemCrds.x <= 0x61 && locElemCrds.z > -0x10f && locElemCrds.z < -0xf1) {
+				wallhgtt = 0x2a;
+				if (nextPositionElemCrds.z < -0x10f) wall = 0x91;
+				else if (nextPositionElemCrds.z > -0xf1) wall = 0x92;
+				else if (nextPositionElemCrds.x < 0x17) wall = 0x94;
+				else if (nextPositionElemCrds.x > 0x61) wall = 0x93;
+			} else if (locElemCrds.x <= -0x17 && locElemCrds.x >= -0x61 && locElemCrds.z < 0x10f && locElemCrds.z > 0xf1) {
+				wallhgtt = 0x2a;
+				if (nextPositionElemCrds.z > 0x10f) wall = 0x8d;
+				else if (nextPositionElemCrds.z < 0xf1) wall = 0x8e;
+				else if (nextPositionElemCrds.x > -0x17) wall = 0x8f;
+				else if (nextPositionElemCrds.x < -0x61) wall = 0x90;
+			}
+			break;
+		case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43:
+		case 44: case 45: case 46: case 47: case 48: case 49: case 50: case 51:
+		case 52: case 53: case 54: case 55: case 56: case 57: case 58: case 59:
+		case 60: case 61: case 62: case 63: case 64:
+			break;
+		case 65:
+			if (absLocalCrds.x > 0x96 || absLocalCrds.z > 0x96) break;
+			wallhgtt = 0x1a9;
+			if (nextPositionElemCrds.z <= -0x96) wall = 0xa1;
+			else if (nextPositionElemCrds.z >= 0x96) wall = 0xa2;
+			else if (nextPositionElemCrds.x >= 0x96) wall = 0xa3;
+			else if (nextPositionElemCrds.x <= -0x96) wall = 0xa4;
+			break;
+		case 66:
+			if (locElemCrds.x < -0xc8 || locElemCrds.x > 0x104 || absLocalCrds.z > 0x50) break;
+			wallhgtt = 0xe6;
+			if (nextPositionElemCrds.z <= -0x50) wall = 0xa5;
+			else if (nextPositionElemCrds.z >= 0x50) wall = 0xa8;
+			else if (nextPositionElemCrds.x <= -0xc8) wall = 0xa6;
+			else if (nextPositionElemCrds.x >= 0x104) wall = 0xa7;
+			break;
+		case 67:
+			if (absLocalCrds.x > 0xb4 || absLocalCrds.z > 0x64) break;
+			wallhgtt = 0xf8;
+			if (nextPositionElemCrds.z <= -0x64) wall = 0xa9;
+			else if (nextPositionElemCrds.z >= 0x64) wall = 0xac;
+			else if (nextPositionElemCrds.x <= -0xb4) wall = 0xab;
+			else if (nextPositionElemCrds.x >= 0xb4) wall = 0xaa;
+			break;
+		case 68:
+			if (absLocalCrds.x > 0xc8 || absLocalCrds.z > 0xc8) break;
+			wallhgtt = 0x226;
+			if (nextPositionElemCrds.z <= -0xc8) wall = 0xad;
+			else if (nextPositionElemCrds.z >= 0xc8) wall = 0xae;
+			else if (nextPositionElemCrds.x <= -0xc8) wall = 0xaf;
+			else if (nextPositionElemCrds.x >= 0xc8) wall = 0xb0;
+			break;
+		case 69:
+			if (absLocalCrds.x > 0x72 || absLocalCrds.z > 0x72) break;
+			wallhgtt = 0x1ef;
+			if (nextPositionElemCrds.z <= -0x72) wall = 0xb4;
+			else if (nextPositionElemCrds.z >= 0x72) wall = 0xb2;
+			else if (nextPositionElemCrds.x <= -0x72) wall = 0xb1;
+			else if (nextPositionElemCrds.x >= 0x72) wall = 0xb3;
+			break;
+		case 70:
+			if (locElemCrds.x < -0xaa || locElemCrds.x > 0x104 || absLocalCrds.z > 0x6e) break;
+			wallhgtt = 0xe6;
+			if (nextPositionElemCrds.z <= -0x6e) wall = 0xb5;
+			else if (nextPositionElemCrds.z >= 0x6e) wall = 0xb8;
+			else if (nextPositionElemCrds.x <= -0xaa) wall = 0xb7;
+			else if (nextPositionElemCrds.x >= 0x104) wall = 0xb6;
+			break;
+		case 71: case 72: case 73: case 74:
+			break;
+		default:
+			break;
+		}
+
+	finish:
+		if (cellTerr >= 7) {
+			locElemCrds.x = position->x - trackctrpos2[trackCol];
+			locElemCrds.z = position->z - z_ctr_pos[trkR];
+			switch (cellTerr) {
+			case 7: case 11: case 15:
+				elementAngle = 0;
+				break;
+			case 8: case 12: case 16:
+				elementAngle = 0x300;
+				localX = locElemCrds.x;
+				locElemCrds.x = locElemCrds.z;
+				locElemCrds.z = -localX;
+				break;
+			case 9: case 13: case 17:
+				elementAngle = 0x200;
+				locElemCrds.z = -locElemCrds.z;
+				locElemCrds.x = -locElemCrds.x;
+				break;
+			case 10: case 14: case 18:
+				elementAngle = 0x100;
+				localX = locElemCrds.x;
+				locElemCrds.x = -locElemCrds.z;
+				locElemCrds.z = localX;
+				break;
+			}
+			switch (cellTerr) {
+			case 7: case 8: case 9: case 10:
+				if (pl_i == 0) pl_i = 3;
+				break;
+			case 11: case 12: case 13: case 14:
+				side = fixedmult(intcos(ANGLE_NEGATIVE_EIGHTH_TURN_U16), locElemCrds.x) +
+					fixedmult(intsin(ANGLE_NEGATIVE_EIGHTH_TURN_U16), locElemCrds.z);
+				if (side < 0) pl_i = 4;
+				break;
+			case 15: case 16: case 17: case 18:
+				side = fixedmult(intcos(ANGLE_NEGATIVE_EIGHTH_TURN_U16), locElemCrds.x) +
+					fixedmult(intsin(ANGLE_NEGATIVE_EIGHTH_TURN_U16), locElemCrds.z);
+				if (side > 0) pl_i = 5;
+				else hgthgt = 0x1c2;
+				break;
+			}
 		}
 	}
-select_plan:
 	if (pl_i > 0) {
 		pl_i <<= 2;
 		switch (elementAngle) {
@@ -1902,7 +1901,7 @@ void opponentcompile(void)
             }
         }
         sequence[count++] = i;
-        sum += tbl[(U8 )road_trk[i]] + 1;
+        sum += tbl[road_trk[i]] + 1;
         if (f != 0) {
             if (valid != 0 && sum < minSum) {
                 sequence[count++] = 0;

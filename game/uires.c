@@ -66,7 +66,7 @@ I8 far point_in_rectangle(I16 x1, I16 x2, I16 y1, I16 y2)
 
     struct SPRITE saved_sprites[2];
     I32 required;
-    required = ((I32)(x2 - x1) * (y2 - y1)) / (I32)(pixel_scales * vidflg4_is1) + SPRITE_WINDOW_OVERHEAD_BYTES;
+    required = ((I32)(x2 - x1) * (y2 - y1)) / (pixel_scales * vidflg4_is1) + SPRITE_WINDOW_OVERHEAD_BYTES;
     if ((I32)availmem() <= required) return 0;
 
     mouseoff();

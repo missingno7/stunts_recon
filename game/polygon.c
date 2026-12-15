@@ -515,16 +515,11 @@ extern unsigned polysort(unsigned depth, unsigned search_sorted_position)
         poly_link_listit4 = poly_cursor1;
         list_index = poly_link_list[poly_cursor1];
         remaining = polygon_link_3_list_iter;
-        goto scan_test;
-    scan_body:
-        if (remaining-- == 0) goto scan_done;
-        if (poly_info_ptrs[list_index]->depth < (I16)depth) goto scan_done;
-        poly_link_listit4 = list_index;
-        list_index = poly_link_list[list_index];
-    scan_test:
-        if (list_index >= 0) goto scan_body;
-    scan_done:
-        ;
+        while (list_index >= 0 && remaining-- != 0 &&
+               poly_info_ptrs[list_index]->depth >= (I16)depth) {
+            poly_link_listit4 = list_index;
+            list_index = poly_link_list[list_index];
+        }
     }
     poly_link_list[polygonnumber] = list_index;
     poly_link_list[poly_link_listit4] = polygonnumber;
@@ -722,19 +717,19 @@ void zonecheck(struct POINT2D *pt, struct RECTANGLE *rc)
 norm_zone(struct VECTOR* vec)
 {
 	I32 height;
-	I32 temp;
+	I32 horizontal_distance;
 	I8 octant;
 	I16 below;
 	I16 angle;
 
 	height = abs(vec->y);
 
-	temp = inthypot(abs(vec->x), abs(vec->z));
+	horizontal_distance = inthypot(abs(vec->x), abs(vec->z));
 
 	if (vector_angle_cos == vector_angle_sin) {
-		below = temp < height;
+		below = horizontal_distance < height;
 	} else {
-		below = temp * vector_angle_cos < height * vector_angle_sin;
+		below = horizontal_distance * vector_angle_cos < height * vector_angle_sin;
 	}
 
 	if (vec->y < 0) {

@@ -168,7 +168,7 @@ void far audio_driver_timer(void)
             timer->last_pitch = pitch;
         }
         timer->rate_avg = (timer->rate_avg * AUDIO_ENGINE_SMOOTH_HISTORY_WEIGHT + ((u32)timer->rate << AUDIO_ENGINE_SMOOTH_FRACTION_BITS)) >> AUDIO_ENGINE_SMOOTH_DIV_SHIFT;
-        value = (int)(timer->rate_avg >> AUDIO_ENGINE_SMOOTH_FRACTION_BITS);
+        value = timer->rate_avg >> AUDIO_ENGINE_SMOOTH_FRACTION_BITS;
         if ((value != timer->channels[AUDIO_ENGINE_SLOT_CACHED_RATE] || timer->dirty) && timer->channels[AUDIO_ENGINE_SLOT_CONTINUOUS_VOICE] != AUDIO_INVALID_HANDLE) {
             set_audio_voice_value(timer->channels[AUDIO_ENGINE_SLOT_CONTINUOUS_VOICE], value);
             timer->channels[AUDIO_ENGINE_SLOT_CACHED_RATE] = value;

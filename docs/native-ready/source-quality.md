@@ -175,6 +175,61 @@ STATUS: BUILT_EXACT
 
 The SDL3 worker build linked 38 game C objects and 46 host objects with zero stubs after the port adapter changed. The four-tick headless smoke passed. Both optional replay regressions passed separately with the fresh worker executable. The complete live gate still reports failures from stale default SDL3 artifacts, outdated source-name and record fixtures, and separate host probe overlays. [Per-test triage](../../build/workers/nr-source/round2/validation-summary.md), [Worker handoff](../../build/workers/nr-source/HANDOFF-NOTES.md)
 
+## Round 3
+
+**VERIFIED_SOURCE.** The baseline has 152 C gotos across eight files. The audit identifies each function, target, original source line, and native replacement. It compiled 73 distinct generated candidates using `promote.py --cosmetic --verify-only`. A trial can cover several edges in a shared function. Local experiments try early exits, guarded regions, existing loop continuations, and short loops. The 25 multi-entry function dispatch experiments use a loop and switch and record each affected edge. Linear disassembly of the compiled function extent provides a diagnostic for jump form and block placement. The complete pinned object comparison determines acceptance. [Census and trials](../../build/workers/nr-source/round3/goto/sites.json), [first changed object and jump witnesses](../../build/workers/nr-source/round3/goto/witnesses.jsonl)
+
+**VERIFIED_SOURCE.** The published control-flow batch removes 15 gotos from `game/frontend.c`, `game/polygon.c`, `game/render.c`, `game/trackedt.c`, `game/trkscene.c`. The polygon insertion scan becomes a single pre-test loop and keeps the original short-circuit order for the index, remaining-steps decrement and depth check. The menu wait is post-tested, and the menu exit still tears down its window before returning. Grouped experiments for the track-editor palette show the simpler combined condition changes the object. The single-pass region retains the historical result. [Grouped proof log](../../build/workers/nr-source/r3-goto-groups.log)
+
+**VERIFIED_SOURCE.** The declaration pass screened all 61 per-file views and all 40 block-scope extern declarations. 0 extern declarations moved through the live complete-image, real-link BSS and packed-file declarations proof. The grouped renderer move changes UNIT_TEXT at offset 7161 from 158 to 223. Other individual trials show external table or COMDEF changes, including `_rectclip` to `_rotpr` at COMDEF index 19. The inventory includes the placement trial and witness for each declaration. [Declaration trials](../../build/workers/nr-source/round3/steering/results.jsonl)
+
+**VERIFIED_SOURCE.** Six units preserve their raw objects when the common `locate_shape_fatal` declaration is expanded at its original slot. Audioeng changes at raw offset 2843. The grouped UI extern and header proof passed in isolation. Concurrent port and coverage-document edits caused the broader live publication guard to refuse it. [Header controls](../../build/workers/nr-source/round3/resloc/isolated-results.jsonl), [publication handoff](../../build/workers/nr-source/HANDOFF-NOTES.md)
+
+**VERIFIED_SOURCE.** All 31 prior unresolved sites received a new trial. 23 current inventory entries remain in category 6. The typed-interface controls distinguish changes in declaration placement from conversion or ABI questions. Replacing the opaque GAMESTATE tail byte with a one-byte unsigned array preserves the reviewed objects. Its semantic role still needs evidence. [Unresolved controls](../../build/workers/nr-source/round3/unresolved/results.jsonl)
+
+**VERIFIED_SOURCE.** There were 117 automated scalar and temporary trials. Reviewed casts use an existing assignment conversion, ordinary arithmetic promotion, a call parameter conversion, or an already unsigned table index. The `movesim` replay byte, the crash-state pointer and the horizontal plane distance now have role-based names. The split replay temporary changes the complete object even though the two roles are disjoint in source. The metric counts occurrences, including assembly names. The Round 3 C baseline contains 80 temporary-name occurrences. [Expression trials](../../build/workers/nr-source/round3/expressions/results.jsonl), [directed controls](../../build/workers/nr-source/round3/directed/results.json)
+
+| Measure | Round 3 before | Round 3 after |
+| --- | ---: | ---: |
+| Gotos | 152 | 137 |
+| Labels | 1,222 | 1,213 |
+| Local views | 61 | 61 |
+| Block externs | 40 | 40 |
+| Casts | 399 | 382 |
+| Temporary names | 568 | 548 |
+| Offset names | 62 | 62 |
+| Magic numbers | 15,041 | 15,041 |
+| Matching comment markers | 169 | 169 |
+| Register declarations | 122 | 122 |
+
+The exact source vectors and evidence are reproducible from the Round 2 checkout. Once a batch has published, the frozen candidates and receipts retain its comparison.
+
+```powershell
+python build/workers/nr-source/round3/goto_audit.py --dispatch --verify
+python build/workers/nr-source/round3/goto_witness.py
+python build/workers/nr-source/round3/goto_groups.py
+python build/workers/nr-source/round3/steering_audit.py
+python build/workers/nr-source/round3/unresolved_controls.py
+python build/workers/nr-source/round3/expression_screen.py
+python -m tools.native_ready.source.metrics --output build/workers/nr-source/round3/metrics-after.json
+```
+
+### Round 3 live gates
+
+```text
+Proof: PASS HYBRID_EXACT ; independent compiler PASS
+Tests (all): 973 passed, 20 failed, 0 skipped
+FAILED:
+  - tests: Tests failed/skipped; see build/validation/tests.log
+```
+
+```text
+oracle: load image True packed EXE True relocation positions 2588 / 2588 exact banks ['0', '1', '2', '3']
+STATUS: BUILT_EXACT
+```
+
+The full gate and port build observations are in the worker handoff. [Handoff](../../build/workers/nr-source/HANDOFF-NOTES.md)
+
 ## Native recommendation
 
 Use ordinary function-local values, scoped state interfaces and logical control flow. Keep the 16-bit arithmetic conversions and serialized memory layouts explicit at the boundaries that consume them. Use the existing canonical layout reference and native-ready type evidence to resolve the operational views before changing gameplay.

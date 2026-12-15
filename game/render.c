@@ -2023,7 +2023,7 @@ struct RECTANGLE *drawtext(void)
         }
     } else if (gm_playmode == 2) {
         remainder = core.game_frame % rate_frame;
-        if (remainder < ((I16S)rate_frame >> 1)) {
+        if (remainder < (rate_frame >> 1)) {
             strcpyfar(resbuftext, getresl(gamerptrs, aRpl_0));
             mergezones(&game_rect_txt_in,
                 shadowtext(resbuftext, 0x138 - (strlen(resbuftext) << 3), 0x0F, dlg_colour, 0),
@@ -2039,10 +2039,10 @@ struct RECTANGLE *sink(I16 frame, I16 top, I16 height)
 {
     register I16 offset;
 
-    if (frame > (I16)rate_frame * SINKING_DURATION_SECONDS)
-        frame = (I16)rate_frame * SINKING_DURATION_SECONDS;
+    if (frame > rate_frame * SINKING_DURATION_SECONDS)
+        frame = rate_frame * SINKING_DURATION_SECONDS;
 
-    offset = ((I32)height * frame) / ((I16)rate_frame * SINKING_DURATION_SECONDS);
+    offset = ((I32)height * frame) / (rate_frame * SINKING_DURATION_SECONDS);
 
     game_rect_txt_in.left = 0;
     game_rect_txt_in.right = PLATFORM_SCREEN_WIDTH_PIXELS;
@@ -2334,7 +2334,7 @@ struct RECTANGLE *crack(I16 frame, I16 top, I16 height)
     crak_shape = getres(gamerptrs, init_crak_resource_names[0]);
     cinf_shape = getres(gamerptrs, init_crak_resource_names[1]);
 
-    animation_counter = frame / ((I16)rate_frame / 7);
+    animation_counter = frame / (rate_frame / 7);
     if (animation_counter >= cinf_shape[0])
         animation_counter = cinf_shape[0] - 1;
     total_lines = cinf_shape[animation_counter + 1];
@@ -2524,7 +2524,7 @@ I8 far logo(void)
             frmexcess -= frmcs_time;
             movelogo();
             frameReady = 1;
-            if (11 * ((I16)rate_frame) < ++lastElapsedFrames) {
+            if (11 * rate_frame < ++lastElapsedFrames) {
                 oldPhase = 1;
                 cameraYIdle += 20;
                 cameraZPrevious -= 5;
@@ -2558,14 +2558,14 @@ I8 far logo(void)
             opponentXPosition = (core.opponentstate.car_posWorld1.lx >> WORLD_COORDINATE_SHIFT);
             lastOpponentY = (core.opponentstate.car_posWorld1.ly >> WORLD_COORDINATE_SHIFT);
             savedOpponentZ = (core.opponentstate.car_posWorld1.lz >> WORLD_COORDINATE_SHIFT);
-            if (6 * ((I16)rate_frame) > lastElapsedFrames) {
+            if (6 * rate_frame > lastElapsedFrames) {
                 oldDrawOpponent = 0;
                 carHeadingData = core.opponentstate.car_rotate.x & 0x03ff;
                 introCloudTilt = 0;
                 oldCameraX = opponentXPosition;
                 cameraYIdle = lastOpponentY + 20;
                 cameraZPrevious = savedOpponentZ;
-            } else if (11 * ((I16)rate_frame) > lastElapsedFrames) {
+            } else if (11 * rate_frame > lastElapsedFrames) {
                 oldCameraX = 0x400;
                 cameraZPrevious = 0x400;
                 cameraYIdle = 0x5a;
@@ -2698,26 +2698,24 @@ void far drawlogo(I16 camX, I16 camY, I16 camZ, I16 logoRotation,
         modelShape.material = 0;
         ADD_OBJECT_TO_BUFFER(&modelShape);
     }
-    if (statemgmtcpy == 0)
-        goto no_incremental;
-    if (*oldPointCount != 0) {
-        index = 0;
-        while (index < *oldPointCount) {
-            projectedPoint = oldPoints[index];
-            writepixelc(projectedPoint.x, projectedPoint.y, 0);
-            ++index;
+    if (statemgmtcpy != 0) {
+        if (*oldPointCount != 0) {
+            index = 0;
+            while (index < *oldPointCount) {
+                projectedPoint = oldPoints[index];
+                writepixelc(projectedPoint.x, projectedPoint.y, 0);
+                ++index;
+            }
         }
+        mergezones(oldClip, &inputClip, &unionRect);
+        if (clipzone(&unionRect, &rc0_cpy) == 0) {
+            clippix(unionRect.left, unionRect.right,
+                              unionRect.top, unionRect.bottom);
+            clearwindow(0);
+        }
+        previousClip = initialClip;
+        goto prepare_draw;
     }
-    mergezones(oldClip, &inputClip, &unionRect);
-    if (clipzone(&unionRect, &rc0_cpy) == 0) {
-        clippix(unionRect.left, unionRect.right,
-                          unionRect.top, unionRect.bottom);
-        clearwindow(0);
-    }
-    previousClip = initialClip;
-    goto prepare_draw;
-
-no_incremental:
     clippix(intro_cliprect.left, intro_cliprect.right,
                       intro_cliprect.top, intro_cliprect.bottom);
     clearwindow(0);

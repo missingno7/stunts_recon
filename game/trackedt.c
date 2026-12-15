@@ -470,24 +470,25 @@ nextFrame:
                 case 4:
                     destPosX = (msecoordx - TRACK_EDITOR_GRID_X_ORIGIN) / TRACK_EDITOR_CELL_PIXELS;
                     destPosY = (pos_y_ms - TRACK_EDITOR_GRID_Y_ORIGIN) / TRACK_EDITOR_CELL_PIXELS;
-                    if (destPosY < 6) {
-                        if (palette_piece_layout[activeGroup * TRACK_PALETTE_PAGE_CELL_COUNT + destPosY * TRACK_PALETTE_GRID_SIDE + destPosX] == TRACK_TILE_CONTINUE_DOWN)
-                            --destPosY;
-                        if (palette_piece_layout[activeGroup * TRACK_PALETTE_PAGE_CELL_COUNT + destPosY * TRACK_PALETTE_GRID_SIDE + destPosX] == TRACK_TILE_CONTINUE_RIGHT)
-                            --destPosX;
-                    } else {
-                        destPosY = (pos_y_ms - TRACK_EDITOR_PALETTE_ROW_Y_ORIGIN) / TRACK_EDITOR_CELL_PIXELS;
-                        if (destPosY == 7) {
-                            destPosX = 0;
-                            goto paletteClick;
-                        } else if (destPosX < 3) {
-                            destPosX = 0;
-                            goto paletteClick;
+                    do {
+                        if (destPosY < 6) {
+                            if (palette_piece_layout[activeGroup * TRACK_PALETTE_PAGE_CELL_COUNT + destPosY * TRACK_PALETTE_GRID_SIDE + destPosX] == TRACK_TILE_CONTINUE_DOWN)
+                                --destPosY;
+                            if (palette_piece_layout[activeGroup * TRACK_PALETTE_PAGE_CELL_COUNT + destPosY * TRACK_PALETTE_GRID_SIDE + destPosX] == TRACK_TILE_CONTINUE_RIGHT)
+                                --destPosX;
+                        } else {
+                            destPosY = (pos_y_ms - TRACK_EDITOR_PALETTE_ROW_Y_ORIGIN) / TRACK_EDITOR_CELL_PIXELS;
+                            if (destPosY == 7) {
+                                destPosX = 0;
+                                break;
+                            } else if (destPosX < 3) {
+                                destPosX = 0;
+                                break;
+                            }
+                            destPosX = 3;
+                            break;
                         }
-                        destPosX = 3;
-                        goto paletteClick;
-                    }
-paletteClick:
+                    } while (0);
                     if (!paletteArea || selectCol[1] != destPosX || selRow[1] != destPosY) {
                         selectCol[1] = destPosX;
                         selRow[1] = destPosY;
@@ -631,7 +632,7 @@ paletteClick:
                         makename(track_file, globalgamesettings.game_trackname, ".trk", buf_g_path);
                         if (j > 0) {
                             loadfileat(buf_g_path, td14tb);
-                            (I8)compiletrack();
+                            compiletrack();
                             paletteArea = 0;
                             selRow[0] = g_cur_track_row;
                             selectCol[0] = sampled_trk_column;

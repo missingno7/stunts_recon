@@ -395,22 +395,23 @@ I16 main(I16 argc, I8 *argv[])
           coursedataappend_address[index + TRACK_MAP_PAIR_BYTES] = track_file[index];
           coursedataappend_address[index + TRACK_ARENA_REPLAY_PATH_OFFSET] = replay_file[index];
         }
-        if (menutimeout == 0)
-        {
-          if ((I8)compiletrack() != 0)
+        do {
+          if (menutimeout == 0)
           {
-            teditmain(1);
-            goto show_menu;
+            if ((I8)compiletrack() != 0)
+            {
+              teditmain(1);
+              goto show_menu;
+            }
+            seedrandom();
+            if (pass_check_flag == 0)
+              getprotection((I8)(drnd() % 20));
           }
-          seedrandom();
-          if (pass_check_flag == 0)
-            getprotection((I8)(drnd() % 20));
-        }
-        else if (findfirst("tedit.*") == 0)
-          goto prepare_intro;
-        else
-          goto init_replay;
-      init_replay:
+          else if (findfirst("tedit.*") == 0)
+            goto prepare_intro;
+          else
+            break;
+        } while (0);
         audio_unload();
         cvxs_a = resmem("cvx", 22400);
         initsim(-1);
@@ -716,16 +717,13 @@ I8 far select(void)
             break;
         case 27:
             selection = UI_MAIN_CANCEL;
-            goto menu_done;
+            /* Fall through to the normal menu exit. */
         case 13:
         case 32:
-            goto menu_done;
+            removewindow(g_wndspr);
+            return selection;
         }
     }
-
-menu_done:
-    removewindow(g_wndspr);
-    return selection;
 }
 
 I16S trackmenu_buttons_x1[UI_TRACK_MENU_BUTTON_COUNT] = { 16, 112, 208 };
@@ -757,7 +755,7 @@ preview:
     loading();
     waitm_ms = 0x9b;
     g_wndspr = sprite_make_window(SCREEN_WIDTH_PIXELS, SCREEN_HEIGHT_PIXELS, 0x0f);
-    initscenery((U8 )td14tb[0x384]);
+    initscenery(td14tb[0x384]);
     init_3dpieces();
     setprojectp(0x28, 0x28, SCREEN_WIDTH_PIXELS, 0xc8);
     initsim(-2);
@@ -800,35 +798,35 @@ preview:
     closeresource(trkEdit);
 
 menu_loop:
-    if (trackSelection != lastSelection) {
-        lastSelection = trackSelection;
-        sprite_blit_to_video(g_wndspr, displayState);
-        displayState = -2;
-        usescreen();
-        docursorinit();
-    }
+    do {
+        if (trackSelection != lastSelection) {
+            lastSelection = trackSelection;
+            sprite_blit_to_video(g_wndspr, displayState);
+            displayState = -2;
+            usescreen();
+            docursorinit();
+        }
 
-    timerDiff = docursor(trackSelection,
-        trackmenu_buttons_x1, trackmenu_buttons_x2,
-        trackmenu_buttons_y1, trackmenu_buttons_y2,
-        menu_hover_color_a, menu_hover_color_b);
-    unused_count += timerDiff;
-    if (unused_count > UI_MAIN_IDLE_TIMEOUT) {
-        unused_count = 0;
-        ++menutimeout;
-    }
-    keyCodePressed = mykey(timerDiff);
-    choice = mousecursor(3,
-        trackmenu_buttons_x1, trackmenu_buttons_x2,
-        trackmenu_buttons_y1, trackmenu_buttons_y2);
-    if (choice != -1)
-        trackSelection = choice;
-    if (menutimeout != 0) {
-        trackSelection = UI_TRACKS_MENU_RETURN;
-        keyCodePressed = 0x0d;
-    }
-    if (keyCodePressed == 0)
-        goto menu_loop;
+        timerDiff = docursor(trackSelection,
+            trackmenu_buttons_x1, trackmenu_buttons_x2,
+            trackmenu_buttons_y1, trackmenu_buttons_y2,
+            menu_hover_color_a, menu_hover_color_b);
+        unused_count += timerDiff;
+        if (unused_count > UI_MAIN_IDLE_TIMEOUT) {
+            unused_count = 0;
+            ++menutimeout;
+        }
+        keyCodePressed = mykey(timerDiff);
+        choice = mousecursor(3,
+            trackmenu_buttons_x1, trackmenu_buttons_x2,
+            trackmenu_buttons_y1, trackmenu_buttons_y2);
+        if (choice != -1)
+            trackSelection = choice;
+        if (menutimeout != 0) {
+            trackSelection = UI_TRACKS_MENU_RETURN;
+            keyCodePressed = 0x0d;
+        }
+    } while (keyCodePressed == 0);
     switch (keyCodePressed) {
     case 0x4b00:
         if (trackSelection != 0)
@@ -955,14 +953,13 @@ row_draw:
     fortextxy(resbuftext + offsets[3], 272, row_top);
     ++row_index;
 row_check:
-    if (row_index >= 7)
-        goto row_done;
-    genhline(row_index, offsets);
-    if (row_index != entry_score_index)
-        goto row_normal;
-    row_color = dialog_frame_color;
-    goto row_draw;
-row_done:
+    if (row_index < 7) {
+        genhline(row_index, offsets);
+        if (row_index != entry_score_index)
+            goto row_normal;
+        row_color = dialog_frame_color;
+        goto row_draw;
+    }
     fontsetfontdef();
 }
 
@@ -1929,7 +1926,7 @@ I8 far evaluation(void)
     opponent = 0;
   strcpyfar(resbuftext, getresl(textFile, "avs"));
   (race_stats.game_pEndFrame + elaptm1) != 0 ?
-    (i = (I16) ((race_stats.game_speed_frame_sum / (U16S ) (race_stats.game_pEndFrame + elaptm1)) >> Q8_FRACTION_BITS)) : (i = 0);
+    (i = ((race_stats.game_speed_frame_sum / (U16S ) (race_stats.game_pEndFrame + elaptm1)) >> Q8_FRACTION_BITS)) : (i = 0);
   myitoa(formattedRaceTextBuffer, i, 0, 3);
   strcat(resbuftext, formattedRaceTextBuffer);
   strcpyfar(resbuftext + strlen(resbuftext), getresl(textFile, "mph"));
@@ -2080,7 +2077,7 @@ redraw:
           {
             formattedRaceTextBuffer[0] = resChar;
             formattedRaceTextBuffer[1] = '1';
-            formattedRaceTextBuffer[2] = (I8) hiscore_current_place + 'a';
+            formattedRaceTextBuffer[2] = hiscore_current_place + 'a';
             textResourceCursor = getresl(enemyRes, formattedRaceTextBuffer);
           }
           break;
